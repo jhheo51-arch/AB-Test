@@ -14,6 +14,21 @@ Windows에서 Python 3가 설치된 상태로 `launch.cmd`를 실행하세요. �
 - **LLM 설명:** 별도의 Hermes CLI 설치와 `mira` 프로필, 사용 가능한 모델 연결·인증이 필요합니다. 기존 연결을 사용하는 선택 기능이며 ZIP에 Hermes나 인증정보는 포함하지 않습니다. 설정되지 않았거나 연결에 실패해도 로컬 계산은 사용할 수 있습니다. 모델 호출 비용은 연결한 서비스 조건에 따릅니다.
 - **자유로운 자연어 설계 대화:** 아직 제공하지 않습니다. 현재 설계 안내는 규칙 기반입니다.
 
+## 가상 사례 AI 상담
+
+첫 화면의 **AI 상담**에서 정기점검 안내 실험 설계, 확대 보류 이유, 후속 검증 중 하나를 고릅니다. 전송을 확인하면 Gemini가 설명과 다음 행동을 제안합니다. 현재 실험 입력과 별개로 서버에 포함한 공개 가상 정기점검 사례와 정해진 질문만 사용합니다. 도구의 판정과 프로젝트는 그대로이며 상담 결과는 화면에서 볼 수 있습니다.
+
+[Google AI Studio](https://aistudio.google.com/apikey)에서 결제가 연결되지 않은 무료 프로젝트의 API 키를 만든 뒤, 키를 넣을 때 입력이 가려지는 PowerShell에서 실행합니다. 키는 이 PowerShell과 그 자식 프로세스에만 설정됩니다. Google 무료 서비스의 입력과 응답은 제품 개선에 쓰일 수 있습니다. [Google 이용 조건](https://ai.google.dev/gemini-api/terms) | [Gemini API 요금과 무료 범위](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite)
+
+```powershell
+$geminiSecret = Read-Host 'Gemini 무료 프로젝트 API 키' -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', $geminiSecret).Password
+Remove-Variable geminiSecret
+.\launch.cmd
+```
+
+브라우저가 열리면 **AI 상담**을 눌러 연결 상태를 확인합니다. 키가 없거나 무료 한도에 도달한 경우 상담 화면에 상태가 표시되며 로컬 분석과 보고서 저장은 계속 사용할 수 있습니다.
+
 ## 막히면 시연 영상 보기
 
 상단 또는 입력 화면의 **시연 영상 보기** 또는 열 연결 영역의 **원본 값 설정 시연 보기**를 누르세요. 영상은 앱 안의 창으로 열립니다. 닫으면 입력·집계·확인 상태를 유지하고 작업을 계속합니다. 페이지를 다른 주소로 이동시키지 않습니다.

@@ -5,7 +5,7 @@
       "name": "Python launcher Korean spaces no-browser loopback HTTP",
       "pass": true,
       "detail": [
-        "AB_LOCAL_URL=http://127.0.0.1:11829\n"
+        "AB_LOCAL_URL=http://127.0.0.1:9395\n"
       ]
     },
     {
@@ -13,21 +13,21 @@
       "pass": true,
       "detail": [
         "127.0.0.1",
-        11831
+        9397
       ]
     },
     {
       "name": "two simultaneous instances unique loopback ports",
       "pass": true,
       "detail": [
-        "AB_LOCAL_URL=http://127.0.0.1:11832\n"
+        "AB_LOCAL_URL=http://127.0.0.1:9398\n"
       ]
     },
     {
       "name": "explicit occupied port exits usefully without alternate server",
       "pass": true,
       "detail": [
-        "Cannot start local port 11829: already in use or unavailable. Close the other app or choose --port 0. ([WinError 10048] 각 소켓 주소(프로토콜/네트워크 주소/포트)는 하나만 사용할 수 있습니다)\n"
+        "Cannot start local port 9395: already in use or unavailable. Close the other app or choose --port 0. ([WinError 10048] 각 소켓 주소(프로토콜/네트워크 주소/포트)는 하나만 사용할 수 있습니다)\n"
       ]
     },
     {
@@ -39,7 +39,7 @@
       "name": "restart same explicit port succeeds",
       "pass": true,
       "detail": [
-        "AB_LOCAL_URL=http://127.0.0.1:11829\n"
+        "AB_LOCAL_URL=http://127.0.0.1:9395\n"
       ]
     },
     {
@@ -98,7 +98,7 @@
       "name": "actual launch.cmd starts Korean path HTTP with no-browser",
       "pass": true,
       "detail": [
-        "AB_LOCAL_URL=http://127.0.0.1:11834\n"
+        "AB_LOCAL_URL=http://127.0.0.1:9402\n"
       ]
     },
     {
@@ -115,24 +115,24 @@
       "name": "all owned server ports closed",
       "pass": true,
       "detail": [
-        11829,
-        11832,
-        11829,
-        11834
+        9395,
+        9398,
+        9395,
+        9402
       ]
     }
   ],
   "count": 18,
-  "observed_at_utc": "2026-12-02T01:41:19.895256+00:00",
+  "observed_at_utc": "2026-12-02T02:26:58.906749+00:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
     "cpu_logical": 12,
     "processor": "13th Gen Intel(R) Core(TM) i5-1334U",
     "memory_snapshot": {
-      "memory_load_percent": 80,
+      "memory_load_percent": 82,
       "physical_total_bytes": 16892362752,
-      "physical_available_bytes": 3215249408
+      "physical_available_bytes": 2886537216
     }
   },
   "scope": "automated actual Windows launcher subprocesses; isolated PATH simulates missing Python, not a real uninstalled system; no live models or humans",

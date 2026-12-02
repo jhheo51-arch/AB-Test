@@ -10,7 +10,7 @@ def verify(root):
  s=load('verification.json');run=load('integration_verification.json');baseline=load('conditions-evidence/BASELINE_CONTROLS.json')
  assert s['status']==run['status']=='PASS' and all(r['exit_code']==0 for r in run['checks'])
  assert s['integration_suite']['scripts']==len(run['checks']) and s['timestamp_utc']==run['timestamp_utc']
- expected=({p.name for pattern in ['*.js','*.css'] for p in root.glob(pattern)}|{'index.html','server.py','launch.py','launch.cmd','engine-issue-codes.json'})
+ expected=({p.name for pattern in ['*.js','*.css'] for p in root.glob(pattern)}|{'index.html','server.py','advisor.py','launch.py','launch.cmd','engine-issue-codes.json'})
  assert set(s['source_sha256'])==expected,'runtime manifest omits files'
  assert all(sha(n)==h for n,h in s['source_sha256'].items()),'stale runtime SHA-256'
  assert s['baseline']==baseline,'historical baseline changed/rewritten in aggregate'

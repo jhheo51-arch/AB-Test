@@ -5,7 +5,6 @@ probes and returns one explicitly labelled fixed fixture for metadata checks.
 """
 from pathlib import Path
 import copy
-import importlib.util
 import json
 import os
 import re
@@ -18,9 +17,8 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('r01_server', ROOT / 'server.py')
-bridge = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bridge)
+sys.path.insert(0, str(ROOT))
+import server as bridge
 
 BASE = {
     'analysis_status': 'limited', 'overall_decision': 'hold',

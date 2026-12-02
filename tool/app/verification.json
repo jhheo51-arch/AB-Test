@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "timestamp_utc": "2026-12-02T01:41:41.816042+00:00",
+  "timestamp_utc": "2026-12-02T02:27:17.690279+00:00",
   "deployment": "single canonical current app; latest-only; no visible product version labels",
   "integration_suite": {
-    "scripts": 32,
+    "scripts": 33,
     "all_exit_zero": true,
     "record": "integration_verification.json",
     "server_stopped": true
@@ -126,6 +126,8 @@
     "fix-evidence/semantic/BROWSER_VERIFICATION.json"
   ],
   "source_sha256": {
+    "advisor.js": "9d46735f7f22b7b3654646ff7bde1a807611aa6381cc0fc138a0aaa11244441e",
+    "advisor.py": "90b6015931496edda5a5f674ca4d58208cd6642ba648eb86fd7a3cd7e2c585d0",
     "app.js": "28d6bca7d86baf6a45ec4fcde4fedf24fafb41cfa5767489c966086aa45603dd",
     "column-mapping.js": "e11e7c6e6b517fc0fde03d90aff5a69b6271bf0cfb443f0a11f1311fba03ffd1",
     "column-profile.js": "b74a1cf411191c11931dcb137b5f14a78b90572fd038017151078c178980a365",
@@ -136,7 +138,7 @@
     "design.js": "c2928c37c92a053534682baf0da82fbbe98fdf249ef7180604cd05cdc5ddda22",
     "engine-issue-codes.json": "b12c04facf9e5aa576174176040077c43aa8e7325a6368f4f28c1767e6a33c4e",
     "engine.js": "9511c4e82edf0fbf3affb554df2f45ea643f2c4f36d3a80b553de0e472861a37",
-    "index.html": "db04b5a7f0240b57ad6d94f30a92391d5c50c0758dd48a7c05cd2a3634fb1054",
+    "index.html": "18aaf752a9193e7898c5da546d75d71b6b6c9ea8728244eec1a23b9dabfb7764",
     "launch.cmd": "002d6f63f7cb57146cc9dea4b1067ace169e6e4b40ce09ee25c902f13cd44728",
     "launch.py": "2fb888c9f8f207f3af31e777670e2f96ec2daccdc3924fbbf6bd1b13cbc6e7f4",
     "lineage.js": "6fbe55b5ba392e6bb64ff3dcaa5702936301aceac4f6599a55b99bad6bed84ba",
@@ -144,7 +146,7 @@
     "profile-ui.js": "f11066b21b8c57b62cf38b5cc60c59c5b3f26ed964a462d599cde4ba38aec418",
     "project-schema.js": "2a8a65a930cc75b1d52be178abac06f6695705542d0f1e7b74abd6a4a2dcd572",
     "rollout.js": "938906e124465f98b09a7bf9f3dcf7a5bf6b0dc58b3520600fa79e486d63701f",
-    "server.py": "b980c4dedcba8da356ec8c6850856db2fe14434be1b2ad382db845ae2649476f",
+    "server.py": "cc5135b7cf9e36c12b26c4ebed3c3fb82813b61ed081f154522977da997a3aaf",
     "styles.css": "0869f2c9d558ad908dc67c07ad06d58af0ae6acdc09d80eb66bd0bf397e8a153",
     "theme.css": "32af93deee832077377efcb2b83be4aeafe16fb3cd06e705ecc1e2a4038efd13",
     "worker.js": "6f30bd381c13bbad95dcd6d6570dff14a23df9f5ad5b0a5d4d05bfe6078d7179",
@@ -265,14 +267,14 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "initial Escape close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "prepared input button close",
@@ -286,35 +288,35 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "share with both consents button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "share with both consents Escape close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "imported raw CRLF notes and selected unknown conditions button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "mobile imported raw notes Escape close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "mapping error button close",
@@ -328,14 +330,14 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "390px error button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "390px error Escape close",
@@ -349,7 +351,7 @@
     "conditions_tutorial_added": true,
     "full_decode": {
       "status": "PASS",
-      "timestamp_utc": "2026-12-02T01:40:20.152105+00:00",
+      "timestamp_utc": "2026-12-02T02:26:04.994765+00:00",
       "sha256": "ffe7cd998e4a875b44ef45130e12a4d931b12d542c06b0276abfe5aa0978eabd",
       "duration_seconds": 160.16,
       "cue_count": 26,
@@ -398,7 +400,7 @@
     "Actual-app synthetic R05/R06 tutorial preserved byte-for-byte; optional local column-profile slice added, not yet covered by the tutorial; no human study or live LLM",
     "Smoke groups, semantic cases and browser checks are separate counts; source/extracted repetitions are not additional unique coverage."
   ],
-  "metadata_generated_utc": "2026-12-02T01:41:42.061934+00:00",
+  "metadata_generated_utc": "2026-12-02T02:27:18.021885+00:00",
   "browser_check_total": 531,
   "semantic_regressions": {
     "script": "semantic_edges.cjs",
@@ -445,7 +447,7 @@
     }
   },
   "current_verified_counts": {
-    "scripts": 32,
+    "scripts": 33,
     "smoke_unit_groups": 159,
     "separate_semantic_cases": 1029,
     "engine_gate_cases_included_in_semantic": 972,
@@ -491,7 +493,7 @@
       },
       "index.html": {
         "historical_sha256": "128b0bfd0b52fdae2b300a0c21f75dde3524016a533c8a4e85681c17df9c7655",
-        "current_sha256": "db04b5a7f0240b57ad6d94f30a92391d5c50c0758dd48a7c05cd2a3634fb1054",
+        "current_sha256": "18aaf752a9193e7898c5da546d75d71b6b6c9ea8728244eec1a23b9dabfb7764",
         "reason": "Collect criteria before results and show decision-specific next actions."
       },
       "project-schema.js": {

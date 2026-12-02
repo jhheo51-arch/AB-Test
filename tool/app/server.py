@@ -1,9 +1,10 @@
-"""Loopback-only static UI + explicit minimal-facts Hermes explanation bridge.
-No raw CSV endpoint exists. No auth files or secret values are read by this app.
+"""Loopback-only UI, Hermes explanation and public-example Gemini advice.
+No raw CSV endpoint exists. Gemini uses an opt-in environment key on the server.
 """
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import argparse, json, mimetypes, os, re, shutil, socket, subprocess, threading, time
+from advisor import AdvisorError, MODEL, request_advice
 
 ROOT=Path(__file__).resolve().parent
 PROJECT_EXAMPLES={
@@ -109,10 +110,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local_host_ok():return self.respond(403,{'error':'HOST_REJECTED'})
         route=self.path.split('?',1)[0]
+        if route=='/api/advice/status':
+            return self.respond(200,{'configured':bool(os.environ.get('GEMINI_API_KEY','').strip()),'model':MODEL})
         if route=='/api/status':
             return self.respond(200,{'route':'existing_hermes_profile_cli','profile':self.server.profile,'cli_available':bool(self.server.hermes),'live_successes':self.server.llm_successes,'live_failures':self.server.llm_failures,'credential_state':'not asserted; only an actual request proves connectivity','raw_csv_endpoint':False})
         path='index.html' if route=='/' else route.lstrip('/')
-        if path not in {'conditions.js','design.js','design-ui.js','design.css','index.html','styles.css','app.js','engine.js','worker.js','theme.css','narrative.js','project-schema.js','lineage.js','column-mapping.js','column-profile.js','profile-ui.js','workflow.js','rollout.js','workflow.css','context.css','fonts/PretendardVariable.woff2','help/walkthrough.mp4','help/walkthrough.ko.srt','help/walkthrough.timeline.json'} and path not in {'examples/SYNTHETIC_aggregate.csv','examples/SYNTHETIC_CRM_MAPPING.csv'} and path not in PROJECT_EXAMPLES:return self.respond(404,{'error':'NOT_FOUND'})
+        if path not in {'advisor.js','conditions.js','design.js','design-ui.js','design.css','index.html','styles.css','app.js','engine.js','worker.js','theme.css','narrative.js','project-schema.js','lineage.js','column-mapping.js','column-profile.js','profile-ui.js','workflow.js','rollout.js','workflow.css','context.css','fonts/PretendardVariable.woff2','help/walkthrough.mp4','help/walkthrough.ko.srt','help/walkthrough.timeline.json'} and path not in {'examples/SYNTHETIC_aggregate.csv','examples/SYNTHETIC_CRM_MAPPING.csv'} and path not in PROJECT_EXAMPLES:return self.respond(404,{'error':'NOT_FOUND'})
         target=(ROOT/path).resolve()
         if ROOT not in target.parents or not target.is_file():return self.respond(404,{'error':'NOT_FOUND'})
         data=target.read_bytes();self.send_response(200);self.headers_common();self.send_header('Content-Type',(mimetypes.guess_type(str(target))[0] or 'application/octet-stream')+('; charset=utf-8' if target.suffix in {'.html','.css','.js','.csv'} else ''));self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
@@ -120,14 +123,17 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_host_ok():return self.respond(403,{'error':'HOST_REJECTED'})
         expected='http://'+self.expected_host()
         if self.headers.get('Origin')!=expected:return self.respond(403,{'error':'ORIGIN_REJECTED'})
-        if self.path!='/api/explain':return self.respond(404,{'error':'NOT_FOUND'})
+        if self.path not in {'/api/explain','/api/advice'}:return self.respond(404,{'error':'NOT_FOUND'})
         if self.headers.get('Content-Type','').split(';')[0]!='application/json':return self.respond(415,{'error':'JSON_REQUIRED'})
         try:
             size=int(self.headers.get('Content-Length','0'))
             if not 0<size<=16384:raise ValueError('요청 크기가 허용 범위를 벗어났습니다.')
             body=json.loads(self.rfile.read(size))
+            if self.path=='/api/advice':
+                return self.respond(200,{'model':MODEL,'answer':request_advice(body)})
             if not isinstance(body,dict) or set(body)!={'confirmed','facts'} or body['confirmed'] is not True:raise ValueError('전송 미리보기 확인이 필요합니다.')
             facts=validate_facts(body['facts'])
+        except AdvisorError as e:return self.respond(e.status,{'error':e.code,'message':str(e)})
         except (ValueError,TypeError,KeyError) as e:return self.respond(400,{'error':'PAYLOAD_REJECTED','message':str(e)})
         if not self.server.hermes:return self.respond(503,{'error':'LLM_UNAVAILABLE','message':'Hermes CLI를 찾지 못했습니다. 계산 결과와 규칙 설명은 계속 사용할 수 있습니다.'})
         if not LOCK.acquire(blocking=False):return self.respond(429,{'error':'LLM_BUSY','message':'설명 요청 하나가 진행 중입니다.'})

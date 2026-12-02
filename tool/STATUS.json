@@ -29,7 +29,7 @@
   "verification": "tool/app/integration_verification.json",
   "release_metadata": "tool/app/verification.json",
   "current_verified_counts": {
-    "scripts": 32,
+    "scripts": 33,
     "smoke_unit_groups": 159,
     "separate_semantic_cases": 1029,
     "engine_gate_cases_included_in_semantic": 972,

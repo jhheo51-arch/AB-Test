@@ -1,1 +1,1 @@
-{"passed": true, "allowlist_count": 38, "case_count": 136, "cli_sentinel_invocations": 40, "evidence": "C:\\STA Track\\Codex\\AB-Test-tool-20261202\\tool\\app\\issue_allowlist_verification.json"}
+{"passed": true, "allowlist_count": 38, "case_count": 136, "cli_sentinel_invocations": 40, "evidence": "C:\\STA Track\\Codex\\AB-Test-gemini-advisor-20261202\\tool\\app\\issue_allowlist_verification.json"}

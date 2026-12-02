@@ -18,7 +18,7 @@ semantic_match=re.search(r'^RESULT (\d+) semantic assertions passed \((\d+) engi
 semantic_cases,gates=map(int,semantic_match.groups())
 assert len(re.findall(r'^PASS ',semantic_log,re.M))==semantic_cases
 semantic={'script':'semantic_edges.cjs','cases':semantic_cases,'engine_gate_cases_included':gates,'exit_code':semantic_row['exit_code'],'log':semantic_row['log'],'counting':'Separate from smoke unit groups; engine gate cases are included, not additional. A case may contain several assertions.'}
-files=sorted({p.name for pattern in ['*.js','*.css'] for p in R.glob(pattern)}|{'index.html','server.py','launch.py','launch.cmd','engine-issue-codes.json'})
+files=sorted({p.name for pattern in ['*.js','*.css'] for p in R.glob(pattern)}|{'index.html','server.py','advisor.py','launch.py','launch.cmd','engine-issue-codes.json'})
 # Initial clean-worktree SHA controls captured before R06 edits; no unavailable backup dependency.
 baseline=load('conditions-evidence/BASELINE_CONTROLS.json')
 intentional={'engine.js':'Published upstream a0 rollout interval additions; unchanged from current upstream, not R08 math edits.','workflow.css':'Published upstream ff start-screen/rollout styles; unchanged from ff.','column-mapping.js':'Intentional bounded CRM alias additions and stricter observation-alias no-drop guard; statistical engine unchanged.','workflow.js':'Intentional optional local profile initialization and current raw-arm guidance; existing confirm/apply and tutorial behavior retained.','help/walkthrough.mp4':'Intentional actual-Chrome R05/R06 tutorial replacement; old video bytes are NOT preserved.', 'design-ui.js':'S01 shared lossless metadata getter/setter and unedited question navigation; intentionally modified, not a preserved control.'}
