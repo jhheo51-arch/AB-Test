@@ -1,6 +1,6 @@
 # CRM A/B 테스트 작업실
 
-**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ui-20261202-v2/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
+**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
 
 CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니다. 실제 실험은 외부에서 수행하고 기기 안에서 입력·계산·판단 기록을 연결합니다.
 
@@ -12,6 +12,8 @@ CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니
 
 
 새 실행 ZIP을 풀고 `launch.cmd`를 실행하세요. Windows와 Python 3가 필요합니다. 실행 창을 유지하고 출력된 loopback URL을 여세요. HTML만 더블클릭하는 방식은 지원하지 않습니다. 일반 사용에 Node는 필요하지 않습니다.
+
+상단 **AI 상담** 탭에서 예시를 고르거나 A/B 테스트 질문을 직접 입력할 수 있습니다. 가상 정기점검 사례의 실험 종료 조건은 사전 표본 목표 도달과 마지막 배정 고객의 28일 관측 완료입니다. Gemini 상담은 로컬에서 API 키를 설정한 뒤 사용할 수 있습니다. [AI 상담 연결 안내](app/README.md)
 
 앱의 **시연 영상 보기**를 누르면 도움말 창이 열립니다. 입력과 결과를 유지한 채 닫고 계속할 수 있습니다. 원본 군 값의 예시는 A=control, B=treatment이며 값을 고친 뒤 확인 체크를 다시 선택해야 합니다. 영상은 별도 합성 자료의 실제 조작 시연입니다.
 
