@@ -104,19 +104,27 @@ def check_advice():
                 for text, code in (('가' * 501, 'ADVICE_QUESTION_LENGTH'), ('example@example.test로 결과를 보내 줘', 'ADVICE_SENSITIVE_TEXT')):
                     assert request('/api/advice', {'task': 'custom', 'question': text, 'confirmed': True})[1]['error'] == code
                 assert connection.call_count == 2
-                fake_answer(answer)
+                stopping_answer = {'answer': advisor.CASE_STOP, 'next_steps': list(advisor.CASE_STOP_CHECKS)}
+                fake_answer(stopping_answer)
                 page.locator('#advisor-consent').check()
-                question = '전환율이 비슷하면 실험을 언제 끝내야 하나요?'
+                question = '두 그룹의 전환율이 비슷하면 실험을 언제 끝내야 해?'
                 page.locator('#advisor-question').fill(question)
                 expect(page.locator('#advisor-send')).to_be_disabled()
                 expect(page.locator('#advisor-basis')).to_be_hidden()
                 page.locator('#advisor-consent').check()
                 page.locator('#advisor-send').click()
-                expect(page.locator('#advisor-answer p')).to_have_text(answer['answer'])
-                expect(page.locator('#advisor-answer li')).to_have_text(answer['next_steps'])
-                custom_parts = json.loads(upstream.request.call_args.kwargs['body'])['contents'][0]['parts']
+                expect(page.locator('#advisor-answer p')).to_have_text(stopping_answer['answer'])
+                expect(page.locator('#advisor-answer li')).to_have_text(stopping_answer['next_steps'])
+                custom_payload = json.loads(upstream.request.call_args.kwargs['body'])
+                custom_parts = custom_payload['contents'][0]['parts']
                 assert custom_parts[1] == {'text': '사용자 질문: ' + question}
                 assert advisor.TASKS['custom'] in custom_parts[0]['text'] and connection.call_count == 3
+                schema = custom_payload['generationConfig']['responseJsonSchema']['properties']
+                assert schema['answer']['enum'] == [advisor.CASE_STOP]
+                assert schema['next_steps']['items']['enum'] == list(advisor.CASE_STOP_CHECKS)
+                assert not advisor.is_case_stopping_question('custom', 'MDE는 어떻게 정하나요?')
+                fake_answer({**stopping_answer, 'next_steps': ['MDE 도달 여부를 종료 기준으로 점검하세요.']})
+                assert request('/api/advice', {'task': 'custom', 'question': question, 'confirmed': True})[1]['error'] == 'GEMINI_RESPONSE_INVALID'
                 assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
                 fake_answer({**explanation, 'goal': '+0.999%p'})
                 assert request('/api/advice', {'task': 'explain', 'confirmed': True})[1]['error'] == 'GEMINI_RESPONSE_INVALID'

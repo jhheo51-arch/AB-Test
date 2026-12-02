@@ -10,6 +10,12 @@ import threading
 MODEL = 'gemini-3.1-flash-lite'
 LOCK = threading.Lock()
 QUESTION_LIMIT = 500
+CASE_STOP = '이 가상 정기점검 사례에서는 사전에 정한 표본 수에 도달하고 마지막 배정 고객의 28일 관측이 끝나면 실험을 종료합니다.'
+CASE_STOP_CHECKS = (
+    '사전에 정한 목표 표본 수와 실제 배정 인원을 비교하세요.',
+    '마지막으로 배정된 고객의 28일 관측이 끝났는지 확인하세요.',
+    '중간에 전환율이 비슷해 보여도 사전에 정한 종료 기준을 따르세요.',
+)
 # Basic checks catch common accidental pastes before any external request.
 PERSONAL_OR_SECRET = re.compile(r'@|https?://|AIza[\w-]{20,}|sk-(?:proj-)?[\w-]{16,}|(?<!\d)01[016789][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)|(?<!\d)\d{6}-\d{7}(?!\d)', re.I)
 TASKS = {
@@ -29,11 +35,20 @@ CASE_DESCRIPTION = ('공개 가상 정기점검 안내 사례입니다. A군은 
                     'B군은 예약 편의를 강조합니다. 관측 기간은 배정 후 28일입니다.')
 
 
-def response_schema(task):
+def is_case_stopping_question(task, question):
+    if task != 'custom' or not re.search(r'종료|끝(?:내|낼|나)|중단|멈추|멈출', question):
+        return False
+    return bool(re.search(r'이 사례|정기점검|전환율.*비슷|비슷.*전환율', question))
+
+
+def response_schema(task, case_stopping=False):
     fields = FIELDS[task]
     properties = {field: {'type': 'string'} for field in fields}
     if 'next_steps' in fields:
         properties['next_steps'] = {'type': 'array', 'items': {'type': 'string'}, 'minItems': 1, 'maxItems': 3}
+    if case_stopping:
+        properties['answer']['enum'] = [CASE_STOP]
+        properties['next_steps']['items']['enum'] = list(CASE_STOP_CHECKS)
     return {'type': 'object', 'properties': properties, 'required': list(fields), 'additionalProperties': False}
 
 
@@ -74,6 +89,7 @@ def request_advice(body):
 
 def generate_answer(key, task, question=''):
     context = CASE_DESCRIPTION
+    case_stopping = is_case_stopping_question(task, question)
     if task != 'design':
         try:
             case = json.loads(CASE.read_text(encoding='utf-8'))['rollout']
@@ -83,15 +99,18 @@ def generate_answer(key, task, question=''):
             raise AdvisorError(503, 'ADVICE_CASE_UNAVAILABLE', '공개 가상 사례 파일을 읽을 수 없습니다.') from None
     prompt = (
         '한국어 A/B 테스트 상담입니다. 기존 판정이나 수치를 바꾸거나, 없는 결과와 승인 여부를 만들지 마세요. '
-        '결과를 보고 종료 기준을 바꾸도록 제안하지 마세요. 각 항목은 짧게 작성하세요.\n'
+        'MDE는 실험 전에 표본 수를 설계할 때 사용하는 최소 검출 효과이며 실험 종료 조건으로 쓰지 않습니다. '
+        '전환율이 비슷해 보여도 결과를 보고 종료 기준을 바꾸도록 제안하지 마세요. 각 항목은 짧게 작성하세요.\n'
         + TASKS[task] + '\n' + context
     )
+    if case_stopping:
+        prompt += '\n이 질문에는 공개 가상 정기점검 사례의 고정 종료 기준을 안내하세요. ' + CASE_STOP
     parts = [{'text': prompt}]
     if question:
         parts.append({'text': '사용자 질문: ' + question})
     payload = json.dumps({
         'contents': [{'role': 'user', 'parts': parts}],
-        'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': response_schema(task), 'maxOutputTokens': 1400},
+        'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': response_schema(task, case_stopping), 'maxOutputTokens': 1400},
     }, ensure_ascii=False).encode('utf-8')
     connection = HTTPSConnection('generativelanguage.googleapis.com', timeout=20)
     try:
@@ -111,7 +130,7 @@ def generate_answer(key, task, question=''):
         if candidate.get('finishReason') != 'STOP':
             raise ValueError('Gemini response did not finish')
         answer = json.loads(''.join(part['text'] for part in candidate['content']['parts'] if not part.get('thought')))
-        return validate_answer(answer, task)
+        return validate_answer(answer, task, case_stopping)
     except TimeoutError:
         raise AdvisorError(504, 'GEMINI_TIMEOUT', 'Gemini 응답 시간이 초과됐습니다.') from None
     except (OSError, HTTPException):
@@ -122,7 +141,7 @@ def generate_answer(key, task, question=''):
         connection.close()
 
 
-def validate_answer(answer, task):
+def validate_answer(answer, task, case_stopping=False):
     if not isinstance(answer, dict) or set(answer) != set(FIELDS[task]):
         raise ValueError('Unexpected advisor fields')
     def clean(text, limit=800):
@@ -135,5 +154,9 @@ def validate_answer(answer, task):
         steps = answer['next_steps']
         if not isinstance(steps, list) or not 1 <= len(steps) <= 3:
             raise ValueError('Invalid next steps')
-        return {'answer': clean(answer['answer']), 'next_steps': [clean(step, 300) for step in steps]}
+        summary = clean(answer['answer'])
+        steps = [clean(step, 300) for step in steps]
+        if case_stopping and (summary != CASE_STOP or any(step not in CASE_STOP_CHECKS for step in steps)):
+            raise ValueError('Invalid case stopping rule or checks')
+        return {'answer': summary, 'next_steps': steps}
     return {field: clean(answer[field]) for field in FIELDS[task]}
