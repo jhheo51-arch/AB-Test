@@ -113,8 +113,8 @@
       operational(input.cost, '비용')
     ];
     if (!input['design-confirmed']) checks.push({passed: false, reason: `${designLabel}이 미확인입니다.`});
-    const observed = visit.diff === 0 ? `A군과 B군의 목표 지표(${names.goalRate}) 값이 같습니다.`
-      : `${visit.diff > 0 ? 'B' : 'A'}군의 목표 지표(${names.goalRate})가 ${percentPoints(Math.abs(visit.diff)*100).slice(1)} 높았습니다.`;
+    const observed = visit.diff === 0 ? `A군과 B군의 ${names.goalRate}이 같습니다.`
+      : `${visit.diff > 0 ? 'B' : 'A'}군의 ${names.goalRate}은 ${visit.diff > 0 ? 'A' : 'B'}군보다 ${percentPoints(Math.abs(visit.diff)*100).slice(1)} 높았습니다.`;
     return {
       source, input, ...(customMetrics ? {metrics} : {}), ...(criteriaEdited ? {criteriaEdited} : {}),
       decision: checks.every(check => check.passed) ? 'review' : 'hold', observed, reasons: checks
@@ -126,6 +126,19 @@
     return record.decision === 'review' ? '확대 검토 가능' : '확대 보류';
   }
 
+  function plainReasons(record) {
+    if (record.decision === 'review') return ['입력한 지표 기준, 실험 조건, 수용량과 비용 조건을 모두 충족했습니다.'];
+    const names = labels(record.metrics ?? defaultMetrics, record.source);
+    const [goal, guard, ...otherChecks] = record.reasons;
+    const reasons = [];
+    if (!goal.passed) reasons.push(`${names.goalRate}의 개선폭이 최소 기준을 충족한다는 근거가 부족합니다.`);
+    if (!guard.passed) reasons.push(`${names.guardRate} 증가가 허용 범위 안이라는 근거가 부족합니다.`);
+    for (const check of otherChecks) {
+      if (!check.passed) reasons.push(check.reason);
+    }
+    return reasons;
+  }
+
   function nextActions(record) {
     if (record.decision === 'review') {
       return ['실제 적용 대상과 범위, 승인 담당자를 정한 뒤 확대를 검토하세요.'];
@@ -135,13 +148,13 @@
     const [goal, guard, capacity, cost, design] = record.reasons;
     const actions = [];
     if (design) actions.push('배정 방식, 고객별 독립성, 관측 완료와 사전 종료 기준을 실행 기록에서 확인하세요.');
-    if (!goal.passed) actions.push(`${names.goalRate}의 개선폭이 최소 기준을 충족하는지 판단할 근거를 검토하세요.`);
-    if (!guard.passed) actions.push(`${names.guardRate} 증가가 허용 범위 안인지 확인할 근거를 검토하세요.`);
+    if (!goal.passed) actions.push(`${names.goalRate}을 판단하는 데 쓴 관측 기간과 표본 수를 점검하세요.`);
+    if (!guard.passed) actions.push(`${names.guardRate}의 집계 기준을 살피고 누락된 기록이 있는지 확인하세요.`);
     if (!capacity.passed) actions.push(input.capacity === 'unknown'
-      ? `${names.capacity}을 확인하세요. 확대 시 예상되는 추가 수요를 처리할 수 있는지 살펴보세요.`
+      ? `${names.capacity}과 확대 시 예상 추가 수요를 비교하세요.`
       : `${names.capacity}에 맞게 확대 범위나 일정을 조정할 수 있는지 검토하세요.`);
     if (!cost.passed) actions.push(input.cost === 'unknown'
-      ? '추가 발송과 운영에 드는 비용이 예산 범위 안인지 확인하세요.'
+      ? '추가 발송과 운영 비용이 예산 안인지 확인하세요.'
       : '확대 범위나 방식을 조정해 비용 조건을 충족할 수 있는지 검토하세요.');
     return actions;
   }
@@ -200,11 +213,16 @@
     const criteriaFields = [...Object.values(metricInputs), ...thresholdKeys.map(key => fields[key]), fields.comparison];
     const panel = form.closest('details');
     const entry = document.getElementById('rollout-entry');
+    const feedback = document.getElementById('rollout-feedback');
+    const feedbackSource = document.getElementById('rollout-feedback-source');
     const decision = document.getElementById('rollout-decision');
     const observed = document.getElementById('rollout-observed');
+    const error = document.getElementById('rollout-input-error');
+    const explanation = document.getElementById('rollout-explanation');
+    const summaryReasons = document.getElementById('rollout-summary-reasons');
+    const criteriaDetails = document.getElementById('rollout-criteria-details');
     const reasons = document.getElementById('rollout-reasons');
-    const actions = document.getElementById('rollout-next-actions');
-    const actionList = actions.querySelector('ul');
+    const actionList = document.querySelector('#rollout-next-actions ul');
     const warning = document.getElementById('rollout-criteria-warning');
     let source = null;
     let current = null;
@@ -218,6 +236,14 @@
         metrics: Object.fromEntries(Object.entries(metricInputs).map(([key, field]) => [key, field.value.trim()])),
         criteriaEdited
       };
+    }
+
+    function fillList(list, messages) {
+      list.replaceChildren(...messages.map(message => {
+        const item = document.createElement('li');
+        item.textContent = message;
+        return item;
+      }));
     }
 
     function render() {
@@ -253,29 +279,24 @@
       });
       current = source && form.matches(':valid') ? normalize({source, input, metrics: criteria.metrics, criteriaEdited}) : null;
       if (current) resultSeen = true;
+      feedback.hidden = entry.hidden;
+      feedbackSource.hidden = !current;
+      feedbackSource.textContent = current ? sourceLabels[current.source] : '';
+      explanation.hidden = !current;
       decision.textContent = decisionLabel(current);
       observed.hidden = !current;
       observed.textContent = current?.observed ?? '';
       document.getElementById('rollout-to-report').disabled = !current;
-      const messages = current ? current.reasons.map(checkLabel) : [
-        exceeds ? '행동 건수는 각 군의 배정 인원 이하여야 합니다.' :
-          '배정 인원, 두 지표의 건수, 판단 기준을 입력 범위에 맞게 채워 주세요.'
-      ];
-      reasons.replaceChildren(...messages.map(message => {
-        const item = document.createElement('li');
-        item.textContent = message;
-        return item;
-      }));
-      actions.hidden = !current;
-      actionList.replaceChildren(...(current ? nextActions(current) : []).map(action => {
-        const item = document.createElement('li');
-        item.textContent = action;
-        return item;
-      }));
+      error.textContent = current ? '' : exceeds ? '행동 건수는 각 군의 배정 인원 이하여야 합니다.' :
+        '배정 인원, 두 지표의 건수, 판단 기준을 입력 범위에 맞게 채워 주세요.';
+      fillList(summaryReasons, current ? plainReasons(current) : []);
+      fillList(reasons, current ? current.reasons.map(checkLabel) : []);
+      fillList(actionList, current ? nextActions(current) : []);
     }
 
     function restore(record, draft) {
       form.reset();
+      criteriaDetails.open = false;
       source = record?.source ?? (draft ? 'manual' : null);
       resultSeen = Boolean(record || draft?.criteriaEdited);
       criteriaEdited = Boolean(record?.criteriaEdited || draft?.criteriaEdited);
@@ -306,6 +327,7 @@
         return;
       }
       entry.hidden = false;
+      render();
       document.getElementById('rollout-entry-heading').focus();
     });
     document.getElementById('rollout-clear').addEventListener('click', () => {

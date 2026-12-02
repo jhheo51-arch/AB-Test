@@ -32,7 +32,12 @@ async function loadRolloutExample(button){
   if(!record)throw Error('Rollout record missing');
   rollout.restore(record);
   refreshRolloutShare();
-  rolloutExampleStatus.textContent=button.textContent+' / '+$('#rollout-decision').textContent;
+  const decision=$('#rollout-decision');
+  rolloutExampleStatus.textContent=(button.dataset.exampleLabel||button.textContent)+' / '+decision.textContent;
+  if(state.view==='input'&&document.activeElement===button){
+   decision.focus({preventScroll:true});
+   $('#rollout-feedback').scrollIntoView({block:'start'});
+  }
  }catch{
   if(rolloutExampleRequest===request)rolloutExampleStatus.textContent='사례를 불러오지 못했습니다. 실행 ZIP을 다시 풀거나 프로젝트 복원에서 JSON을 열어 주세요.';
  }finally{

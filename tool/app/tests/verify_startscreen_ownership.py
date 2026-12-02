@@ -40,7 +40,7 @@ try:
   p=page();p.evaluate('''()=>{window.realRead=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){const bytes=await realRead.call(this);return await new Promise(r=>window.releaseCSV=()=>r(bytes));};}''')
   p.set_input_files('#csv-file',{'name':'OLD.csv','mimeType':'text/csv','buffer':NEW.encode()});wait(p,'typeof releaseCSV==="function"');p.click(selector);wait(p,'sampleGates.length===1');p.evaluate('()=>{sampleGates[0]();}');expect(p.locator('#rollout-example-status')).to_contain_text('원래 사례 / 확대 보류');before=snap(p);p.evaluate('()=>{releaseCSV();File.prototype.arrayBuffer=realRead;}');p.wait_for_timeout(100)
   check('new sample cancels older file read and preserves newer result',snap(p)==before and p.locator('#data-text').input_value()==RAW);p.close()
-  p=page();p.click(selector);wait(p,'sampleGates.length===1');p.click('[data-rollout-example="routine-service-edited-review.json"]');wait(p,'sampleGates.length===2');p.evaluate('()=>{sampleGates[0]();}');p.wait_for_timeout(100)
+  p=page();p.click('#rollout-alternative-examples > summary');p.click(selector);wait(p,'sampleGates.length===1');p.click('[data-rollout-example="routine-service-edited-review.json"]');wait(p,'sampleGates.length===2');p.evaluate('()=>{sampleGates[0]();}');p.wait_for_timeout(100)
   check('old sample cannot apply or unlock newer sample',p.evaluate('rollout.current()===null&&rolloutExampleRequest!==null'))
   p.evaluate('()=>{sampleGates[1]();}');expect(p.locator('#rollout-decision')).to_have_text('확대 검토 가능');check('new sample actual bytes applied with controls released',p.locator('#prepare').is_enabled() and p.locator('#data-text').input_value()==RAW);p.close();b.close()
  result['status']='PASS' if all(x['pass'] for x in checks) else 'FAIL'

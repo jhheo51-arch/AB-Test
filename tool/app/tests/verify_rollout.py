@@ -10,25 +10,39 @@ from playwright.sync_api import expect, sync_playwright
 
 def verify_shortcuts(page, url):
     page.goto(url)
-    section = page.get_by_role("region", name="가상 정기점검 사례 바로 열기")
+    section = page.get_by_role("region", name="처음이라면 가상 사례부터")
     decision = page.locator("#rollout-decision")
     status = page.locator("#rollout-example-status")
     actions = page.locator("#rollout-next-actions li")
     cases = [
-        ("원래 사례", "확대 보류", "1597", "139", "unknown"),
+        ("가상 사례로 시작", "확대 보류", "1597", "139", "unknown"),
         ("수치 충족, 운영 미확인", "확대 보류", "1680", "120", "unknown"),
         ("수치와 운영 조건 충족", "확대 검토 가능", "1680", "120", "ready"),
     ]
-    for label, *_ in cases:
-        expect(section.get_by_role("button", name=label, exact=True)).to_be_in_viewport()
+    expect(section.get_by_role("button", name=cases[0][0], exact=True)).to_be_in_viewport()
+    expect(section.get_by_role("link", name="CSV 분석하기")).to_have_attribute("href", "#csv-input")
+    expect(page.locator("#rollout-example-metrics")).to_be_hidden()
+    nav = page.locator('nav [data-view="input"]')
+    assert nav.evaluate("""button => {
+        const range = document.createRange();
+        range.selectNodeContents(button.lastChild);
+        return range.getClientRects().length === 1;
+    }""")
     assert not page.locator("#rollout").evaluate("(element) => element.open")
     raw = "arm,success,total\nA,12,100\nB,20,100"
     page.locator("#data-text").fill(raw)
     for (label, verdict, visits, optouts, operations), action_count in zip(cases, (4, 2, 1)):
+        if action_count == 2:
+            page.locator("#rollout-alternative-examples > summary").click()
         section.get_by_role("button", name=label, exact=True).click()
-        expect(status).to_have_text(f"{label} / {verdict}")
-        expect(decision).to_be_visible()
+        case_name = "원래 사례" if label == cases[0][0] else label
+        expect(status).to_have_text(f"{case_name} / {verdict}")
         expect(decision).to_have_text(verdict)
+        expect(decision).to_be_focused()
+        expect(decision).to_be_in_viewport()
+        expect(page.get_by_role("heading", name="판정 이유")).to_be_in_viewport()
+        expect(page.get_by_role("heading", name="다음 행동")).to_be_in_viewport()
+        expect(page.locator("#rollout-reasons")).to_be_hidden()
         expect(page.locator('[name="visit-b"]')).to_have_value(visits)
         expect(page.locator('[name="optout-b"]')).to_have_value(optouts)
         expect(page.locator('[name="capacity"]')).to_have_value(operations)
@@ -51,12 +65,16 @@ def verify(page, url):
     page.locator("#rollout-example").click()
 
     expect(decision).to_have_text("확대 보류")
+    expect(page.locator("#rollout-summary-reasons li")).to_have_count(4)
+    expect(page.locator("#rollout-summary-reasons")).to_contain_text("최소 기준을 충족한다는 근거가 부족합니다")
+    page.get_by_text("수치와 판정 기준 보기", exact=True).click()
+    expect(reasons).to_be_visible()
     expect(reasons).to_contain_text("차이 +1.089%p, 보정 하한 +0.286%p / 최소 개선폭 +0.500%p")
     expect(reasons).to_contain_text("차이 +0.058%p, 95% 신뢰구간 상한 +0.265%p / 허용 상한 +0.200%p")
     expect(reasons).to_contain_text("센터 수용량 미확인")
     expect(reasons).to_contain_text("비용 미확인")
-    expect(actions).to_contain_text("방문 완료율의 개선폭이 최소 기준을 충족하는지")
-    expect(actions).to_contain_text("수신 철회율 증가가 허용 범위 안인지")
+    expect(actions).to_contain_text("방문 완료율을 판단하는 데 쓴 관측 기간과 표본 수")
+    expect(actions).to_contain_text("수신 철회율의 집계 기준")
 
     visit = page.locator('[name="visit-b"]')
     optout = page.locator('[name="optout-b"]')
@@ -250,7 +268,7 @@ def verify_plan_first(page, url):
         "승리 조건과 판단 근거", "A/B 결과 입력", "다음 행동", "방법과 한계",
     ))
     assert "최소 개선폭 +0.510%p" in html and 'class="report-warning"' in html
-    assert "예약 완료 비율의 개선폭이 최소 기준을 충족하는지" in html
+    assert "예약 완료 비율을 판단하는 데 쓴 관측 기간과 표본 수" in html
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     with page.expect_download() as saved:
         page.locator("#save-project").click()
