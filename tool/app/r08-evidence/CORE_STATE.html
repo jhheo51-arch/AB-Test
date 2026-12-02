@@ -139,14 +139,19 @@ B,75,500,existing"></textarea><div class="toolbar input-actions"><label class="f
 <section id="advisor-view" aria-labelledby="advisor-heading" hidden="">
   <div class="heading"><h1 id="advisor-heading" tabindex="-1">A/B 테스트 AI 상담</h1><p>가상 정기점검 사례로 실험을 설계하고, 판정 근거를 함께 살펴보세요.</p></div>
   <div class="sheet advisor-sheet">
-    <div class="advisor-intro"><h2>무엇을 확인할까요?</h2><p>질문을 고르면 Gemini가 공개 가상 사례를 바탕으로 답변합니다.</p></div>
-    <label for="advisor-task">질문 선택</label>
+    <div class="advisor-intro"><h2>무엇을 확인할까요?</h2><p>예시 질문을 고르거나 A/B 테스트에 대해 직접 물어보세요.</p></div>
+    <label for="advisor-task">예시 질문</label>
     <select id="advisor-task">
       <option value="design">어떻게 실험을 설계할까요?</option>
       <option value="explain">방문율이 높아도 왜 확대를 보류했나요?</option>
       <option value="follow_up">다음에 무엇을 확인할까요?</option>
     </select>
-    <label class="check"><input type="checkbox" id="advisor-consent" disabled="">선택한 질문과 공개 가상 사례를 Google로 보내는 데 동의합니다.</label>
+    <div id="advisor-question-field" hidden="">
+      <label for="advisor-question">직접 질문하기</label>
+      <textarea id="advisor-question" rows="3" maxlength="500" aria-describedby="advisor-question-help" placeholder="예: 두 그룹의 전환율 차이가 작아도 실험을 더 해야 하나요?"></textarea>
+      <p id="advisor-question-help" class="small">입력한 질문을 먼저 사용합니다. 비워두면 위 예시를 보냅니다. 공개하거나 가상으로 만든 내용만 적어 주세요.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="advisor-consent" disabled="">질문과 공개 가상 사례를 Google로 보내는 데 동의합니다.</label>
     <button type="button" class="primary" id="advisor-send" disabled="">Gemini에게 묻기</button>
     <p id="advisor-status" role="status" aria-atomic="true"></p>
     <section id="advisor-basis" class="advisor-card" aria-labelledby="advisor-basis-heading" hidden="">

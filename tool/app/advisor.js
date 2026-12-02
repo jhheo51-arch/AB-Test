@@ -4,6 +4,8 @@
   const panel = document.querySelector('#advisor-view');
   const status = panel.querySelector('#advisor-status');
   const task = panel.querySelector('#advisor-task');
+  const questionField = panel.querySelector('#advisor-question-field');
+  const questionInput = panel.querySelector('#advisor-question');
   const consent = panel.querySelector('#advisor-consent');
   const send = panel.querySelector('#advisor-send');
   const result = panel.querySelector('#advisor-result');
@@ -19,6 +21,7 @@
   function sync() {
     send.disabled = !configured || !consent.checked || busy;
     task.disabled = busy;
+    questionInput.disabled = busy;
     consent.disabled = busy || !configured;
   }
 
@@ -29,9 +32,15 @@
     try {
       const response = await fetch('/api/advice/status');
       if (!response.ok) throw Error();
-      configured = (await response.json()).configured === true;
-      status.textContent = configured ? '질문을 고르고 전송을 확인해 주세요.' :
-        'Gemini 미연결. 무료 프로젝트의 키를 실행 환경에 설정한 뒤 앱을 다시 열어 주세요.';
+      const settings = await response.json();
+      configured = settings.configured === true;
+      questionField.hidden = settings.natural_question !== true;
+      if (!configured) {
+        status.textContent = 'Gemini 미연결. 무료 프로젝트의 키를 실행 환경에 설정한 뒤 앱을 다시 열어 주세요.';
+      } else {
+        status.textContent = questionField.hidden ? '예시를 골라 주세요. 직접 입력은 새 실행본에서 사용할 수 있습니다.' :
+          '질문을 직접 쓰거나 예시를 골라 주세요.';
+      }
     } catch {
       status.textContent = '로컬 서버의 설정을 확인하지 못했습니다.';
     }
@@ -59,7 +68,7 @@
 
   function showAnswer(question, answer) {
     content.replaceChildren();
-    if (question === 'follow_up') {
+    if (question === 'follow_up' || question === 'custom') {
       const summary = document.createElement('p');
       summary.textContent = answer.answer;
       const steps = document.createElement('ul');
@@ -82,16 +91,19 @@
 
   async function requestAdvice() {
     if (send.disabled) return;
-    const question = task.value;
+    const typed = questionField.hidden ? '' : questionInput.value.trim();
+    const question = typed ? 'custom' : task.value;
+    const payload = {task: question, confirmed: consent.checked};
+    if (typed) payload.question = typed;
     busy = true;
     result.hidden = true;
-    status.textContent = 'Gemini에 공개 가상 사례를 보내고 있습니다.';
+    status.textContent = 'Gemini에 질문을 보내고 있습니다.';
     sync();
     try {
       if (question === 'explain') await showComparison();
       const response = await fetch('/api/advice', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({task: question, confirmed: consent.checked})
+        body: JSON.stringify(payload)
       });
       const data = await response.json();
       if (!response.ok) throw Error(data.message || 'Gemini 요청에 실패했습니다.');
@@ -107,13 +119,15 @@
   }
 
   document.addEventListener('advisor-open', checkStatus);
-  task.addEventListener('change', () => {
+  function resetConfirmation() {
     result.hidden = true;
     basis.hidden = true;
     consent.checked = false;
-    if (configured) status.textContent = '질문을 고르고 전송을 확인해 주세요.';
+    if (configured) status.textContent = '질문을 확인하고 전송에 동의해 주세요.';
     sync();
-  });
+  }
+  task.addEventListener('change', resetConfirmation);
+  questionInput.addEventListener('input', resetConfirmation);
   consent.addEventListener('change', sync);
   send.addEventListener('click', requestAdvice);
 }

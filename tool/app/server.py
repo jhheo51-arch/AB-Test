@@ -111,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_host_ok():return self.respond(403,{'error':'HOST_REJECTED'})
         route=self.path.split('?',1)[0]
         if route=='/api/advice/status':
-            return self.respond(200,{'configured':bool(os.environ.get('GEMINI_API_KEY','').strip()),'model':MODEL})
+            return self.respond(200,{'configured':bool(os.environ.get('GEMINI_API_KEY','').strip()),'model':MODEL,'natural_question':True})
         if route=='/api/status':
             return self.respond(200,{'route':'existing_hermes_profile_cli','profile':self.server.profile,'cli_available':bool(self.server.hermes),'live_successes':self.server.llm_successes,'live_failures':self.server.llm_failures,'credential_state':'not asserted; only an actual request proves connectivity','raw_csv_endpoint':False})
         path='index.html' if route=='/' else route.lstrip('/')

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "url": "http://127.0.0.1:11909",
+  "url": "http://127.0.0.1:4752",
   "checks": [
     {
       "name": "exact version-free document title",
@@ -414,7 +414,7 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "prepared input button close",
@@ -428,7 +428,7 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "share with both consents button close",
@@ -442,7 +442,7 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "imported raw CRLF notes and selected unknown conditions button close",
@@ -470,21 +470,21 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "390px error button close",
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "390px error Escape close",
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 4
+      "readyState": 1
     }
   ],
   "scope": "synthetic local browser regression",

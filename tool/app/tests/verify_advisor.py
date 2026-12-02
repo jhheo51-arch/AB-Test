@@ -54,7 +54,7 @@ def check_advice():
             browser = browser_tools.chromium.launch(channel='chrome')
             page = browser.new_page(viewport={'width': 375, 'height': 812})
             with patch.dict(os.environ, {'GEMINI_API_KEY': ''}):
-                assert request('/api/advice/status') == (200, {'configured': False, 'model': advisor.MODEL})
+                assert request('/api/advice/status') == (200, {'configured': False, 'model': advisor.MODEL, 'natural_question': True})
                 assert request('/api/advice', {'task': 'design', 'confirmed': True})[0] == 503
                 page.goto(base)
                 page.locator('#advisor-tab').click()
@@ -101,6 +101,22 @@ def check_advice():
                 prompt = body['contents'][0]['parts'][0]['text']
                 assert advisor.TASKS['explain'] in prompt and '센터 수용량 미확인' in prompt
                 assert 'PRIVATE_ROW' not in prompt and 'SYNTHETIC_TEST_KEY' not in prompt
+                for text, code in (('가' * 501, 'ADVICE_QUESTION_LENGTH'), ('example@example.test로 결과를 보내 줘', 'ADVICE_SENSITIVE_TEXT')):
+                    assert request('/api/advice', {'task': 'custom', 'question': text, 'confirmed': True})[1]['error'] == code
+                assert connection.call_count == 2
+                fake_answer(answer)
+                page.locator('#advisor-consent').check()
+                question = '전환율이 비슷하면 실험을 언제 끝내야 하나요?'
+                page.locator('#advisor-question').fill(question)
+                expect(page.locator('#advisor-send')).to_be_disabled()
+                expect(page.locator('#advisor-basis')).to_be_hidden()
+                page.locator('#advisor-consent').check()
+                page.locator('#advisor-send').click()
+                expect(page.locator('#advisor-answer p')).to_have_text(answer['answer'])
+                expect(page.locator('#advisor-answer li')).to_have_text(answer['next_steps'])
+                custom_parts = json.loads(upstream.request.call_args.kwargs['body'])['contents'][0]['parts']
+                assert custom_parts[1] == {'text': '사용자 질문: ' + question}
+                assert advisor.TASKS['custom'] in custom_parts[0]['text'] and connection.call_count == 3
                 assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
                 fake_answer({**explanation, 'goal': '+0.999%p'})
                 assert request('/api/advice', {'task': 'explain', 'confirmed': True})[1]['error'] == 'GEMINI_RESPONSE_INVALID'
@@ -113,7 +129,7 @@ def check_advice():
                 fake_answer(answer)
                 assert request('/api/advice', {'task': 'follow_up', 'confirmed': True})[0] == 200
             browser.close()
-        print('PASS simulated Gemini handshake, confirmation, public payload, browser result and error recovery')
+        print('PASS simulated Gemini handshake, presets, natural questions, consent, browser result and error recovery')
     finally:
         api.shutdown()
         api.server_close()

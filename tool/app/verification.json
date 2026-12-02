@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "timestamp_utc": "2026-12-02T03:20:28.169788+00:00",
+  "timestamp_utc": "2026-12-02T05:18:06.351287+00:00",
   "deployment": "single canonical current app; latest-only; no visible product version labels",
   "integration_suite": {
     "scripts": 33,
@@ -126,8 +126,8 @@
     "fix-evidence/semantic/BROWSER_VERIFICATION.json"
   ],
   "source_sha256": {
-    "advisor.js": "330f55a54cb82c3f9a537477e7186e1d5aa802fd5bf68cd1e8acc9bd513b4509",
-    "advisor.py": "55a82760b0251a72d2cdccf2d2ce9336503b2543515deaba070b767579a0c3cb",
+    "advisor.js": "e01328df112859712d7cc76183d8f7f869a0c7b0c7382c22b117baed2c3e6c82",
+    "advisor.py": "e7c6408666295edd236e357b370fff8295a29f1f80a3015d8df5533702b805ff",
     "app.js": "f18e29cebb0a218cd417192866165fcd74a1f4842a64971189e7f6c08885ca3f",
     "column-mapping.js": "e11e7c6e6b517fc0fde03d90aff5a69b6271bf0cfb443f0a11f1311fba03ffd1",
     "column-profile.js": "b74a1cf411191c11931dcb137b5f14a78b90572fd038017151078c178980a365",
@@ -138,7 +138,7 @@
     "design.js": "c2928c37c92a053534682baf0da82fbbe98fdf249ef7180604cd05cdc5ddda22",
     "engine-issue-codes.json": "b12c04facf9e5aa576174176040077c43aa8e7325a6368f4f28c1767e6a33c4e",
     "engine.js": "9511c4e82edf0fbf3affb554df2f45ea643f2c4f36d3a80b553de0e472861a37",
-    "index.html": "e138fc30a7aa54e198ec64d85c4a557d7276608aba6f9442261c5fff4bb9f6f4",
+    "index.html": "9281bdceb89a8ecda2fdbe987a2d3eb94208664cf4351ad44e90c66427567a63",
     "launch.cmd": "002d6f63f7cb57146cc9dea4b1067ace169e6e4b40ce09ee25c902f13cd44728",
     "launch.py": "2fb888c9f8f207f3af31e777670e2f96ec2daccdc3924fbbf6bd1b13cbc6e7f4",
     "lineage.js": "6fbe55b5ba392e6bb64ff3dcaa5702936301aceac4f6599a55b99bad6bed84ba",
@@ -146,11 +146,11 @@
     "profile-ui.js": "f11066b21b8c57b62cf38b5cc60c59c5b3f26ed964a462d599cde4ba38aec418",
     "project-schema.js": "2a8a65a930cc75b1d52be178abac06f6695705542d0f1e7b74abd6a4a2dcd572",
     "rollout.js": "938906e124465f98b09a7bf9f3dcf7a5bf6b0dc58b3520600fa79e486d63701f",
-    "server.py": "cc5135b7cf9e36c12b26c4ebed3c3fb82813b61ed081f154522977da997a3aaf",
+    "server.py": "e7c23c5964f6151bbbf3ca5b8f082633b076bda6ad3c8c700fc1dbf4c634f787",
     "styles.css": "0869f2c9d558ad908dc67c07ad06d58af0ae6acdc09d80eb66bd0bf397e8a153",
     "theme.css": "32af93deee832077377efcb2b83be4aeafe16fb3cd06e705ecc1e2a4038efd13",
     "worker.js": "6f30bd381c13bbad95dcd6d6570dff14a23df9f5ad5b0a5d4d05bfe6078d7179",
-    "workflow.css": "79fe94db292ee4b506c57ad3e54e5050f803b4cdd47b63be5025e92393611826",
+    "workflow.css": "d3aeae8faa1050ca208587bbb0960f7f24d484cc3c6957a93dc92c568d324158",
     "workflow.js": "ecaf337a71603f6a470654572c70f2d57b28e886c496f1b48d99f08870f2fdcb"
   },
   "preserved_baseline_bytes": {
@@ -171,7 +171,7 @@
     "workflow.css": {
       "reason": "Published upstream ff start-screen/rollout styles; unchanged from ff.",
       "historical_sha256": "98254b477975d83aad6ce4b8667776f21c772a1e2974d7d667682294de82abfa",
-      "current_sha256": "79fe94db292ee4b506c57ad3e54e5050f803b4cdd47b63be5025e92393611826"
+      "current_sha256": "d3aeae8faa1050ca208587bbb0960f7f24d484cc3c6957a93dc92c568d324158"
     },
     "column-mapping.js": {
       "reason": "Intentional bounded CRM alias additions and stricter observation-alias no-drop guard; statistical engine unchanged.",
@@ -274,7 +274,7 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "prepared input button close",
@@ -288,7 +288,7 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "share with both consents button close",
@@ -302,7 +302,7 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "imported raw CRLF notes and selected unknown conditions button close",
@@ -330,28 +330,28 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "390px error button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "390px error Escape close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       }
     ],
     "design_feature_tutorial_added": true,
     "conditions_tutorial_added": true,
     "full_decode": {
       "status": "PASS",
-      "timestamp_utc": "2026-12-02T03:18:55.826495+00:00",
+      "timestamp_utc": "2026-12-02T05:16:27.331501+00:00",
       "sha256": "ffe7cd998e4a875b44ef45130e12a4d931b12d542c06b0276abfe5aa0978eabd",
       "duration_seconds": 160.16,
       "cue_count": 26,
@@ -400,7 +400,7 @@
     "Actual-app synthetic R05/R06 tutorial preserved byte-for-byte; optional local column-profile slice added, not yet covered by the tutorial; no human study or live LLM",
     "Smoke groups, semantic cases and browser checks are separate counts; source/extracted repetitions are not additional unique coverage."
   ],
-  "metadata_generated_utc": "2026-12-02T03:20:28.543537+00:00",
+  "metadata_generated_utc": "2026-12-02T05:18:06.722677+00:00",
   "browser_check_total": 531,
   "semantic_regressions": {
     "script": "semantic_edges.cjs",
@@ -493,7 +493,7 @@
       },
       "index.html": {
         "historical_sha256": "128b0bfd0b52fdae2b300a0c21f75dde3524016a533c8a4e85681c17df9c7655",
-        "current_sha256": "e138fc30a7aa54e198ec64d85c4a557d7276608aba6f9442261c5fff4bb9f6f4",
+        "current_sha256": "9281bdceb89a8ecda2fdbe987a2d3eb94208664cf4351ad44e90c66427567a63",
         "reason": "Collect criteria before results and show decision-specific next actions."
       },
       "project-schema.js": {
@@ -508,7 +508,7 @@
       },
       "workflow.css": {
         "historical_sha256": "bcd825a626265603b1c2e8222373762de20494d1502ae5162556cc9f68fe6d03",
-        "current_sha256": "79fe94db292ee4b506c57ad3e54e5050f803b4cdd47b63be5025e92393611826",
+        "current_sha256": "d3aeae8faa1050ca208587bbb0960f7f24d484cc3c6957a93dc92c568d324158",
         "reason": "Style the guided rollout flow."
       }
     },
