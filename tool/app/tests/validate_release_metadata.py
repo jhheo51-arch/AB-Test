@@ -1,11 +1,11 @@
 """Negative metadata guards and STATUS ownership checks on an isolated copy."""
 from pathlib import Path
-import argparse, copy, json, os, shutil, tempfile
+import argparse, copy, json, shutil, tempfile
 from verify_release_metadata import verify
 
 def run(root):
     root=Path(root)
-    with tempfile.TemporaryDirectory(prefix='tutorial_metadata_guards_',dir=os.environ['TMPDIR']) as temp:
+    with tempfile.TemporaryDirectory(prefix='tutorial_metadata_guards_') as temp:
         target=Path(temp)/'app';shutil.copytree(root,target,ignore=shutil.ignore_patterns('__pycache__'))
         # Isolated copy must include the exact owned status, not a neighboring file.
         from release_status import target as status_target,sync as sync_status
@@ -26,12 +26,13 @@ def run(root):
         def profile_privacy_flag(s): s['column_profile']['raw_headers_stored']=True
         def profile_tutorial_claim(s): s['column_profile']['tutorial_covers_profiles']=True
         def profile_fixture_hash(s): s['column_profile']['fixture_sha256']='0'*64
-        def stale_native_schema(s):s['storage']['schema']=7
+        def stale_native_schema(s):s['storage']['schema']=8
+        def stale_rollout_control(s):s['upstream_integration']['intentional_changes']['rollout.js']['historical_sha256']='0'*64
         def stale_upstream_engine(s):s['upstream_integration']['preserved_bytes']['engine.js']=False
         def stale_current_counts(s):s['current_verified_counts']['scripts']-=1
         def profile_missing_preserved(s): s['column_profile']['preserved_sha256'].pop('help/walkthrough.mp4')
         rows=[]
-        for mutation in [omit_source,stale_source,wrong_script_count,wrong_semantic_count,skip_control,rewrite_baseline,old_video,stale_caption,profile_omitted_source,profile_stale_source,profile_privacy_flag,profile_tutorial_claim,profile_fixture_hash,profile_missing_preserved,stale_current_counts,stale_native_schema,stale_upstream_engine]:
+        for mutation in [omit_source,stale_source,wrong_script_count,wrong_semantic_count,skip_control,rewrite_baseline,old_video,stale_caption,profile_omitted_source,profile_stale_source,profile_privacy_flag,profile_tutorial_claim,profile_fixture_hash,profile_missing_preserved,stale_current_counts,stale_native_schema,stale_upstream_engine,stale_rollout_control]:
             data=copy.deepcopy(original);mutation(data)
             (target/'verification.json').write_text(json.dumps(data),encoding='utf-8')
             try: verify(target)

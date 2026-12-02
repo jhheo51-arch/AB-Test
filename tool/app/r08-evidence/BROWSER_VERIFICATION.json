@@ -209,27 +209,27 @@
     }
   ],
   "timings": {
-    "read_ui_seconds": 8.651261200007866,
-    "prepare_ui_seconds": 3.8270211000053678,
-    "analyze_descriptive_ui_seconds": 4.47127759999421,
-    "analyze_confirmed_ui_seconds": 4.620279599999776,
+    "read_ui_seconds": 3.969486599999982,
+    "prepare_ui_seconds": 2.475587700000233,
+    "analyze_descriptive_ui_seconds": 3.1090018999998392,
+    "analyze_confirmed_ui_seconds": 2.0625003999998626,
     "real_stage_ms": [
       {
         "type": "read",
-        "ms": 7,
+        "ms": 8,
         "bytes": 2097152
       },
       {
         "type": "prepare",
-        "ms": 327.79999999701977
+        "ms": 198.29999999981374
       },
       {
         "type": "analyze",
-        "ms": 22.099999994039536
+        "ms": 59.89999999990687
       },
       {
         "type": "analyze",
-        "ms": 42.5
+        "ms": 66.20000000018626
       }
     ]
   },
@@ -246,7 +246,7 @@
     "real system without Python"
   ],
   "scope": "synthetic automated actual Chrome; actual browser zoom 200% through disposable-profile settings plus separate CSS zoom stress (not deviceScaleFactor-only); AX tree inspection not assistive-technology use; actual read/hash/Worker with controlled completion gates",
-  "browser_version": "158.0.8127.36",
+  "browser_version": "158.0.8127.38",
   "layout_observations": [
     {
       "width": 1440,

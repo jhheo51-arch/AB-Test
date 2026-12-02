@@ -42,12 +42,12 @@
     "S04": "contradictory_digest_rejected_legacy_untyped_origin_retained",
     "S05": "portable_review_links_all_local_Markdown_links_checked"
   },
-  "metadata_policy": "Current runtime SHA-256 and actual log-derived counts; immutable current-upstream controls checked separately from unchanged historical baselines; schema 8 rollout and schema 7 CSV/plan saves are explicit.",
+  "metadata_policy": "Current runtime SHA-256 and actual log-derived counts; historical controls unchanged, intentional changes tracked separately; CSV/plan format 7, basic rollout format 8, and guided rollout format 9.",
   "conditions": {
     "core_unknown_or_no": "descriptive_only",
     "segment_unknown_or_no": "exploratory_segments_overall_gate_separate",
     "evidence": "local_JSON_and_local_method_only_excluded_from_public_HTML_PDF_and_LLM",
-    "storage_schema": 8,
+    "storage_schema": 9,
     "legacy_true": "retained_explicit_legacy_user_confirmation_no_evidence",
     "legacy_false": "unknown_not_known_denial",
     "tutorial_added": true,
@@ -59,8 +59,10 @@
       4,
       5,
       6,
-      7
-    ]
+      7,
+      8
+    ],
+    "guided_rollout_storage_schema": 9
   },
   "current_base_commit": "ff6d463adbafa5b5525204ab9bc3adb6a8f10465"
 }

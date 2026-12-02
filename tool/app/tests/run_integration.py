@@ -31,5 +31,7 @@ if __name__=='__main__':
   server.terminate();server.wait(timeout=15)
  result={'status':'PASS' if all(r['exit_code']==0 for r in rows) else 'FAIL','timestamp_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':rows,'human_observations':0,'actual_llm_calls':0,'server_stopped':server.poll() is not None,'url_during_tests':url,'scope':'current canonical app; synthetic automated Node and actual Chrome; logs are exact subprocess output'}
  (R/'integration_verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
- if result['status']=='PASS':subprocess.run([sys.executable,str(R/'tests/finalize_verification.py')],cwd=R,check=True)
+ if result['status']=='PASS':
+  for name in ('finalize_verification.py','verify_release_metadata.py'):
+   subprocess.run([sys.executable,str(R/'tests'/name)],cwd=R,check=True)
  sys.exit(0 if result['status']=='PASS' else 1)

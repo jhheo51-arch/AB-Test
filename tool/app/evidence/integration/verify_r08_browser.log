@@ -35,4 +35,4 @@ PASS cancel dispatched real Worker calculation discards old ownership
 PASS after Worker cancellation new Worker computes current input
 PASS after cancel valid report download
 PASS no JS errors model calls external requests
-{"status": "PASS", "count": 37, "error": null, "timings": {"read_ui_seconds": 8.651261200007866, "prepare_ui_seconds": 3.8270211000053678, "analyze_descriptive_ui_seconds": 4.47127759999421, "analyze_confirmed_ui_seconds": 4.620279599999776, "real_stage_ms": [{"type": "read", "ms": 7, "bytes": 2097152}, {"type": "prepare", "ms": 327.79999999701977}, {"type": "analyze", "ms": 22.099999994039536}, {"type": "analyze", "ms": 42.5}]}}
+{"status": "PASS", "count": 37, "error": null, "timings": {"read_ui_seconds": 3.969486599999982, "prepare_ui_seconds": 2.475587700000233, "analyze_descriptive_ui_seconds": 3.1090018999998392, "analyze_confirmed_ui_seconds": 2.0625003999998626, "real_stage_ms": [{"type": "read", "ms": 8, "bytes": 2097152}, {"type": "prepare", "ms": 198.29999999981374}, {"type": "analyze", "ms": 59.89999999990687}, {"type": "analyze", "ms": 66.20000000018626}]}}

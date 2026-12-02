@@ -1,13 +1,27 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A/B 테스트 작업실</title><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="context.css"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="design.css"></head><body>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A/B 테스트 작업실</title><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="context.css"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="design.css"><style>
+.analysis-report>h1{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.3;margin:0 0 1.4rem}
+.analysis-report h2{margin:1.65em 0 .55em;font-size:1.125rem}
+.report-verdict{background:#edf3fb;border:1px solid #cbd9ec;border-radius:12px;padding:16px 20px}
+.report-verdict strong{font-size:1.25rem}.report-verdict p{margin:.35em 0 0}
+.rollout-scope{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.55em 1em}
+.rollout-scope dt{font-weight:700}.rollout-scope dd{margin:0}
+.report-warning{border-left:4px solid #945900;padding:.6em .9em;background:#fff7e7}
+@media(max-width:520px){.rollout-scope{grid-template-columns:minmax(0,1fr)}.rollout-scope dd{margin-bottom:.6em}}
+@media print{.report-verdict,.rollout-scope{break-inside:avoid}.analysis-report h2{break-after:avoid}}
+</style></head><body>
 <a class="skip" href="#workspace">작업 화면으로 이동</a>
 <header class="app-header"><div class="header-brand"><span class="brand-symbol" aria-hidden="true">A/B</span><div><strong>A/B 테스트 작업실</strong></div></div><div class="header-actions"><button type="button" id="demo-help" data-open-demo="">시연 영상 보기</button><button type="button" id="about-button">구현 범위</button></div></header>
 <div class="privacy-line"><span id="engine-status">로컬 계산 준비 완료</span><span>원자료는 브라우저 안에서 처리 · LLM 전송은 별도 확인</span></div>
-<div class="layout"><aside class="sidebar"><div class="eyebrow">내 실험</div><h2>한 번의 실험, 명확한 판단</h2><nav aria-label="작업 영역"><button data-view="design">상황부터 설계</button><button data-view="input"><span class="step-index" aria-hidden="true">1</span>데이터 입력</button><button data-view="results" aria-current="page"><span class="step-index" aria-hidden="true">2</span>결과 확인</button><button data-view="share"><span class="step-index" aria-hidden="true">3</span>판단 정리</button></nav><div class="sidebar-bottom"><button id="save-project">프로젝트 저장</button><button id="restore-project">프로젝트 복원</button><button id="reset">새 실험</button><p>자동 영구 저장 없음.<br>저장 파일에 원자료·가명 ID·LLM 대화는 포함하지 않습니다.</p></div></aside>
+<div class="layout"><aside class="sidebar"><div class="eyebrow">내 실험</div><h2>한 번의 실험, 명확한 판단</h2><nav aria-label="작업 영역"><button data-view="design">상황부터 설계</button><button data-view="input"><span class="step-index" aria-hidden="true">1</span>승리 조건과 결과 입력</button><button data-view="results" aria-current="page">CSV 통계 결과</button><button data-view="share"><span class="step-index" aria-hidden="true">3</span>판정과 보고서 저장</button></nav><div class="sidebar-bottom"><button id="save-project">프로젝트 저장</button><button id="restore-project">프로젝트 복원</button><button id="reset">새 실험</button><p>자동 영구 저장 없음.<br>저장 파일에 원자료·가명 ID·LLM 대화는 포함하지 않습니다.</p></div></aside>
 <main id="workspace"><div class="topline"><span id="source-badge" class="badge">합성 예시 · 실제 엔진 계산</span><span id="revision">입력 수정 3회</span></div>
-<section id="design-view" hidden=""><div class="heading"><h1>데이터가 없어도<br>실험 질문부터 시작해요</h1><p>기기 안의 정해진 질문과 후보로 초안을 만듭니다. 실시간 AI가 문장을 이해하거나 승자를 예측하는 기능은 아닙니다.</p></div><div class="sheet"><p class="note">고객 이름·연락처·비밀값을 적지 마세요. 자유 서술은 프로젝트 파일에 저장되며 자동 익명화되지 않습니다. 자동 영구 저장과 외부 전송은 없습니다.</p><div id="design-start"><button id="begin-design" class="primary">상황만 있어요 / 기존 계획 정리</button></div><div id="design-work" hidden=""><p id="design-state" role="status"></p><h2 id="design-question"></h2><label for="design-answer">답변 / 모르면 비워 두고 계속할 수 있어요</label><textarea id="design-answer" maxlength="300"></textarea><div class="toolbar"><button id="design-back">이전 질문</button><button id="design-next">다음 질문</button></div><h2>검토할 A/B 후보</h2><p>목적과 제약에 맞는지 직접 고르세요. 문장의 의미를 자동 판단한 추천이 아닙니다. 후보를 고르면 구조화된 초안에 반영합니다.</p><div id="design-candidates" class="toolbar" hidden=""><button type="button" data-candidate="message">메시지 표현 비교</button><button type="button" data-candidate="contact">접촉 유무 비교</button><button type="button" data-candidate="timing">안내 시점 비교</button></div><p id="design-candidate-state"></p><h2>수정 가능한 실험 계획</h2><p>확인은 사용자 진술이며 실제 실행·수집·안전 인증이 아닙니다. 내용을 바꾸면 모든 항목의 확인을 보수적으로 해제합니다. 모르는 기간·표본 수는 계산하거나 만들어 채우지 않습니다.</p><div id="design-fields"></div><div class="toolbar"><button id="design-to-input" class="primary">같은 계획으로 CSV·결과 연결</button></div><p>왼쪽 프로젝트 저장으로 결과 없는 계획도 보관합니다. 대상·분석·적용 세그먼트는 서로 다른 기록입니다. 이 기록이 고객 속성의 존재나 집단 크기를 보증하지 않습니다. 세그먼트 기준·결과 열람 시점은 외부 기록과 대조하세요.</p><p>후속 결과 연결 시 목적·A/B·성공 사건·관측 기간·대상을 이어갑니다. 집단 실제 값과 사전성은 기존 열 연결·조건 확인에서 직접 검토합니다. 설계 자유 서술과 세그먼트 계획은 결과 HTML/PDF에 자동 추가하지 않습니다.</p></div></div></section><section id="input-view" hidden=""><div class="heading"><div class="eyebrow">START WITH YOUR QUESTION</div><h1>실험 결과를<br>가져와 주세요</h1><p>표를 붙여넣거나 CSV 파일을 선택하면, 차이와 판단 근거를 함께 확인할 수 있어요.</p></div>
+<section id="design-view" hidden=""><div class="heading"><h1>데이터가 없어도<br>실험 질문부터 시작해요</h1><p>기기 안의 정해진 질문과 후보로 초안을 만듭니다. 실시간 AI가 문장을 이해하거나 승자를 예측하는 기능은 아닙니다.</p></div><div class="sheet"><p class="note">고객 이름·연락처·비밀값을 적지 마세요. 자유 서술은 프로젝트 파일에 저장되며 자동 익명화되지 않습니다. 자동 영구 저장과 외부 전송은 없습니다.</p><div id="design-start"><button id="begin-design" class="primary">상황만 있어요 / 기존 계획 정리</button></div><div id="design-work" hidden=""><p id="design-state" role="status"></p><h2 id="design-question"></h2><label for="design-answer">답변 / 모르면 비워 두고 계속할 수 있어요</label><textarea id="design-answer" maxlength="300"></textarea><div class="toolbar"><button id="design-back">이전 질문</button><button id="design-next">다음 질문</button></div><h2>검토할 A/B 후보</h2><p>목적과 제약에 맞는지 직접 고르세요. 문장의 의미를 자동 판단한 추천이 아닙니다. 후보를 고르면 구조화된 초안에 반영합니다.</p><div id="design-candidates" class="toolbar" hidden=""><button type="button" data-candidate="message">메시지 표현 비교</button><button type="button" data-candidate="contact">접촉 유무 비교</button><button type="button" data-candidate="timing">안내 시점 비교</button></div><p id="design-candidate-state"></p><h2>수정 가능한 실험 계획</h2><p>확인은 사용자 진술이며 실제 실행·수집·안전 인증이 아닙니다. 내용을 바꾸면 모든 항목의 확인을 보수적으로 해제합니다. 모르는 기간·표본 수는 계산하거나 만들어 채우지 않습니다.</p><div id="design-fields"></div><div class="toolbar"><button id="design-to-input" class="primary">같은 계획으로 CSV·결과 연결</button><button id="design-to-rollout" type="button">이 실험의 승리 조건 정하기</button></div><p>왼쪽 프로젝트 저장으로 결과 없는 계획도 보관합니다. 대상·분석·적용 세그먼트는 서로 다른 기록입니다. 이 기록이 고객 속성의 존재나 집단 크기를 보증하지 않습니다. 세그먼트 기준·결과 열람 시점은 외부 기록과 대조하세요.</p><p>후속 결과 연결 시 목적·A/B·성공 사건·관측 기간·대상을 이어갑니다. 집단 실제 값과 사전성은 기존 열 연결·조건 확인에서 직접 검토합니다. 설계 자유 서술과 세그먼트 계획은 결과 HTML/PDF에 자동 추가하지 않습니다.</p></div></div></section><section id="input-view" hidden=""><div class="heading">
+  <h1>A/B 테스트 확대 여부 판단하기</h1>
+  <p>실험 전에 승리 조건을 정하고, 관측이 끝나면 A/B 집계를 입력하세요.</p>
+  <button type="button" id="rollout-start" class="primary">승리 조건 정하기</button>
+</div>
 <section class="sheet rollout-shortcuts" aria-labelledby="rollout-shortcuts-title">
   <h2 id="rollout-shortcuts-title">가상 정기점검 사례 바로 열기</h2>
-  <p>사례를 선택하면 확대 판단의 입력값과 근거가 표시됩니다.</p>
+  <p>조건과 집계가 채워진 예시로 판정부터 보고서 저장까지 확인할 수 있습니다.</p>
   <div class="rollout-shortcut-buttons">
     <button type="button" id="rollout-example" data-rollout-example="routine-service-original-hold.json">원래 사례</button>
     <button type="button" id="rollout-example-metrics" data-rollout-example="routine-service-metrics-met-hold.json">수치 충족, 운영 미확인</button>
@@ -16,45 +30,63 @@
   <p id="rollout-example-status" role="status" aria-atomic="true"></p>
 </section>
 <details class="sheet rollout-panel" id="rollout">
-  <summary>방문 완료율과 수신 철회 기준으로 확대 판단하기</summary>
-  <p>같은 실험의 최초 배정 인원과 관측 완료 시점의 고객별 건수를 입력하세요.</p>
-  <button type="button" id="rollout-clear">확대 판단 입력 비우기</button>
+  <summary>승리 조건과 A/B 결과</summary>
   <form id="rollout-form" aria-describedby="rollout-method">
+    <h2 id="rollout-criteria-heading" tabindex="-1">1. 승리 조건 정하기</h2>
+    <p>목표 지표는 얼마나 개선돼야 하는지, 보호 지표는 얼마나 늘어도 되는지 정하세요. 결과가 아직 없으면 기준만 프로젝트에 저장할 수 있습니다.</p>
+    <div class="rollout-grid">
+      <label>목표 행동 이름<input type="text" id="rollout-goal-name" value="방문 완료" maxlength="60" required=""></label>
+      <label>보호 행동 이름<input type="text" id="rollout-guard-name" value="수신 철회" maxlength="60" required=""></label>
+      <label><span data-rollout-label="goalRate">방문 완료율</span> 최소 개선폭 (%p)<input type="number" name="visit-min" min="0" max="100" step="0.01" required=""></label>
+      <label><span data-rollout-label="guardRate">수신 철회율</span> 증가 허용 상한 (%p)<input type="number" name="optout-max" min="0" max="100" step="0.01" required=""></label>
+    </div>
+    <label>목표 지표의 비교 계획<select name="comparison">
+      <option value="single">사전 지정 단일 비교 / 95% 신뢰구간</option>
+      <option value="three">사전 지정 3개 비교 보정 / 약 98.33% 신뢰구간</option>
+    </select></label>
+    <div class="toolbar"><button type="button" id="rollout-next" class="primary">이 기준으로 결과 입력</button>
+      <button type="button" id="rollout-clear">확대 판단 입력 비우기</button></div>
+    <p id="rollout-criteria-warning" class="note" role="status" hidden="">결과가 나온 뒤 승리 조건을 수정했습니다. 수정 전부터 정해 둔 기준으로 해석할 수 없습니다.</p>
+    <section id="rollout-entry" aria-labelledby="rollout-entry-heading" hidden="">
+    <h2 id="rollout-entry-heading" tabindex="-1">2. A/B 결과 넣기</h2>
+    <p id="rollout-criteria-summary">위의 승리 조건을 먼저 확인해 주세요.</p>
+    <p>같은 실험의 최초 배정 인원과 관측을 마친 고객의 행동 건수를 입력하세요. 한 사람은 각 행동에서 한 번만 셉니다.</p>
     <div class="rollout-grid">
       <fieldset>
-        <legend>A군 / 관리 필요성 안내</legend>
+        <legend id="rollout-arm-a">A군</legend>
         <label>배정 인원 (명)<input type="number" name="total-a" min="1" max="200000" step="1" required=""></label>
-        <label>방문 완료 (명)<input type="number" name="visit-a" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
-        <label>수신 철회 (명)<input type="number" name="optout-a" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
+        <label><span data-rollout-label="goal">방문 완료</span> (명)<input type="number" name="visit-a" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
+        <label><span data-rollout-label="guard">수신 철회</span> (명)<input type="number" name="optout-a" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
       </fieldset>
       <fieldset>
-        <legend>B군 / 예약 편의 안내</legend>
+        <legend id="rollout-arm-b">B군</legend>
         <label>배정 인원 (명)<input type="number" name="total-b" min="1" max="200000" step="1" required=""></label>
-        <label>방문 완료 (명)<input type="number" name="visit-b" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
-        <label>수신 철회 (명)<input type="number" name="optout-b" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
+        <label><span data-rollout-label="goal">방문 완료</span> (명)<input type="number" name="visit-b" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
+        <label><span data-rollout-label="guard">수신 철회</span> (명)<input type="number" name="optout-b" min="0" max="200000" step="1" required="" aria-invalid="false"></label>
       </fieldset>
     </div>
     <div class="rollout-grid">
-      <label>방문 완료율 최소 개선폭 (%p)<input type="number" name="visit-min" min="0" max="100" step="0.01" required=""></label>
-      <label>수신 철회율 증가 허용 상한 (%p)<input type="number" name="optout-max" min="0" max="100" step="0.01" required=""></label>
-      <label>센터 수용량<select name="capacity">
+      <label><span data-rollout-label="capacity">운영 수용량</span><select name="capacity">
         <option value="unknown">미확인</option><option value="ready">조건 충족 확인</option><option value="blocked">조건 미충족</option>
       </select></label>
       <label>비용<select name="cost">
         <option value="unknown">미확인</option><option value="ready">조건 충족 확인</option><option value="blocked">조건 미충족</option>
       </select></label>
     </div>
-    <label>방문 완료율의 비교 계획<select name="comparison">
-      <option value="single">사전 지정 단일 비교 / 95% 신뢰구간</option>
-      <option value="three">정기점검 사례 / 사전 지정 3개 비교 보정</option>
-    </select></label>
     <label class="check"><input type="checkbox" name="design-confirmed">무작위 배정, 고객별 독립성, 관측 완료, 사전 종료 기준을 확인했습니다.</label>
+    <div class="note rollout-result" role="status" aria-atomic="true">
+      <h3 id="rollout-decision">판정 대기</h3>
+      <p id="rollout-observed" hidden=""></p>
+      <ul id="rollout-reasons"><li>배정 인원, 두 지표의 건수, 판단 기준을 입력 범위에 맞게 채워 주세요.</li></ul>
+    </div>
+    <section id="rollout-next-actions" class="note rollout-result" aria-labelledby="rollout-next-actions-heading" hidden="">
+      <h3 id="rollout-next-actions-heading">다음 행동</h3>
+      <ul></ul>
+    </section>
+    <button type="button" id="rollout-to-report" data-view="share" class="primary" disabled="">판정과 보고서 저장</button>
+    </section>
   </form>
-  <div class="note rollout-result" role="status" aria-atomic="true">
-    <h2 id="rollout-decision">확대 보류</h2>
-    <ul id="rollout-reasons"><li>배정 인원, 두 지표의 건수, 판단 기준을 입력 범위에 맞게 채워 주세요.</li></ul>
-  </div>
-  <p id="rollout-method" class="small">정기점검 사례의 관측 기간은 배정 후 28일입니다. 방문 완료율은 신뢰구간 하한을, 수신 철회율은 보정하지 않은 95% 신뢰구간 상한을 기준과 비교합니다. 3개 비교 보정은 방문 완료율의 A/B 차이에 약 98.33% 구간을 적용합니다. 입력값과 판정은 프로젝트에 저장하거나 판단 정리 화면에서 공유할 수 있습니다.</p>
+  <p id="rollout-method" class="small">두 지표 모두 A군과 B군의 최초 배정 인원을 분모로 씁니다. 목표 지표는 신뢰구간 하한을, 보호 지표는 95% 신뢰구간 상한을 기준과 비교합니다.</p>
 </details>
 
 <div class="input-grid"><aside class="guide-panel"><h2>어떤 실험인가요?</h2><label for="purpose">무엇을 알아보고 싶나요?</label><textarea id="purpose" maxlength="1500" placeholder="예: 시승 안내 B를 신규·기존 고객에게 모두 써도 될까?"></textarea><label for="metric">성공 사건의 의미</label><textarea id="metric" maxlength="1500" rows="2" placeholder="예: 배정 후 28일 안에 시승 완료"></textarea><label for="window">관측 기간</label><textarea id="window" maxlength="1500" rows="2" placeholder="예: 개인별 배정 후 28일"></textarea><button id="guide" type="button">설계 확인 사항 보기</button><div id="guide-answer" class="note" hidden=""></div><p class="small">여기서는 규칙 기반 안내만 제공합니다. 상황·목적 문구는 LLM에 전송하지 않습니다. 실제 LLM은 결과 화면의 설명 요청으로 연결합니다.</p><div class="policy-inputs"><label for="policy-a">A는 어떤 정책인가요?</label><textarea id="policy-a" maxlength="1500" rows="2" placeholder="예: 가치 중심 시승 안내"></textarea><label for="policy-b">B는 어떤 정책인가요?</label><textarea id="policy-b" maxlength="1500" rows="2" placeholder="예: 예약 편의 중심 시승 안내"></textarea><label for="audience">분석 대상</label><textarea id="audience" maxlength="300" rows="2" placeholder="예: 이번 시승 안내 실험에 배정된 고객"></textarea><p class="small">정책·대상·목적은 결과와 보고서에도 연결돼요. 고객 이름·연락처 등 민감정보를 적지 마세요.</p></div><details><summary>지원 범위 더 보기</summary><p class="small">기준율·최소 관심 효과·표본 계획은 기록·계산 계약의 후속 범위입니다. 현재 버전이 표본 수나 실험 기간을 자동 산정한다고 표시하지 않습니다.</p></details></aside>
@@ -83,5 +115,6 @@ B,75,500,existing"></textarea><div class="toolbar input-actions"><label class="f
   "adjustment": "holm",
   "issues": []
 }</pre></details><label class="check"><input type="checkbox" id="llm-consent">이 판정 상태를 기존 모델 연결로 보내 설명을 요청합니다.</label><button type="button" id="explain" disabled="">AI 설명 받기</button><div id="llm-answer" aria-live="polite"></div><p class="small">출력은 구조·근거 키·숫자 금지 검사를 거칩니다. 의미가 항상 맞다는 보증은 아니며 원래 계산 결과를 우선합니다.</p></section></aside></div><div class="actions"><button data-view="input">입력·조건 수정</button><button data-view="share" class="primary">판단·공유로</button></div></section>
-<section id="share-view" hidden=""><div class="heading"><div class="eyebrow">ONE RECORD, CLEAR LIMITS</div><h1>판단의 이유를<br>함께 남겨 주세요</h1><p>통계적 우세와 실제 적용·보호·승인을 구분합니다.</p></div><div class="sheet"><div id="csv-share-options"><h2>검토 방향부터 차례로 남겨요</h2><p id="judgment-guide" class="note"></p><label for="decision-direction">1. 어떤 방향을 검토하나요? / 자동 승인 아님</label><select id="decision-direction"><option value="">아직 기록하지 않음</option>A 적용 검토<option value="review_b">B 적용 검토</option><option value="keep">현상 유지 검토</option><option value="defer">판단 유보</option><option value="more_data">추가 확인 후 재검토</option></select><label for="decision">2. 그 방향을 검토하는 근거는 무엇인가요?</label><textarea id="decision" maxlength="1500" placeholder="예: 통계 결과를 검토했지만 보호 조건은 미확인이라 실제 적용은 별도 확인."></textarea><label for="decision-checks">3. 적용 전에 무엇을 확인해야 하나요?</label><textarea id="decision-checks" maxlength="1500" placeholder="예: 최소 관심 효과, 비용, 수신 거부와 같은 보호 조건, 적용 대상의 차이."></textarea><label for="revisit">4. 언제 다시 검토하나요?</label><textarea id="revisit" maxlength="1500" placeholder="예: 대상 구성·관측·정책이 바뀌면 다시 검토."></textarea><label class="check"><input type="checkbox" id="share-groups">집단 이름과 집단별 결과를 보고서에 포함합니다.</label><p class="small">작은 집단의 집계도 민감할 수 있습니다. 직접 기록한 정책·대상·목적도 공유되니 미리보기에서 확인하세요. 원자료·ID·LLM 출력은 기본 보고서에 포함하지 않습니다.</p></div><div id="report-preview" class="report-preview"></div><label class="check"><input type="checkbox" id="share-confirm">합성/사용자 입력 구분, 방법·한계와 공유 범위를 확인했습니다.</label><div class="toolbar"><button id="export-report" class="primary" disabled="">보고서 HTML 다운로드</button><button id="print-report" disabled="">보고서 인쇄 / PDF</button></div></div></section>
-</main></div><dialog id="about"><button id="close-about" class="close">닫기</button><h2>구현과 검증의 경계</h2><p>표·CSV 파싱, 집계, 입력 검증과 지원된 통계 계산은 실제로 수행합니다. 예시 버튼은 합성 자료를 채우지만 같은 실제 엔진을 사용합니다.</p><p>계획 안내는 규칙 기반입니다. LLM 설명은 요청할 때 기존 Hermes 연결로 실제 호출하며, 연결·출력 검증 실패를 숨기지 않습니다.</p><p>실험 배포, 자동 발송, CRM 관리, 전 범위 통계·실무 보안 인증, 실제 사용자 효과 검증을 제공하지 않습니다. 조건 체크는 사용자 진술이지 독립 검증이 아닙니다.</p></dialog><dialog id="demo-dialog" aria-labelledby="demo-title"><div class="demo-header"><h2 id="demo-title">상황부터 판단까지 실제 앱 시연</h2><button type="button" id="close-demo">닫고 계속하기</button></div><p>합성 자료로 실제 앱을 조작한 무음 자막 시연입니다. 영상은 별도 화면에서 녹화했으며 사용자 과업 완료의 증거가 아닙니다.</p><video id="demo-video" controls="" playsinline="" preload="none" aria-label="상황부터 판단까지 실제 앱 시연"><source src="help/walkthrough.mp4" type="video/mp4"></video><p class="small">원본 값은 A=control, B=treatment로 지정하고 수정 뒤 확인 체크를 다시 선택합니다. 160.16초의 현재 설계·조건 기록 시연입니다. 고정 질문, 계획 저장·새 페이지 복원, 모름 상태의 추론 제한과 합성 가정, 결과·판단·공유 범위를 보여 줍니다. 핵심 네 조건의 확인됨은 합성 시연 가정인 사용자 진술이며 실제 실험 인증이 아닙니다. 실제 자료의 모르는 조건은 모름으로 두세요.</p><p><a href="help/walkthrough.mp4" download="">영상 내려받기</a></p></dialog><input type="file" id="project-file" accept=".json,application/json" hidden=""><div id="toast" role="status" aria-live="polite"></div><div id="print-area"></div><script src="lineage.js"></script><script src="design.js"></script><script src="conditions.js"></script><script src="narrative.js"></script><script src="engine.js"></script><script src="rollout.js"></script><script src="project-schema.js"></script><script src="column-mapping.js"></script><script src="column-profile.js"></script><script src="profile-ui.js"></script><script src="workflow.js"></script><script src="design-ui.js"></script><script src="app.js"></script></body></html>
+<section id="share-view" hidden=""><div class="heading"><h1 id="report-heading" tabindex="-1">3. 판정과 보고서 저장</h1><p>통계적 우세와 실제 적용·보호·승인을 구분합니다.</p></div><div class="sheet"><div id="csv-share-options"><h2>검토 방향부터 차례로 남겨요</h2><p id="judgment-guide" class="note"></p><label for="decision-direction">1. 어떤 방향을 검토하나요? / 자동 승인 아님</label><select id="decision-direction"><option value="">아직 기록하지 않음</option>A 적용 검토<option value="review_b">B 적용 검토</option><option value="keep">현상 유지 검토</option><option value="defer">판단 유보</option><option value="more_data">추가 확인 후 재검토</option></select><label for="decision">2. 그 방향을 검토하는 근거는 무엇인가요?</label><textarea id="decision" maxlength="1500" placeholder="예: 통계 결과를 검토했지만 보호 조건은 미확인이라 실제 적용은 별도 확인."></textarea><label for="decision-checks">3. 적용 전에 무엇을 확인해야 하나요?</label><textarea id="decision-checks" maxlength="1500" placeholder="예: 최소 관심 효과, 비용, 수신 거부와 같은 보호 조건, 적용 대상의 차이."></textarea><label for="revisit">4. 언제 다시 검토하나요?</label><textarea id="revisit" maxlength="1500" placeholder="예: 대상 구성·관측·정책이 바뀌면 다시 검토."></textarea><label class="check"><input type="checkbox" id="share-groups">집단 이름과 집단별 결과를 보고서에 포함합니다.</label><p class="small">작은 집단의 집계도 민감할 수 있습니다. 직접 기록한 정책·대상·목적도 공유되니 미리보기에서 확인하세요. 원자료·ID·LLM 출력은 기본 보고서에 포함하지 않습니다.</p></div><div id="report-preview" class="report-preview"></div><label class="check"><input type="checkbox" id="share-confirm">합성/사용자 입력 구분, 방법·한계와 공유 범위를 확인했습니다.</label><div class="toolbar"><button id="export-report" class="primary" disabled="">보고서 HTML 다운로드</button><button id="print-report" disabled="">보고서 인쇄 / PDF</button></div></div></section>
+</main></div><dialog id="about"><button id="close-about" class="close">닫기</button><h2>구현과 검증의 경계</h2><p>표·CSV 파싱, 집계, 입력 검증과 지원된 통계 계산은 실제로 수행합니다. 예시 버튼은 합성 자료를 채우지만 같은 실제 엔진을 사용합니다.</p><p>계획 안내는 규칙 기반입니다. LLM 설명은 요청할 때 기존 Hermes 연결로 실제 호출하며, 연결·출력 검증 실패를 숨기지 않습니다.</p><p>실험 배포, 자동 발송, CRM 관리, 전 범위 통계·실무 보안 인증, 실제 사용자 효과 검증을 제공하지 않습니다. 조건 체크는 사용자 진술이지 독립 검증이 아닙니다.</p></dialog><dialog id="demo-dialog" aria-labelledby="demo-title"><div class="demo-header"><h2 id="demo-title">상황부터 판단까지 실제 앱 시연</h2><button type="button" id="close-demo">닫고 계속하기</button></div><p>합성 자료로 실제 앱을 조작한 무음 자막 시연입니다. 영상은 별도 화면에서 녹화했으며 사용자 과업 완료의 증거가 아닙니다.</p><video id="demo-video" controls="" playsinline="" preload="none" aria-label="상황부터 판단까지 실제 앱 시연"><source src="help/walkthrough.mp4" type="video/mp4"></video><p class="small">원본 값은 A=control, B=treatment로 지정하고 수정 뒤 확인 체크를 다시 선택합니다. 160.16초의 현재 설계·조건 기록 시연입니다. 고정 질문, 계획 저장·새 페이지 복원, 모름 상태의 추론 제한과 합성 가정, 결과·판단·공유 범위를 보여 줍니다. 핵심 네 조건의 확인됨은 합성 시연 가정인 사용자 진술이며 실제 실험 인증이 아닙니다. 실제 자료의 모르는 조건은 모름으로 두세요.</p><p><a href="help/walkthrough.mp4" download="">영상 내려받기</a></p></dialog><input type="file" id="project-file" accept=".json,application/json" hidden=""><div id="toast" role="status" aria-live="polite"></div><div id="print-area"></div><script src="lineage.js"></script><script src="design.js"></script><script src="conditions.js"></script><script src="narrative.js"></script><script src="engine.js"></script><script src="rollout.js"></script><script src="project-schema.js"></script><script src="column-mapping.js"></script><script src="column-profile.js"></script><script src="profile-ui.js"></script><script src="workflow.js"></script><script src="design-ui.js"></script><script src="app.js"></script>
+</body></html>

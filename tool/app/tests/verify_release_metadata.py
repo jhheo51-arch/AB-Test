@@ -1,6 +1,7 @@
 """Check release aggregate metadata against exact runtime files and real logs."""
 from pathlib import Path
 import json,hashlib,re,argparse
+from release_status import STORAGE, STARTSCREEN_CHANGES, PROFILE_CHANGES, compare_controls
 
 def verify(root):
  root=Path(root)
@@ -44,17 +45,17 @@ def verify(root):
  upstream=load('startscreen-evidence/BASELINE.json');current=s['upstream_integration']
  assert current['base_commit']==upstream['base_commit']=='ff6d463adbafa5b5525204ab9bc3adb6a8f10465'
  assert current['baseline_sha256']==sha('startscreen-evidence/BASELINE.json')
- assert set(current['preserved_bytes'])==set(upstream['preserved_controls'])
- assert all(v and sha(n)==upstream['controls'][n]['sha256'] for n,v in current['preserved_bytes'].items())
- assert s['storage']=={'schema':8,'csv_plan_schema':7,'rollout_schema':8,'legacy_imports':[2,3,4,5,6,7],'same_save_parse_normalization':True,'audience_guided_maxlength':300}
+ preserved, changes=compare_controls(root,upstream['controls'],upstream['preserved_controls'],STARTSCREEN_CHANGES)
+ assert current['preserved_bytes']==dict.fromkeys(preserved,True) and current['intentional_changes']==changes
+ assert s['storage']==STORAGE
  for row in load('integration-evidence/PROVIDED_EXAMPLES.json'):assert sha('examples/projects/'+row['name'])==row['sha256']
  profile=s['column_profile']
- assert {k:v for k,v in profile.items() if k not in {'fixture_sha256','baseline_commit','preserved_sha256'}}=={'format':'ab-column-profile','version':1,'max_bytes':8192,'raw_headers_stored':False,'raw_rows_stored':False,'arm_values_stored':False,'automatic_persistence':False,'conditions_inherited':False,'project_schema':8,'csv_plan_schema':7,'rollout_schema':8,'tutorial_covers_profiles':False,'browser_record':'column_profile_verification.json','node_log':'evidence/integration/column_profile_smoke.log'}
+ assert {k:v for k,v in profile.items() if k not in {'fixture_sha256','baseline_commit','preserved_sha256','intentional_changes'}}=={'format':'ab-column-profile','version':1,'max_bytes':8192,'raw_headers_stored':False,'raw_rows_stored':False,'arm_values_stored':False,'automatic_persistence':False,'conditions_inherited':False,'project_schema':8,'csv_plan_schema':7,'rollout_schema':8,'tutorial_covers_profiles':False,'browser_record':'column_profile_verification.json','node_log':'evidence/integration/column_profile_smoke.log'}
  assert profile['fixture_sha256']==sha('examples/SYNTHETIC_CRM_MAPPING.csv')
  pb=load('profile-evidence/BASELINE.json');assert profile['baseline_commit']==pb['commit']=='ce355644e9a58165494b13f8192aee13dd09ef2e'
  pc={'worker.js','design.js','design-ui.js','conditions.js','help/walkthrough.mp4','help/walkthrough.ko.srt','help/walkthrough.timeline.json','tests/semantic_edges.cjs'}
- assert set(profile['preserved_sha256'])==pc
- assert all(h==sha(n)==pb['files']['app/'+n]['sha256'] for n,h in profile['preserved_sha256'].items())
+ preserved, changes=compare_controls(root,{n:pb['files']['app/'+n] for n in pc},pc,PROFILE_CHANGES)
+ assert profile['preserved_sha256']==preserved and profile['intentional_changes']==changes
  assert load(profile['browser_record'])['status']=='PASS' and any(r['test']=='verify_column_profiles' for r in run['checks'])
  assert any(r['test']=='column_profile_smoke' for r in run['checks'])
  return {'status':'PASS','current_status':status_check,'runtime_hashes_checked':len(s['source_sha256']),'historical_baseline_sha256':sha('conditions-evidence/BASELINE_CONTROLS.json'),'scripts':len(run['checks']),'unit_groups':s['unit_group_total'],'separate_semantic_cases':semantic['cases'],'engine_gate_cases_included':semantic['engine_gate_cases_included'],'browser_checks':s['browser_check_total'],'preserved_control_count':len(preserved),'intentional_changed_controls':list(changed),'scope':'actual metadata/file hashes and retained execution logs; no invented execution or remote readback'}
