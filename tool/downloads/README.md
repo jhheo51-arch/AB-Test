@@ -1,10 +1,12 @@
 # A/B 테스트 작업실 다운로드
 
-**[최신 Windows 실행 ZIP 받기](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3/AB_Test_Workspace.zip)**
+**[최신 Windows 실행 ZIP 받기](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip)**
 
 첫 화면에서 **가상 사례로 시작**을 선택하면 판정 이유와 다음 행동을 바로 볼 수 있습니다. **판단 보고서 보기**에서 공유 범위를 확인한 뒤 HTML을 내려받을 수 있습니다. ZIP을 풀고 Windows에서 Python 3와 `launch.cmd`로 실행하세요. [실행과 사용 방법](../app/README.md)
 
 v3에는 **AI 상담** 탭의 예시 질문과 자연어 입력, 가상 정기점검 사례의 종료 기준 개선이 들어 있습니다. Gemini 상담에 사용할 API 키는 사용자가 로컬에서 설정합니다.
+
+v3.1에서는 **다음 행동**에서 확인 요청과 재검토 조건을 적을 수 있습니다. 메모는 프로젝트 파일과 판단 보고서에 포함됩니다.
 
 이전 [첫 MVP 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-rollout-report-20261123/AB_Test_Workspace_rollout_scope_mvp_20261124.zip)에는 실험과 적용 범위를 구분한 보고서가 들어 있습니다. 원래 공개된 [바로가기 Release ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-rollout-report-20261123/AB_Test_Workspace_rollout_shortcuts_20261123.zip)과 [현재 통합 검증](../app/startscreen-evidence/IMPLEMENTATION_NOTES.md)을 구분하세요.
 

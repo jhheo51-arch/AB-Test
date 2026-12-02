@@ -1,6 +1,6 @@
 # CRM A/B 테스트 작업실
 
-**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
+**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
 
 CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니다. 실제 실험은 외부에서 수행하고 기기 안에서 입력·계산·판단 기록을 연결합니다.
 

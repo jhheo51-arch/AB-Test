@@ -283,6 +283,51 @@ def verify_plan_first(page, url):
     expect(page.locator("#report-preview")).to_contain_text("예약 완료 비율")
 
 
+def verify_followup(page, url):
+    page.goto(url)
+    page.locator('#rollout-example').click()
+    expect(page.locator('#rollout-decision')).to_have_text('확대 보류')
+    reasons = page.locator('#rollout-reasons li').all_text_contents()
+    page.locator('#rollout-followup summary').press('Enter')
+    request = '운영팀에 <추가 슬롯> 확인\n재무팀에 추가 비용 확인'
+    revisit = '추가 방문 수용 인원과 운영비를 받은 뒤 다시 검토'
+    page.locator('#rollout-request').fill(request)
+    page.locator('#rollout-revisit').fill(revisit)
+    assert page.locator('#rollout-reasons li').all_text_contents() == reasons
+    with page.expect_download() as saved:
+        page.locator('#save-project').click()
+    data = saved.value.path().read_bytes()
+    project = json.loads(data)
+    assert project['version'] == 10
+    assert project['rollout']['source'] == 'synthetic'
+    assert project['rollout']['followup'] == {'request': request, 'revisit': revisit}
+    page.reload(wait_until='networkidle')
+    page.locator('#project-file').set_input_files(
+        {'name': 'followup.json', 'mimeType': 'application/json', 'buffer': data}
+    )
+    expect(page.locator('#rollout-request')).to_have_value(request)
+    expect(page.locator('#rollout-revisit')).to_have_value(revisit)
+    page.locator('#rollout-to-report').click()
+    expect(page.locator('#report-preview')).to_contain_text(revisit)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#share-confirm').check()
+    with page.expect_download() as report:
+        page.locator('#export-report').click()
+    html = report.value.path().read_text(encoding='utf-8')
+    assert '&lt;추가 슬롯&gt;' in html and revisit in html
+    page.evaluate('window.print = () => {}')
+    page.locator('#print-report').click()
+    assert revisit in page.locator('#print-area').text_content()
+    page.locator('nav [data-view="input"]').click()
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.locator('#rollout-example').click()
+    expect(page.locator('#rollout-request')).to_have_value(request)
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('#rollout-example').click()
+    expect(page.locator('#rollout-followup')).not_to_have_attribute('open', '')
+    expect(page.locator('#rollout-request')).to_have_value('')
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--app", type=Path, default=Path(__file__).resolve().parents[1])
@@ -309,6 +354,7 @@ if __name__ == "__main__":
                     verify(page, url)
                     verify_saved_report(page, url)
                     verify_plan_first(page, url)
+                    verify_followup(page, url)
                     page.close()
                     checks.append({"name":f"published rollout decision/persistence/report {width}px","pass":True})
                     print(f"PASS {width}px")

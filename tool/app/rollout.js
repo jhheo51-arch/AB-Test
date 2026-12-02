@@ -65,6 +65,17 @@
     };
   }
 
+  function normalizeFollowup(note) {
+    if (note === undefined) return undefined;
+    if (!note || typeof note.request !== 'string' || typeof note.revisit !== 'string' ||
+        note.request.length > 400 || note.revisit.length > 400) {
+      throw Error('다음 회차 검토 메모는 항목당 400자 이내여야 합니다.');
+    }
+    const request = note.request.trim();
+    const revisit = note.revisit.trim();
+    return request || revisit ? {request, revisit} : undefined;
+  }
+
   function normalize(record) {
     const raw = record?.input;
     if (!raw || typeof record.source !== 'string' || !Object.hasOwn(sourceLabels, record.source)) throw Error('확대 판단의 입력 또는 출처가 유효하지 않습니다.');
@@ -115,8 +126,10 @@
     if (!input['design-confirmed']) checks.push({passed: false, reason: `${designLabel}이 미확인입니다.`});
     const observed = visit.diff === 0 ? `A군과 B군의 ${names.goalRate}이 같습니다.`
       : `${visit.diff > 0 ? 'B' : 'A'}군의 ${names.goalRate}은 ${visit.diff > 0 ? 'A' : 'B'}군보다 ${percentPoints(Math.abs(visit.diff)*100).slice(1)} 높았습니다.`;
+    const followup = normalizeFollowup(record.followup);
     return {
       source, input, ...(customMetrics ? {metrics} : {}), ...(criteriaEdited ? {criteriaEdited} : {}),
+      ...(followup ? {followup} : {}),
       decision: checks.every(check => check.passed) ? 'review' : 'hold', observed, reasons: checks
     };
   }
@@ -197,6 +210,10 @@
           `<p>A군: ${escape(metadata.policyA || '미기록')} / B군: ${escape(metadata.policyB || '미기록')}</p>` : '')}
       <h2>다음 행동</h2>
       <ul>${nextActions(record).map(action => `<li>${escape(action)}</li>`).join('')}</ul>
+      ${record.followup ? `<h3>다음 회차 검토 메모</h3><dl class="rollout-scope">
+        ${record.followup.request ? `<dt>확인 요청</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(record.followup.request)}</dd>` : ''}
+        ${record.followup.revisit ? `<dt>재검토 시점 또는 조건</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(record.followup.revisit)}</dd>` : ''}
+      </dl>` : ''}
       <h2>방법과 한계</h2>
       <ul><li>${escape(names.goalRate)} 비교 계획: ${comparisons[input.comparison]}</li>
         <li>Newcombe–Wilson 방식으로 B−A의 비율 차이를 계산했습니다. 각 군의 최초 배정 인원을 분모로 썼습니다.</li>
@@ -224,6 +241,10 @@
     const reasons = document.getElementById('rollout-reasons');
     const actionList = document.querySelector('#rollout-next-actions ul');
     const warning = document.getElementById('rollout-criteria-warning');
+    const followupPanel = document.getElementById('rollout-followup');
+    const requestField = document.getElementById('rollout-request');
+    const revisitField = document.getElementById('rollout-revisit');
+    const readFollowup = () => ({request: requestField.value, revisit: revisitField.value});
     let source = null;
     let current = null;
     let resultSeen = false;
@@ -277,7 +298,7 @@
         capacity: fields.capacity.value, cost: fields.cost.value, comparison: fields.comparison.value,
         'design-confirmed': fields['design-confirmed'].checked
       });
-      current = source && form.matches(':valid') ? normalize({source, input, metrics: criteria.metrics, criteriaEdited}) : null;
+      current = source && form.matches(':valid') ? normalize({source, input, metrics: criteria.metrics, criteriaEdited, followup: readFollowup()}) : null;
       if (current) resultSeen = true;
       feedback.hidden = entry.hidden;
       feedbackSource.hidden = !current;
@@ -297,6 +318,9 @@
     function restore(record, draft) {
       form.reset();
       criteriaDetails.open = false;
+      requestField.value = record?.followup?.request ?? '';
+      revisitField.value = record?.followup?.revisit ?? '';
+      followupPanel.open = Boolean(record?.followup);
       source = record?.source ?? (draft ? 'manual' : null);
       resultSeen = Boolean(record || draft?.criteriaEdited);
       criteriaEdited = Boolean(record?.criteriaEdited || draft?.criteriaEdited);
@@ -331,7 +355,7 @@
       document.getElementById('rollout-entry-heading').focus();
     });
     document.getElementById('rollout-clear').addEventListener('click', () => {
-      if (source && !window.confirm('승리 조건과 A/B 입력을 모두 비울까요?')) return;
+      if (source && !window.confirm('승리 조건, A/B 입력과 검토 메모를 모두 비울까요?')) return;
       restore(null);
       onChange();
       start();
@@ -343,16 +367,23 @@
       onChange();
     });
     form.addEventListener('submit', event => event.preventDefault());
+    followupPanel.addEventListener('input', () => {
+      if (!current) return;
+      current = normalize({...current, followup: readFollowup()});
+      onChange();
+    });
     render();
 
     return {
       current: () => current,
       source: () => source,
+      hasFollowup: () => Boolean(normalizeFollowup(readFollowup())),
       snapshot() {
         if (current) return {record: current};
         if (!source) return {};
         const startedResults = countKeys.some(key => fields[key].value || fields[key].validity.badInput) ||
-          fields['design-confirmed'].checked || fields.capacity.value !== 'unknown' || fields.cost.value !== 'unknown';
+          fields['design-confirmed'].checked || fields.capacity.value !== 'unknown' || fields.cost.value !== 'unknown' ||
+          normalizeFollowup(readFollowup());
         if (startedResults) throw Error('A/B 결과를 마저 입력하거나 입력을 비운 뒤 저장해 주세요.');
         return {draft: normalizeCriteria(readCriteria())};
       },

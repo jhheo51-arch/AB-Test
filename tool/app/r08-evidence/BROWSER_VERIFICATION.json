@@ -209,27 +209,27 @@
     }
   ],
   "timings": {
-    "read_ui_seconds": 18.74007430000347,
-    "prepare_ui_seconds": 6.198748599999817,
-    "analyze_descriptive_ui_seconds": 5.212139799998113,
-    "analyze_confirmed_ui_seconds": 3.3809364999979152,
+    "read_ui_seconds": 3.618389899998874,
+    "prepare_ui_seconds": 4.587284699999145,
+    "analyze_descriptive_ui_seconds": 2.8851013999992574,
+    "analyze_confirmed_ui_seconds": 1.9846825000022363,
     "real_stage_ms": [
       {
         "type": "read",
-        "ms": 13.400000002235174,
+        "ms": 7,
         "bytes": 2097152
       },
       {
         "type": "prepare",
-        "ms": 560.5
+        "ms": 157.19999999925494
       },
       {
         "type": "analyze",
-        "ms": 29.400000002235174
+        "ms": 65.60000000149012
       },
       {
         "type": "analyze",
-        "ms": 41.099999997764826
+        "ms": 20.699999999254942
       }
     ]
   },

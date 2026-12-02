@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "url": "http://127.0.0.1:8999",
+  "url": "http://127.0.0.1:10690",
   "checks": [
     {
       "name": "exact version-free document title",
@@ -442,28 +442,28 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "imported raw CRLF notes and selected unknown conditions button close",
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 1
+      "readyState": 4
     },
     {
       "case": "mobile imported raw notes Escape close",
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 4
+      "readyState": 1
     },
     {
       "case": "mapping error button close",
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 4
+      "readyState": 1
     },
     {
       "case": "mapping error Escape close",
@@ -477,7 +477,7 @@
       "width": 1280,
       "height": 900,
       "duration": 160.16,
-      "readyState": 4
+      "readyState": 1
     },
     {
       "case": "390px error Escape close",

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "timestamp_utc": "2026-12-02T05:32:56.139653+00:00",
+  "timestamp_utc": "2026-12-02T06:29:39.873989+00:00",
   "deployment": "single canonical current app; latest-only; no visible product version labels",
   "integration_suite": {
     "scripts": 33,
@@ -128,7 +128,7 @@
   "source_sha256": {
     "advisor.js": "e01328df112859712d7cc76183d8f7f869a0c7b0c7382c22b117baed2c3e6c82",
     "advisor.py": "020820845033012a3c3547aeee06dfccb5ea6d0dedcd6ffd2b3e30944dfda867",
-    "app.js": "f18e29cebb0a218cd417192866165fcd74a1f4842a64971189e7f6c08885ca3f",
+    "app.js": "d395d447abdd567d72b6e65fc45466f7f93b76efb4a12b7a36e1623385b00a13",
     "column-mapping.js": "e11e7c6e6b517fc0fde03d90aff5a69b6271bf0cfb443f0a11f1311fba03ffd1",
     "column-profile.js": "b74a1cf411191c11931dcb137b5f14a78b90572fd038017151078c178980a365",
     "conditions.js": "ba43452438ed54ad4c42f5ffb7fb61c981247f5fa92e3019c711170b9820b0c5",
@@ -138,14 +138,14 @@
     "design.js": "c2928c37c92a053534682baf0da82fbbe98fdf249ef7180604cd05cdc5ddda22",
     "engine-issue-codes.json": "b12c04facf9e5aa576174176040077c43aa8e7325a6368f4f28c1767e6a33c4e",
     "engine.js": "9511c4e82edf0fbf3affb554df2f45ea643f2c4f36d3a80b553de0e472861a37",
-    "index.html": "9281bdceb89a8ecda2fdbe987a2d3eb94208664cf4351ad44e90c66427567a63",
+    "index.html": "32fe26ed61c212a19cf2c3fc515eb960268bacfb20598c947e60ff975080f467",
     "launch.cmd": "002d6f63f7cb57146cc9dea4b1067ace169e6e4b40ce09ee25c902f13cd44728",
     "launch.py": "2fb888c9f8f207f3af31e777670e2f96ec2daccdc3924fbbf6bd1b13cbc6e7f4",
     "lineage.js": "6fbe55b5ba392e6bb64ff3dcaa5702936301aceac4f6599a55b99bad6bed84ba",
     "narrative.js": "570af0c9cb1e10063bf0842e2393bf7561938ca3327e23f71c485c79abce1f4a",
     "profile-ui.js": "f11066b21b8c57b62cf38b5cc60c59c5b3f26ed964a462d599cde4ba38aec418",
-    "project-schema.js": "2a8a65a930cc75b1d52be178abac06f6695705542d0f1e7b74abd6a4a2dcd572",
-    "rollout.js": "938906e124465f98b09a7bf9f3dcf7a5bf6b0dc58b3520600fa79e486d63701f",
+    "project-schema.js": "7b2e57ecd47550e4ec4480a0999fc14b55bafcaabcd37aaef9fff4554c678058",
+    "rollout.js": "2d1fc1f84ca4765391d351552c88a4ae41d4ccba35aaf3d900fdd49c2c3fe693",
     "server.py": "e7c23c5964f6151bbbf3ca5b8f082633b076bda6ad3c8c700fc1dbf4c634f787",
     "styles.css": "0869f2c9d558ad908dc67c07ad06d58af0ae6acdc09d80eb66bd0bf397e8a153",
     "theme.css": "32af93deee832077377efcb2b83be4aeafe16fb3cd06e705ecc1e2a4038efd13",
@@ -302,28 +302,28 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "imported raw CRLF notes and selected unknown conditions button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 1
+        "readyState": 4
       },
       {
         "case": "mobile imported raw notes Escape close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "mapping error button close",
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "mapping error Escape close",
@@ -337,7 +337,7 @@
         "width": 1280,
         "height": 900,
         "duration": 160.16,
-        "readyState": 4
+        "readyState": 1
       },
       {
         "case": "390px error Escape close",
@@ -351,7 +351,7 @@
     "conditions_tutorial_added": true,
     "full_decode": {
       "status": "PASS",
-      "timestamp_utc": "2026-12-02T05:31:36.744048+00:00",
+      "timestamp_utc": "2026-12-02T06:27:04.769918+00:00",
       "sha256": "ffe7cd998e4a875b44ef45130e12a4d931b12d542c06b0276abfe5aa0978eabd",
       "duration_seconds": 160.16,
       "cue_count": 26,
@@ -369,10 +369,11 @@
     "capture_source_note": "Original capture hashes describe the fixed pre-help-copy snapshot, not the current index/server hashes; current runtime hashes above and actual Chrome checks are rerun."
   },
   "storage": {
-    "schema": 9,
+    "schema": 10,
     "csv_plan_schema": 7,
     "rollout_schema": 8,
     "guided_rollout_schema": 9,
+    "rollout_followup_schema": 10,
     "legacy_imports": [
       2,
       3,
@@ -380,7 +381,8 @@
       5,
       6,
       7,
-      8
+      8,
+      9
     ],
     "same_save_parse_normalization": true,
     "audience_guided_maxlength": 300
@@ -400,7 +402,7 @@
     "Actual-app synthetic R05/R06 tutorial preserved byte-for-byte; optional local column-profile slice added, not yet covered by the tutorial; no human study or live LLM",
     "Smoke groups, semantic cases and browser checks are separate counts; source/extracted repetitions are not additional unique coverage."
   ],
-  "metadata_generated_utc": "2026-12-02T05:32:56.520530+00:00",
+  "metadata_generated_utc": "2026-12-02T06:29:40.133108+00:00",
   "browser_check_total": 531,
   "semantic_regressions": {
     "script": "semantic_edges.cjs",
@@ -493,18 +495,18 @@
       },
       "index.html": {
         "historical_sha256": "128b0bfd0b52fdae2b300a0c21f75dde3524016a533c8a4e85681c17df9c7655",
-        "current_sha256": "9281bdceb89a8ecda2fdbe987a2d3eb94208664cf4351ad44e90c66427567a63",
+        "current_sha256": "32fe26ed61c212a19cf2c3fc515eb960268bacfb20598c947e60ff975080f467",
         "reason": "Collect criteria before results and show decision-specific next actions."
       },
       "project-schema.js": {
         "historical_sha256": "b7ec06b17d9198649c932fb5169fd0023617300cd59ae1d30dbd39b8603f8b3c",
-        "current_sha256": "2a8a65a930cc75b1d52be178abac06f6695705542d0f1e7b74abd6a4a2dcd572",
-        "reason": "Accept guided rollout plans and custom criteria in format 9."
+        "current_sha256": "7b2e57ecd47550e4ec4480a0999fc14b55bafcaabcd37aaef9fff4554c678058",
+        "reason": "Accept guided rollout plans in format 9 and follow-up notes in format 10."
       },
       "rollout.js": {
         "historical_sha256": "731d110b0ea3654c78d95007945cdd3ab943390f087a6e142552c4d558c5f22e",
-        "current_sha256": "938906e124465f98b09a7bf9f3dcf7a5bf6b0dc58b3520600fa79e486d63701f",
-        "reason": "Support guided criteria and render decision-specific next actions."
+        "current_sha256": "2d1fc1f84ca4765391d351552c88a4ae41d4ccba35aaf3d900fdd49c2c3fe693",
+        "reason": "Support guided criteria, decision-specific next actions and follow-up notes."
       },
       "workflow.css": {
         "historical_sha256": "bcd825a626265603b1c2e8222373762de20494d1502ae5162556cc9f68fe6d03",

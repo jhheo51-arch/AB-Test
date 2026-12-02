@@ -6,7 +6,7 @@ const bytes=x=>new TextEncoder().encode(x).length;
 const cell=x=>{const s=String(x??'');return /[",\r\n\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 function csv(cells){if(!cells.length)return '';const segmented=cells.some(c=>c.segment!==null&&c.segment!==undefined);return 'arm,success,total'+(segmented?',segment':'')+'\n'+cells.map(c=>[c.arm,c.success,c.total,...(segmented?[c.segment??'']:[])].map(cell).join(',')).join('\n');}
 function normalize(x){
- if(!x||typeof x!=='object'||x.format!=='ab-local-project'||![2,3,4,5,6,7,8,9].includes(x.version)||!Array.isArray(x.cells)||x.cells.length>MAX_CELLS||!x.plan||typeof x.plan!=='object'||Array.isArray(x.plan))throw Error('이 버전의 프로젝트 파일이 아닙니다.');
+ if(!x||typeof x!=='object'||x.format!=='ab-local-project'||![2,3,4,5,6,7,8,9,10].includes(x.version)||!Array.isArray(x.cells)||x.cells.length>MAX_CELLS||!x.plan||typeof x.plan!=='object'||Array.isArray(x.plan))throw Error('이 버전의 프로젝트 파일이 아닙니다.');
  const p={},bools=['randomized','independent','mature','fixedStop','includeSegments','segmentPrespecified'];
  for(const k of bools){if(typeof x.plan[k]!=='boolean')throw Error('설계 상태가 유효하지 않습니다.');p[k]=x.plan[k];}
  const conditions=x.version>=7?Conditions.normalize(x.conditions):Conditions.legacy(p);
@@ -44,6 +44,11 @@ function normalize(x){
    if(Object.hasOwn(x,'rollout')===Object.hasOwn(x,'rollout_plan'))throw Error('승리 조건이나 완료된 확대 판단 중 하나를 저장해야 합니다.');
    if(Object.hasOwn(x,'rollout'))result.rollout=Rollout.normalize(x.rollout);
    else result.rollout_plan=Rollout.normalizeCriteria(x.rollout_plan);
+  }
+  if(x.version===10){
+   if(Object.hasOwn(x,'rollout_plan'))throw Error('검토 메모에는 완료된 확대 판단이 필요합니다.');
+   result.rollout=Rollout.normalize(x.rollout);
+   if(!result.rollout.followup)throw Error('저장된 다음 회차 검토 메모가 없습니다.');
   }
   return result;
 }
