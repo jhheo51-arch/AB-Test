@@ -59,6 +59,6 @@
     "log": "evidence/integration/semantic_edges.log",
     "counting": "Separate from smoke unit groups; engine gate cases are included, not additional. A case may contain several assertions."
   },
-  "timestamp_utc": "2026-12-02T01:17:44.989684+00:00",
+  "timestamp_utc": "2026-12-02T01:41:41.816042+00:00",
   "scope": "real smoke groups and semantic cases counted separately"
 }

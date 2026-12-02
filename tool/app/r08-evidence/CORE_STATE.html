@@ -19,10 +19,14 @@
   <p>A/B 결과를 보고 확대 여부와 확인할 일을 정리하세요.</p>
 </div>
 <section class="sheet rollout-shortcuts" aria-labelledby="rollout-shortcuts-title">
-  <h2 id="rollout-shortcuts-title">처음이라면 가상 사례부터</h2>
-  <p>정기점검 안내 A와 B를 비교하고, 왜 확대를 보류했는지 확인해 보세요.</p>
-  <div class="rollout-paths">
+  <div class="rollout-start-card">
+    <div>
+      <h2 id="rollout-shortcuts-title">처음이라면 가상 사례부터</h2>
+      <p>정기점검 안내 A와 B를 비교하고, 왜 확대를 보류했는지 확인해 보세요.</p>
+    </div>
     <button type="button" id="rollout-example" class="primary" data-rollout-example="routine-service-original-hold.json" data-example-label="원래 사례">가상 사례로 시작</button>
+  </div>
+  <div class="rollout-paths">
     <button type="button" id="rollout-start">내 기준과 결과 입력</button>
     <a href="#csv-input">CSV 분석하기</a>
   </div>
@@ -36,8 +40,8 @@
   <p id="rollout-example-status" role="status" aria-atomic="true"></p>
 </section>
 <section id="rollout-feedback" class="sheet" aria-labelledby="rollout-decision" hidden="">
-  <p id="rollout-feedback-source" class="small" hidden=""></p>
   <div class="rollout-outcome" role="status" aria-atomic="true">
+    <p id="rollout-feedback-source" class="small" hidden=""></p>
     <h2 id="rollout-decision" tabindex="-1">판정 대기</h2>
     <p id="rollout-observed" hidden=""></p>
   </div>
