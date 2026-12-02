@@ -16,7 +16,7 @@ Windows에서 Python 3가 설치된 상태로 `launch.cmd`를 실행하세요. �
 
 ## 가상 사례 AI 상담
 
-첫 화면의 **AI 상담**에서 정기점검 안내 실험 설계, 확대 보류 이유, 후속 검증 중 하나를 고릅니다. 전송을 확인하면 Gemini가 설명과 다음 행동을 제안합니다. 현재 실험 입력과 별개로 서버에 포함한 공개 가상 정기점검 사례와 정해진 질문만 사용합니다. 도구의 판정과 프로젝트는 그대로이며 상담 결과는 화면에서 볼 수 있습니다.
+상단 **AI 상담** 탭에서 정기점검 안내 실험 설계, 확대 보류 이유, 후속 검증 중 하나를 고릅니다. 설계 답변은 가설, 무작위 배정, 지표, 종료 기준을 보여 줍니다. 보류 이유에서는 작업실이 공개 가상 사례의 신뢰구간과 기준을 다시 계산해 표시하고, Gemini는 그 비교의 의미와 운영 조건을 설명합니다. 전송에는 앱에 포함된 공개 가상 사례와 정해진 질문만 사용합니다.
 
 [Google AI Studio](https://aistudio.google.com/apikey)에서 결제가 연결되지 않은 무료 프로젝트의 API 키를 만든 뒤, 키를 넣을 때 입력이 가려지는 PowerShell에서 실행합니다. 키는 이 PowerShell과 그 자식 프로세스에만 설정됩니다. Google 무료 서비스의 입력과 응답은 제품 개선에 쓰일 수 있습니다. [Google 이용 조건](https://ai.google.dev/gemini-api/terms) | [Gemini API 요금과 무료 범위](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite)
 

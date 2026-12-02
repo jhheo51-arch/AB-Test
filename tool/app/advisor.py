@@ -9,20 +9,26 @@ import threading
 MODEL = 'gemini-3.1-flash-lite'
 LOCK = threading.Lock()
 TASKS = {
-    'design': '정기점검 안내를 비교할 실험을 설계해 주세요. 가설, 무작위 배정, 주지표와 보호 지표, 관측 종료 기준을 제안하세요.',
-    'explain': '관측 방문율이 더 높아도 확대를 보류하는 이유를 설명해 주세요. 지표와 운영 조건을 구분하세요.',
+    'design': '앞으로 할 새 실험의 계획을 제안하세요. hypothesis는 검증할 가설, randomization은 고객 단위 무작위 A/B 배정과 분모, metrics는 주지표와 보호 지표 및 집계 기준, stopping_rule은 사전에 정한 표본 목표와 각 고객의 배정 후 28일 관측을 마친 종료 조건입니다. 표본 수는 계산에 필요한 입력을 설명하고 임의로 정하지 마세요.',
+    'explain': '확대 보류 근거를 설명하세요. goal은 방문 완료율 차이의 보정 신뢰구간 하한이 최소 개선폭보다 낮다는 뜻입니다. guardrail은 수신 철회율 차이의 신뢰구간 상한이 허용 상한보다 높다는 뜻입니다. operations는 센터 수용량과 비용이 각각 미확인이라는 뜻입니다. 각 항목에는 그 조건이 확대 판단에 어떤 영향을 주는지 쓰세요. 숫자는 화면에서 도구가 표시하므로 답변에 숫자를 쓰지 마세요. 관측 차이가 더 높다는 사실과 최소 기준 충족의 근거를 구분하세요.',
     'follow_up': '확대 판단을 다시 검토하기 위한 확인이나 후속 실험을 제안해 주세요. 먼저 확인할 일부터 제시하세요.',
 }
 CASE = Path(__file__).resolve().parent / 'examples/projects/routine-service-original-hold.json'
-SCHEMA = {
-    'type': 'object',
-    'properties': {
-        'answer': {'type': 'string'},
-        'next_steps': {'type': 'array', 'items': {'type': 'string'}, 'minItems': 1, 'maxItems': 3},
-    },
-    'required': ['answer', 'next_steps'],
-    'additionalProperties': False,
+FIELDS = {
+    'design': ('hypothesis', 'randomization', 'metrics', 'stopping_rule'),
+    'explain': ('goal', 'guardrail', 'operations'),
+    'follow_up': ('answer', 'next_steps'),
 }
+CASE_DESCRIPTION = ('공개 가상 정기점검 안내 사례입니다. A군은 차량 관리 필요성을, '
+                    'B군은 예약 편의를 강조합니다. 관측 기간은 배정 후 28일입니다.')
+
+
+def response_schema(task):
+    fields = FIELDS[task]
+    properties = {field: {'type': 'string'} for field in fields}
+    if task == 'follow_up':
+        properties['next_steps'] = {'type': 'array', 'items': {'type': 'string'}, 'minItems': 1, 'maxItems': 3}
+    return {'type': 'object', 'properties': properties, 'required': list(fields), 'additionalProperties': False}
 
 
 class AdvisorError(Exception):
@@ -47,22 +53,22 @@ def request_advice(body):
 
 
 def generate_answer(key, task):
-    try:
-        case = json.loads(CASE.read_text(encoding='utf-8'))['rollout']
-        facts = {'input': case['input'], 'decision': case['decision'], 'reasons': case['reasons']}
-    except (OSError, ValueError, KeyError, TypeError):
-        raise AdvisorError(503, 'ADVICE_CASE_UNAVAILABLE', '공개 가상 사례 파일을 읽을 수 없습니다.') from None
+    context = CASE_DESCRIPTION
+    if task != 'design':
+        try:
+            case = json.loads(CASE.read_text(encoding='utf-8'))['rollout']
+            facts = {'decision': case['decision'], 'reasons': case['reasons']}
+            context += '\n공개 사례의 도구 판정: ' + json.dumps(facts, ensure_ascii=False)
+        except (OSError, ValueError, KeyError, TypeError):
+            raise AdvisorError(503, 'ADVICE_CASE_UNAVAILABLE', '공개 가상 사례 파일을 읽을 수 없습니다.') from None
     prompt = (
-        '한국어 A/B 테스트 상담 도우미입니다. 아래 사례는 공개 가상 정기점검 안내입니다. '
-        'A군은 관리 필요성, B군은 예약 편의를 강조했습니다. 관측 기간은 배정 후 28일입니다. '
-        '앱 판정과 수치를 바꾸거나 없는 결과, 표본 수, 인과관계, 승인 여부를 만들지 마세요. '
-        '후속 실험은 제안임을 밝히고, 기존 실험의 종료 규칙을 결과에 맞춰 바꾸도록 제안하지 마세요. '
-        '답은 두세 문장, 다음 확인은 짧은 목록으로 작성하세요.\n'
-        + TASKS[task] + '\n공개 가상 사례: ' + json.dumps(facts, ensure_ascii=False)
+        '한국어 A/B 테스트 상담입니다. 기존 판정이나 수치를 바꾸거나, 없는 결과와 승인 여부를 만들지 마세요. '
+        '결과를 보고 종료 기준을 바꾸도록 제안하지 마세요. 각 항목은 짧게 작성하세요.\n'
+        + TASKS[task] + '\n' + context
     )
     payload = json.dumps({
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
-        'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': SCHEMA, 'maxOutputTokens': 800},
+        'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': response_schema(task), 'maxOutputTokens': 1400},
     }, ensure_ascii=False).encode('utf-8')
     connection = HTTPSConnection('generativelanguage.googleapis.com', timeout=20)
     try:
@@ -82,7 +88,7 @@ def generate_answer(key, task):
         if candidate.get('finishReason') != 'STOP':
             raise ValueError('Gemini response did not finish')
         answer = json.loads(''.join(part['text'] for part in candidate['content']['parts'] if not part.get('thought')))
-        return validate_answer(answer)
+        return validate_answer(answer, task)
     except TimeoutError:
         raise AdvisorError(504, 'GEMINI_TIMEOUT', 'Gemini 응답 시간이 초과됐습니다.') from None
     except (OSError, HTTPException):
@@ -93,12 +99,18 @@ def generate_answer(key, task):
         connection.close()
 
 
-def validate_answer(answer):
-    if not isinstance(answer, dict) or set(answer) != {'answer', 'next_steps'}:
+def validate_answer(answer, task):
+    if not isinstance(answer, dict) or set(answer) != set(FIELDS[task]):
         raise ValueError('Unexpected advisor fields')
-    summary, steps = answer['answer'], answer['next_steps']
-    if (not isinstance(summary, str) or not 1 <= len(summary.strip()) <= 800
-            or not isinstance(steps, list) or not 1 <= len(steps) <= 3
-            or any(not isinstance(step, str) or not 1 <= len(step.strip()) <= 300 for step in steps)):
-        raise ValueError('Invalid advisor answer')
-    return {'answer': summary.strip(), 'next_steps': [step.strip() for step in steps]}
+    def clean(text, limit=800):
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= limit:
+            raise ValueError('Invalid advisor answer')
+        if task == 'explain' and any(char.isdigit() for char in text):
+            raise ValueError('The UI supplies authoritative comparison values')
+        return text.strip()
+    if task == 'follow_up':
+        steps = answer['next_steps']
+        if not isinstance(steps, list) or not 1 <= len(steps) <= 3:
+            raise ValueError('Invalid next steps')
+        return {'answer': clean(answer['answer']), 'next_steps': [clean(step, 300) for step in steps]}
+    return {field: clean(answer[field]) for field in FIELDS[task]}

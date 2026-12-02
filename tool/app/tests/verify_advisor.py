@@ -33,6 +33,14 @@ def check_advice():
 
     upstream = Mock()
     answer = {'answer': '검사용 응답입니다.', 'next_steps': ['센터 수용량을 확인하세요.']}
+    design = dict(zip(advisor.FIELDS['design'], (
+        '예약 편의를 강조하면 방문율이 높아질 것이다.', '고객을 무작위로 A/B에 나눕니다.',
+        '방문 완료율과 수신 철회율을 확인합니다.', '대상 고객의 28일 관측을 마친 뒤 종료합니다.',
+    )))
+    explanation = dict(zip(advisor.FIELDS['explain'], (
+        '보정 신뢰구간 하한이 최소 개선폭보다 낮습니다.', '신뢰구간 상한이 허용 상한보다 높습니다.',
+        '센터 수용량과 비용이 미확인입니다.',
+    )))
 
     def fake_answer(value, finish='STOP'):
         upstream.getresponse.return_value.read.return_value = json.dumps({'candidates': [{
@@ -49,10 +57,13 @@ def check_advice():
                 assert request('/api/advice/status') == (200, {'configured': False, 'model': advisor.MODEL})
                 assert request('/api/advice', {'task': 'design', 'confirmed': True})[0] == 503
                 page.goto(base)
-                page.locator('.rollout-paths [data-open-advisor]').click()
+                page.locator('#advisor-tab').click()
+                expect(page.locator('#advisor-tab')).to_have_attribute('aria-current', 'page')
+                expect(page.locator('#advisor-heading')).to_be_focused()
                 expect(page.locator('#advisor-status')).to_contain_text('Gemini 미연결')
                 expect(page.locator('#advisor-send')).to_be_disabled()
-                page.locator('#advisor-close').click()
+                page.locator('nav [data-view="input"]').click()
+                expect(page.locator('#advisor-view')).to_be_hidden()
             assert connection.call_count == 0
             with patch.dict(os.environ, {'GEMINI_API_KEY': 'SYNTHETIC_TEST_KEY'}):
                 assert request('/api/advice', {'task': 'design', 'confirmed': False})[0] == 400
@@ -62,15 +73,26 @@ def check_advice():
                 assert connection.call_count == 0
                 page.locator('#rollout-example').click()
                 expect(page.locator('#rollout-decision')).to_have_text('확대 보류')
-                page.locator('#rollout-feedback [data-open-advisor]').click()
+                page.locator('#rollout-feedback [data-view="advisor"]').click()
                 expect(page.locator('#advisor-send')).to_be_disabled()
+                expect(page.locator('#advisor-consent')).to_be_enabled()
+                fake_answer(design)
+                page.locator('#advisor-consent').check()
+                page.locator('#advisor-send').click()
+                expect(page.locator('#advisor-answer dt')).to_have_text(['가설', '무작위 배정', '지표', '종료 기준'])
+                expect(page.locator('#advisor-answer dd')).to_have_text(list(design.values()))
+                expect(page.locator('#advisor-basis')).to_be_hidden()
+                design_prompt = json.loads(upstream.request.call_args.kwargs['body'])['contents'][0]['parts'][0]['text']
+                assert '공개 사례의 도구 판정' not in design_prompt and '센터 수용량 미확인' not in design_prompt
+                fake_answer(explanation)
                 page.locator('#advisor-task').select_option('explain')
                 page.locator('#advisor-consent').check()
                 page.locator('#advisor-send').click()
-                expect(page.locator('#advisor-result p')).to_have_text(answer['answer'])
-                expect(page.locator('#advisor-result li')).to_have_text(answer['next_steps'])
+                expect(page.locator('#advisor-answer dd')).to_have_text(list(explanation.values()))
+                for index, evidence in enumerate(('+0.286%p / 최소 개선폭 +0.500%p', '+0.265%p / 허용 상한 +0.200%p')):
+                    expect(page.locator('#advisor-basis li').nth(index)).to_contain_text(evidence)
                 expect(page.locator('#advisor-send')).to_be_disabled()
-                assert connection.call_count == 1
+                assert connection.call_count == 2
                 args, kwargs = upstream.request.call_args
                 assert args == ('POST', f'/v1beta/models/{advisor.MODEL}:generateContent')
                 assert kwargs['headers']['x-goog-api-key'] == 'SYNTHETIC_TEST_KEY'
@@ -79,6 +101,11 @@ def check_advice():
                 prompt = body['contents'][0]['parts'][0]['text']
                 assert advisor.TASKS['explain'] in prompt and '센터 수용량 미확인' in prompt
                 assert 'PRIVATE_ROW' not in prompt and 'SYNTHETIC_TEST_KEY' not in prompt
+                assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+                fake_answer({**explanation, 'goal': '+0.999%p'})
+                assert request('/api/advice', {'task': 'explain', 'confirmed': True})[1]['error'] == 'GEMINI_RESPONSE_INVALID'
+                fake_answer({'hypothesis': '종료 기준 등 누락'})
+                assert request('/api/advice', {'task': 'design', 'confirmed': True})[1]['error'] == 'GEMINI_RESPONSE_INVALID'
                 upstream.getresponse.return_value.status = 429
                 assert request('/api/advice', {'task': 'follow_up', 'confirmed': True})[1]['error'] == 'GEMINI_QUOTA'
                 fake_answer({'answer': 'invalid', 'next_steps': []})

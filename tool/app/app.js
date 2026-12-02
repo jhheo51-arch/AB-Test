@@ -65,7 +65,7 @@ function updateTop(){
  const rolloutLabels={synthetic:'가상 정기점검 사례',synthetic_edited:'수정한 가상 정기점검 사례',manual:'확대 판단 입력'};
  $('#source-badge').textContent=state.view==='results'?sourceLabel():(rolloutLabels[rolloutSource]??sourceLabel());
 }
-function go(view){if(view==='results'&&!state.result||view==='share'&&!hasShareResult())return;state.view=view;if(view==='design')designRender();for(const name of ['design','input','results','share'])$('#'+name+'-view').hidden=name!==view;document.querySelectorAll('[data-view]').forEach(b=>{if(b.closest('nav')){if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});if(view==='share')renderReport();updateTop();window.scrollTo(0,0);}
+function go(view){if(view==='results'&&!state.result||view==='share'&&!hasShareResult())return;state.view=view;if(view==='design')designRender();for(const name of ['design','input','results','share','advisor'])$('#'+name+'-view').hidden=name!==view;document.querySelectorAll('[data-view]').forEach(b=>{if(b.closest('nav')||b.id==='advisor-tab'){if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});if(view==='share')renderReport();updateTop();window.scrollTo(0,0);if(view==='advisor'){ $('#advisor-heading').focus({preventScroll:true});document.dispatchEvent(new Event('advisor-open')); }}
 function hasCsvResult(){const overall=state.result?.overall;return Boolean(overall?.A&&overall?.B);}
 function hasShareResult(){return Boolean(hasCsvResult()||rollout.current());}
 function canShare(){return Boolean(hasShareResult()&&$('#share-confirm').checked&&!inputTask&&!state.busy);}

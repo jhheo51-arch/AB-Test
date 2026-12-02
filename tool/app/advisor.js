@@ -1,12 +1,18 @@
 'use strict';
 
 {
-  const dialog = document.querySelector('#advisor-dialog');
-  const status = dialog.querySelector('#advisor-status');
-  const task = dialog.querySelector('#advisor-task');
-  const consent = dialog.querySelector('#advisor-consent');
-  const send = dialog.querySelector('#advisor-send');
-  const result = dialog.querySelector('#advisor-result');
+  const panel = document.querySelector('#advisor-view');
+  const status = panel.querySelector('#advisor-status');
+  const task = panel.querySelector('#advisor-task');
+  const consent = panel.querySelector('#advisor-consent');
+  const send = panel.querySelector('#advisor-send');
+  const result = panel.querySelector('#advisor-result');
+  const basis = panel.querySelector('#advisor-basis');
+  const content = panel.querySelector('#advisor-answer');
+  const labels = {
+    design: {hypothesis:'가설', randomization:'무작위 배정', metrics:'지표', stopping_rule:'종료 기준'},
+    explain: {goal:'방문 완료율', guardrail:'수신 철회율', operations:'운영 조건'},
+  };
   let configured = false;
   let busy = false;
 
@@ -16,12 +22,8 @@
     consent.disabled = busy || !configured;
   }
 
-  async function openAdvisor() {
-    dialog.showModal();
-    if (busy) return;
-    consent.checked = false;
-    configured = false;
-    result.hidden = true;
+  async function checkStatus() {
+    if (busy || configured) return;
     status.textContent = '로컬 Gemini 설정을 확인하고 있습니다.';
     sync();
     try {
@@ -36,26 +38,64 @@
     sync();
   }
 
+  function listItem(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }
+
+  async function showComparison() {
+    const response = await fetch('examples/projects/routine-service-original-hold.json');
+    if (!response.ok) throw Error('도구의 공개 가상 사례를 불러오지 못했습니다.');
+    const reasons = ABProject.parse(await response.text()).rollout.reasons;
+    const goal = reasons[0];
+    const guard = reasons[1];
+    basis.querySelector('ul').replaceChildren(
+      listItem(`${goal.passed ? '최소 개선폭 충족' : '최소 개선폭 미충족'}. ${goal.reason}`),
+      listItem(`${guard.passed ? '허용 상한 이내' : '허용 상한 초과'}. ${guard.reason}`)
+    );
+    basis.hidden = false;
+  }
+
+  function showAnswer(question, answer) {
+    content.replaceChildren();
+    if (question === 'follow_up') {
+      const summary = document.createElement('p');
+      summary.textContent = answer.answer;
+      const steps = document.createElement('ul');
+      steps.append(...answer.next_steps.map(listItem));
+      content.append(summary, steps);
+    } else {
+      const list = document.createElement('dl');
+      for (const [field, title] of Object.entries(labels[question])) {
+        if (typeof answer?.[field] !== 'string') throw Error('실행 중인 상담 서버를 종료한 뒤 새 버전으로 다시 열어 주세요.');
+        const term = document.createElement('dt');
+        const description = document.createElement('dd');
+        term.textContent = title;
+        description.textContent = answer[field];
+        list.append(term, description);
+      }
+      content.append(list);
+    }
+    result.hidden = false;
+  }
+
   async function requestAdvice() {
     if (send.disabled) return;
+    const question = task.value;
     busy = true;
     result.hidden = true;
     status.textContent = 'Gemini에 공개 가상 사례를 보내고 있습니다.';
     sync();
     try {
+      if (question === 'explain') await showComparison();
       const response = await fetch('/api/advice', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({task: task.value, confirmed: consent.checked})
+        body: JSON.stringify({task: question, confirmed: consent.checked})
       });
       const data = await response.json();
       if (!response.ok) throw Error(data.message || 'Gemini 요청에 실패했습니다.');
-      result.querySelector('p').textContent = data.answer.answer;
-      result.querySelector('ul').replaceChildren(...data.answer.next_steps.map(step => {
-        const item = document.createElement('li');
-        item.textContent = step;
-        return item;
-      }));
-      result.hidden = false;
+      showAnswer(question, data.answer);
       status.textContent = 'Gemini가 답변을 생성했습니다.';
     } catch (error) {
       status.textContent = error.message || 'Gemini 요청에 실패했습니다.';
@@ -66,8 +106,14 @@
     }
   }
 
-  document.querySelectorAll('[data-open-advisor]').forEach(button => button.addEventListener('click', openAdvisor));
-  dialog.querySelector('#advisor-close').addEventListener('click', () => dialog.close());
+  document.addEventListener('advisor-open', checkStatus);
+  task.addEventListener('change', () => {
+    result.hidden = true;
+    basis.hidden = true;
+    consent.checked = false;
+    if (configured) status.textContent = '질문을 고르고 전송을 확인해 주세요.';
+    sync();
+  });
   consent.addEventListener('change', sync);
   send.addEventListener('click', requestAdvice);
 }

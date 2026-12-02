@@ -209,27 +209,27 @@
     }
   ],
   "timings": {
-    "read_ui_seconds": 3.4904067999996187,
-    "prepare_ui_seconds": 4.375335099999575,
-    "analyze_descriptive_ui_seconds": 2.749132100000679,
-    "analyze_confirmed_ui_seconds": 1.8430926999999429,
+    "read_ui_seconds": 6.364418099999966,
+    "prepare_ui_seconds": 7.140748800000438,
+    "analyze_descriptive_ui_seconds": 5.211724900000263,
+    "analyze_confirmed_ui_seconds": 2.8937599000000773,
     "real_stage_ms": [
       {
         "type": "read",
-        "ms": 6.1000000005587935,
+        "ms": 9,
         "bytes": 2097152
       },
       {
         "type": "prepare",
-        "ms": 171.30000000074506
+        "ms": 274
       },
       {
         "type": "analyze",
-        "ms": 53.89999999944121
+        "ms": 20.700000001117587
       },
       {
         "type": "analyze",
-        "ms": 66.3999999994412
+        "ms": 44.5
       }
     ]
   },
@@ -273,14 +273,14 @@
       "width": 390,
       "zoom": "2",
       "inner": 390,
-      "scroll": 487,
+      "scroll": 451,
       "body": 390
     },
     {
       "width": 320,
       "zoom": "2",
       "inner": 320,
-      "scroll": 487,
+      "scroll": 451,
       "body": 320
     }
   ],

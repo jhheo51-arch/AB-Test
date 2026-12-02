@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "generated_at": "2026-12-02T02:23:18.103Z",
+  "generated_at": "2026-12-02T03:15:32.371Z",
   "command": "node tests/compare_reference.cjs",
   "node_version": "v24.19.0",
   "engine_version": "0.2.0",
