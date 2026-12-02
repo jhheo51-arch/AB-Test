@@ -1,6 +1,6 @@
 # CRM A/B 테스트 작업실
 
-**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-guided-flow-20261125/AB_Test_Workspace_guided_flow_20261125.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
+**[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ui-20261202-v2/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
 
 CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니다. 실제 실험은 외부에서 수행하고 기기 안에서 입력·계산·판단 기록을 연결합니다.
 
@@ -8,7 +8,7 @@ CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니
 
 ## 처음 사용하기
 
-로컬 앱 첫 화면에서 **승리 조건 정하기**, **이 기준으로 결과 입력**, **판정과 보고서 저장** 순서로 진행하세요. 실험 전에 기준만 프로젝트로 저장하고 관측 후 복원할 수 있습니다. HTML 보고서는 판정 요약, 적용 범위, 기준과 근거, A/B 결과, 다음 행동, 방법과 한계 순으로 작성됩니다. [실험 진행과 보고서 사용법](app/README.md#방문-완료율과-수신-철회-기준으로-확대-판단)
+처음이라면 **가상 사례로 시작**에서 판정 이유와 다음 행동을 확인하세요. 직접 입력할 때는 **내 기준과 결과 입력**, **이 기준으로 결과 입력**, **판단 보고서 보기** 순서로 진행하세요. 실험 전에 기준만 프로젝트로 저장하고 관측 후 복원할 수 있습니다. HTML 보고서는 판정 요약, 적용 범위, 기준과 근거, A/B 결과, 다음 행동, 방법과 한계 순으로 작성됩니다. [실험 진행과 보고서 사용법](app/README.md#방문-완료율과-수신-철회-기준으로-확대-판단)
 
 
 새 실행 ZIP을 풀고 `launch.cmd`를 실행하세요. Windows와 Python 3가 필요합니다. 실행 창을 유지하고 출력된 loopback URL을 여세요. HTML만 더블클릭하는 방식은 지원하지 않습니다. 일반 사용에 Node는 필요하지 않습니다.

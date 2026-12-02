@@ -1,8 +1,8 @@
 # A/B 테스트 작업실 다운로드
 
-**[최신 Windows 실행 ZIP 받기](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-guided-flow-20261125/AB_Test_Workspace_guided_flow_20261125.zip)**
+**[최신 Windows 실행 ZIP 받기](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ui-20261202-v2/AB_Test_Workspace.zip)**
 
-승리 조건을 저장하고 A/B 집계를 입력한 뒤, 판정과 근거를 정해진 HTML 양식으로 저장하는 실행본입니다. ZIP을 풀고 Windows에서 Python 3와 `launch.cmd`로 실행하세요. [실행과 사용 방법](../app/README.md)
+첫 화면에서 **가상 사례로 시작**을 선택하면 판정 이유와 다음 행동을 바로 볼 수 있습니다. **판단 보고서 보기**에서 공유 범위를 확인한 뒤 HTML을 내려받을 수 있습니다. ZIP을 풀고 Windows에서 Python 3와 `launch.cmd`로 실행하세요. [실행과 사용 방법](../app/README.md)
 
 이전 [첫 MVP 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-rollout-report-20261123/AB_Test_Workspace_rollout_scope_mvp_20261124.zip)에는 실험과 적용 범위를 구분한 보고서가 들어 있습니다. 원래 공개된 [바로가기 Release ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-rollout-report-20261123/AB_Test_Workspace_rollout_shortcuts_20261123.zip)과 [현재 통합 검증](../app/startscreen-evidence/IMPLEMENTATION_NOTES.md)을 구분하세요.
 
