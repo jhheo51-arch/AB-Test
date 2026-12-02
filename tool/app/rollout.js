@@ -126,6 +126,26 @@
     return record.decision === 'review' ? '확대 검토 가능' : '확대 보류';
   }
 
+  function nextActions(record) {
+    if (record.decision === 'review') {
+      return ['실제 적용 대상과 범위, 승인 담당자를 정한 뒤 확대를 검토하세요.'];
+    }
+    const {input} = record;
+    const names = labels(record.metrics ?? defaultMetrics, record.source);
+    const [goal, guard, capacity, cost, design] = record.reasons;
+    const actions = [];
+    if (design) actions.push('배정 방식, 고객별 독립성, 관측 완료와 사전 종료 기준을 실행 기록에서 확인하세요.');
+    if (!goal.passed) actions.push(`${names.goalRate}의 개선폭이 최소 기준을 충족하는지 판단할 근거를 검토하세요.`);
+    if (!guard.passed) actions.push(`${names.guardRate} 증가가 허용 범위 안인지 확인할 근거를 검토하세요.`);
+    if (!capacity.passed) actions.push(input.capacity === 'unknown'
+      ? `${names.capacity}을 확인하세요. 확대 시 예상되는 추가 수요를 처리할 수 있는지 살펴보세요.`
+      : `${names.capacity}에 맞게 확대 범위나 일정을 조정할 수 있는지 검토하세요.`);
+    if (!cost.passed) actions.push(input.cost === 'unknown'
+      ? '추가 발송과 운영에 드는 비용이 예산 범위 안인지 확인하세요.'
+      : '확대 범위나 방식을 조정해 비용 조건을 충족할 수 있는지 검토하세요.');
+    return actions;
+  }
+
   function report(record, escape, metadata) {
     if (!record) return '';
     const {input} = record;
@@ -137,9 +157,6 @@
     const application = record.decision === 'review'
       ? '입력된 조건에서 확대를 검토할 수 있습니다. 실제 적용 대상과 범위는 미확정입니다.'
       : '확대 보류. 실제 적용 대상과 범위는 미확정입니다.';
-    const nextSteps = record.decision === 'review'
-      ? '실제 적용 범위와 승인 담당자를 정한 뒤 확대를 검토하세요.'
-      : '보류로 표시된 조건을 확인한 뒤 확대 여부를 다시 검토하세요.';
     return `<section class="rollout-report">
       <h2>판정 요약</h2>
       <div class="report-verdict">
@@ -165,7 +182,8 @@
       ${synthetic ? '<p>A군은 관리 필요성 안내, B군은 예약 편의 안내입니다.</p>' :
         (metadata.policyA.trim() || metadata.policyB.trim() ?
           `<p>A군: ${escape(metadata.policyA || '미기록')} / B군: ${escape(metadata.policyB || '미기록')}</p>` : '')}
-      <h2>다음 행동</h2><p>${nextSteps}</p>
+      <h2>다음 행동</h2>
+      <ul>${nextActions(record).map(action => `<li>${escape(action)}</li>`).join('')}</ul>
       <h2>방법과 한계</h2>
       <ul><li>${escape(names.goalRate)} 비교 계획: ${comparisons[input.comparison]}</li>
         <li>Newcombe–Wilson 방식으로 B−A의 비율 차이를 계산했습니다. 각 군의 최초 배정 인원을 분모로 썼습니다.</li>
@@ -185,6 +203,8 @@
     const decision = document.getElementById('rollout-decision');
     const observed = document.getElementById('rollout-observed');
     const reasons = document.getElementById('rollout-reasons');
+    const actions = document.getElementById('rollout-next-actions');
+    const actionList = actions.querySelector('ul');
     const warning = document.getElementById('rollout-criteria-warning');
     let source = null;
     let current = null;
@@ -244,6 +264,12 @@
       reasons.replaceChildren(...messages.map(message => {
         const item = document.createElement('li');
         item.textContent = message;
+        return item;
+      }));
+      actions.hidden = !current;
+      actionList.replaceChildren(...(current ? nextActions(current) : []).map(action => {
+        const item = document.createElement('li');
+        item.textContent = action;
         return item;
       }));
     }

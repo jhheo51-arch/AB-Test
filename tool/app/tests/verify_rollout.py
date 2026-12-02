@@ -13,6 +13,7 @@ def verify_shortcuts(page, url):
     section = page.get_by_role("region", name="가상 정기점검 사례 바로 열기")
     decision = page.locator("#rollout-decision")
     status = page.locator("#rollout-example-status")
+    actions = page.locator("#rollout-next-actions li")
     cases = [
         ("원래 사례", "확대 보류", "1597", "139", "unknown"),
         ("수치 충족, 운영 미확인", "확대 보류", "1680", "120", "unknown"),
@@ -23,7 +24,7 @@ def verify_shortcuts(page, url):
     assert not page.locator("#rollout").evaluate("(element) => element.open")
     raw = "arm,success,total\nA,12,100\nB,20,100"
     page.locator("#data-text").fill(raw)
-    for label, verdict, visits, optouts, operations in cases:
+    for (label, verdict, visits, optouts, operations), action_count in zip(cases, (4, 2, 1)):
         section.get_by_role("button", name=label, exact=True).click()
         expect(status).to_have_text(f"{label} / {verdict}")
         expect(decision).to_be_visible()
@@ -32,6 +33,7 @@ def verify_shortcuts(page, url):
         expect(page.locator('[name="optout-b"]')).to_have_value(optouts)
         expect(page.locator('[name="capacity"]')).to_have_value(operations)
         expect(page.locator('[name="cost"]')).to_have_value(operations)
+        expect(actions).to_have_count(action_count)
         expect(page.locator("#data-text")).to_have_value(raw)
         expect(page.locator('nav [data-view="share"]')).to_be_enabled()
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -43,7 +45,9 @@ def verify(page, url):
     page.locator("#rollout > summary").click()
     decision = page.locator("#rollout-decision")
     reasons = page.locator("#rollout-reasons")
+    actions = page.locator("#rollout-next-actions")
     expect(decision).to_have_text("판정 대기")
+    expect(actions).to_be_hidden()
     page.locator("#rollout-example").click()
 
     expect(decision).to_have_text("확대 보류")
@@ -51,6 +55,8 @@ def verify(page, url):
     expect(reasons).to_contain_text("차이 +0.058%p, 95% 신뢰구간 상한 +0.265%p / 허용 상한 +0.200%p")
     expect(reasons).to_contain_text("센터 수용량 미확인")
     expect(reasons).to_contain_text("비용 미확인")
+    expect(actions).to_contain_text("방문 완료율의 개선폭이 최소 기준을 충족하는지")
+    expect(actions).to_contain_text("수신 철회율 증가가 허용 범위 안인지")
 
     visit = page.locator('[name="visit-b"]')
     optout = page.locator('[name="optout-b"]')
@@ -73,9 +79,12 @@ def verify(page, url):
     expect(decision).to_have_text("확대 보류")
     capacity.select_option("blocked")
     expect(reasons).to_contain_text("센터 수용량 조건 미충족")
+    expect(actions).to_contain_text("센터 수용량에 맞게 확대 범위나 일정을 조정")
     capacity.select_option("ready")
     page.locator('[name="design-confirmed"]').uncheck()
     expect(decision).to_have_text("확대 보류")
+    expect(actions.locator("li")).to_have_count(1)
+    expect(actions).to_contain_text("실행 기록에서 확인하세요")
     page.locator('[name="design-confirmed"]').check()
 
     for selector, invalid, valid in [
@@ -88,6 +97,8 @@ def verify(page, url):
         field.fill(invalid)
         expected = "판정 대기" if selector in ('[name="visit-b"]', '[name="optout-b"]') else "확대 보류"
         expect(decision).to_have_text(expected)
+        if expected == "판정 대기":
+            expect(actions).to_be_hidden()
         field.fill(valid)
         expect(decision).to_have_text("확대 검토 가능")
 
@@ -105,6 +116,7 @@ def verify_saved_report(page, url):
     page.locator("#rollout-example").click()
     expect(page.locator("#rollout-example-status")).to_have_text("원래 사례 / 확대 보류")
     original = page.locator("#rollout-reasons li").all_text_contents()
+    original_actions = page.locator("#rollout-next-actions li").all_text_contents()
     with page.expect_download() as download:
         page.locator("#save-project").click()
     saved = download.value.path().read_bytes()
@@ -128,6 +140,7 @@ def verify_saved_report(page, url):
     )
     expect(page.locator("#rollout-decision")).to_have_text("확대 보류")
     expect(page.locator("#rollout-reasons li")).to_have_text(original)
+    expect(page.locator("#rollout-next-actions li")).to_have_text(original_actions)
     page.locator('#rollout-to-report').click()
     expect(page.locator("#csv-share-options")).to_be_hidden()
     preview = page.locator("#report-preview")
@@ -145,7 +158,7 @@ def verify_saved_report(page, url):
     with page.expect_download() as download:
         page.locator("#export-report").click()
     exported = download.value.path().read_text(encoding="utf-8")
-    assert all(expected in exported for expected in ["확대 보류", "15,603명", *original])
+    assert all(expected in exported for expected in ["확대 보류", "15,603명", *original, *original_actions])
     assert all(
         expected in exported
         for expected in ("실험 대상", "분석 고객군", "적용 범위", "고객군별 효과는 미확인")
@@ -153,6 +166,7 @@ def verify_saved_report(page, url):
     page.evaluate("window.print = () => {}")
     page.locator("#print-report").click()
     expect(page.locator("#print-area")).to_contain_text(original[0], use_inner_text=False)
+    expect(page.locator("#print-area")).to_contain_text(original_actions[0], use_inner_text=False)
     expect(page.locator("#print-area .rollout-scope")).to_contain_text(
         "고객군별 효과는 미확인", use_inner_text=False
     )
@@ -236,6 +250,7 @@ def verify_plan_first(page, url):
         "승리 조건과 판단 근거", "A/B 결과 입력", "다음 행동", "방법과 한계",
     ))
     assert "최소 개선폭 +0.510%p" in html and 'class="report-warning"' in html
+    assert "예약 완료 비율의 개선폭이 최소 기준을 충족하는지" in html
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     with page.expect_download() as saved:
         page.locator("#save-project").click()
