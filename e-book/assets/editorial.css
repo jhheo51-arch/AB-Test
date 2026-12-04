@@ -152,3 +152,14 @@ table caption{text-align:left;color:#435449;font-weight:670}
   .reading .case-tool-link{margin:1.3mm 0 1.5mm;break-inside:avoid}
   .reading .case-tool-link a{min-height:0;padding:.65mm 2.8mm;font-size:9.5pt}
 }
+
+.comparison-threshold{display:block;margin-top:.42em}
+@media print{
+  .comparison-threshold{margin-top:.3em;line-height:1.25}
+  .reading .comparison-chart{padding-block:1.5mm}
+  .reading .case-tool-link{margin-block:1mm}
+}
+@media print{
+  .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll table{margin-block:1mm 2mm}
+  .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll :is(th,td){padding-block:1mm}
+}
