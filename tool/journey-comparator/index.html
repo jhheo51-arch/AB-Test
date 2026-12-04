@@ -30,7 +30,19 @@
     <div><dt>A안 · <span id="ebook-policy-a"></span></dt><dd id="ebook-count-a"></dd></div>
     <div><dt>B안 · <span id="ebook-policy-b"></span></dt><dd id="ebook-count-b"></dd></div>
   </dl>
+  <section class="ebook-scenario" aria-label="B안 완료 인원 시뮬레이션">
+    <label for="ebook-hits-b">B안 완료 인원</label>
+    <div class="ebook-scenario-input">
+      <button id="ebook-hits-minus" type="button" aria-label="B안 완료 인원 1명 줄이기">−</button>
+      <input id="ebook-hits-b" type="number" inputmode="numeric" min="0" step="1" required aria-describedby="ebook-scenario-help ebook-win-threshold">
+      <button id="ebook-hits-plus" type="button" aria-label="B안 완료 인원 1명 늘리기">+</button>
+      <button id="ebook-count-reset" type="button">원래 집계로 되돌리기</button>
+    </div>
+    <p id="ebook-scenario-help">배정 인원과 A안 완료 인원을 고정한 가상 비교입니다.</p>
+    <p id="ebook-win-threshold"></p>
+  </section>
   <button id="ebook-verdict" class="primary" type="button">완료율 판정하기</button>
+  <div id="ebook-verdict-slot"></div>
 </section>
 <section id="design-entry" class="hero" aria-labelledby="title">
   <h1 id="title">어떤 고객 여정을 비교할까요?</h1>
@@ -105,12 +117,14 @@
         <button id="reset-counts" type="button">집계 비우기</button>
       </div>
     </form>
-    <div class="verdict" role="status" aria-live="polite">
+    <div id="outcome-verdict-slot">
+    <div class="verdict" id="verdict-card" role="status" aria-live="polite">
       <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
       <p id="verdict-evidence"></p>
     </div>
     <a class="ebook-case-return" id="ebook-result-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion" hidden>전자책 7장 사례로 돌아가기</a>
+    </div>
     <p class="outcome-note">목표 달성률 차이의 95% 신뢰구간을 사용합니다. 확대 결정에는 팀의 최소 개선폭과 수신 철회 같은 보호 지표도 함께 검토하세요.</p>
   </section>
 </section>

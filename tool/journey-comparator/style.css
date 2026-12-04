@@ -126,3 +126,13 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 .ebook-case dl>div {padding:.48rem .65rem;background:var(--paper);border-radius:.45rem}
 .ebook-case dt {font-weight:700}
 .ebook-case dd {margin:0;color:var(--muted);font-size:.9rem}
+.ebook-scenario {margin:.85rem 0}
+.ebook-scenario label {display:block;font-weight:700}
+.ebook-scenario-input {display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin:.35rem 0}
+.ebook-scenario-input input {width:6ch;min-width:68px;min-height:44px;text-align:center;padding:.35rem .2rem;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:.65rem}
+.ebook-scenario-input button {padding-inline:.58rem;font-size:.83rem}
+.ebook-scenario>p {color:var(--muted);font-size:.83rem}
+#ebook-win-threshold {color:var(--accent);font-weight:700}
+#ebook-verdict-slot {margin-top:.65rem}
+#ebook-verdict-slot #verdict {display:inline-block;margin:0 0 .35rem;padding:.18rem .55rem;border-radius:20px;background:#fff2d9;color:#724300}
+#ebook-verdict-slot #verdict[data-winner=true] {background:#e4f5ed;color:#21523d}

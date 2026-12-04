@@ -8,6 +8,7 @@ const customer = el('customer');
 const countsForm = el('counts');
 const countNames = ['totalA', 'hitsA', 'totalB', 'hitsB'];
 const complete = el('counts-ready');
+const ebookHits = el('ebook-hits-b');
 let countSource = 'manual';
 const stageNames = ['시작', '대기', '조건 확인', '다음 행동'];
 let configured = false;
@@ -49,7 +50,12 @@ function setEbookCase(active) {
   ebookCaseActive = active;
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
+  const verdictSlot = el(active ? 'ebook-verdict-slot' : 'outcome-verdict-slot');
+  verdictSlot.append(el('verdict-card'), el('ebook-result-return'));
   el('ebook-result-return').hidden = !active;
+  el('load-counts').hidden = active;
+  el('reset-counts').hidden = active;
+  for (const name of countNames) countsForm.elements[name].readOnly = active;
   for (const lane of ['a', 'b']) {
     el('hits-' + lane + '-label').textContent = active ? '시승 완료 인원' : '목표 달성 인원';
   }
@@ -72,15 +78,36 @@ function openEbookCase() {
   step = 0;
   currentPlan = ebookCase.plan;
   const fmt = new Intl.NumberFormat('ko-KR');
-  for (const lane of ['a', 'b']) {
-    const key = lane.toUpperCase();
-    el('ebook-policy-' + lane).textContent = ebookCase[lane];
-    el('ebook-count-' + lane).textContent =
-      fmt.format(ebookCase.counts['total' + key]) + '명 중 ' +
-      fmt.format(ebookCase.counts['hits' + key]) + '명 완료';
+  el('ebook-policy-a').textContent = ebookCase.a;
+  el('ebook-policy-b').textContent = ebookCase.b;
+  el('ebook-count-a').textContent =
+    fmt.format(ebookCase.counts.totalA) + '명 중 ' + fmt.format(ebookCase.counts.hitsA) + '명 완료';
+  el('ebook-count-b').textContent =
+    '배정 ' + fmt.format(ebookCase.counts.totalB) + '명 / 원래 완료 ' + fmt.format(ebookCase.counts.hitsB) + '명';
+  ebookHits.max = ebookCase.counts.totalB;
+  const {totalA, hitsA, totalB} = ebookCase.counts;
+  for (let hitsB = 0; hitsB <= totalB; hitsB++) {
+    if (compareRates(totalA, hitsA, totalB, hitsB).lower > 0) {
+      el('ebook-win-threshold').textContent = 'B안 완료 ' + fmt.format(hitsB) + '명부터 B안 승자입니다.';
+      break;
+    }
   }
   drawPlan();
+  resetEbookCounts();
+}
+
+function updateEbookCounts() {
+  countsForm.elements.hitsB.value = ebookHits.value;
+  countSource = ebookHits.valueAsNumber === ebookCase.counts.hitsB ? 'ebook' : 'ebookScenario';
+  el('ebook-hits-minus').disabled = ebookHits.validity.valid && ebookHits.valueAsNumber === 0;
+  el('ebook-hits-plus').disabled = ebookHits.validity.valid && ebookHits.valueAsNumber === ebookCase.counts.totalB;
+  renderVerdict();
+}
+
+function resetEbookCounts() {
+  ebookHits.value = ebookCase.counts.hitsB;
   fillCounts(ebookCase.counts, 'ebook');
+  updateEbookCounts();
 }
 
 function samplePlan() {
@@ -241,6 +268,17 @@ function wilsonBounds(rate, total) {
   return [Math.max(0, center - margin), Math.min(1, center + margin)];
 }
 
+function compareRates(totalA, hitsA, totalB, hitsB) {
+  const rateA = hitsA / totalA;
+  const rateB = hitsB / totalB;
+  const diff = rateB - rateA;
+  const [lowA, highA] = wilsonBounds(rateA, totalA);
+  const [lowB, highB] = wilsonBounds(rateB, totalB);
+  const lower = Math.max(-1, diff - Math.hypot(rateB - lowB, highA - rateA));
+  const upper = Math.min(1, diff + Math.hypot(highB - rateB, rateA - lowA));
+  return {rateA, rateB, diff, lower, upper};
+}
+
 function renderVerdict(save = false) {
   const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
   const [totalA, hitsA, totalB, hitsB] = countNames.map(name => Number(values[name]));
@@ -251,24 +289,21 @@ function renderVerdict(save = false) {
   let decision = '결과 대기';
   let reason = '두 안의 집계가 들어오면 판정을 표시합니다.';
   let evidence = '';
-  if (invalid || (values.totalA !== '' && values.hitsA !== '' && hitsA > totalA) ||
+  if (ebookCaseActive && !ebookHits.validity.valid) {
+    decision = '입력 확인';
+    reason = 'B안 배정 인원 범위 안에서 0 이상의 정수를 입력해 주세요.';
+  } else if (invalid || (values.totalA !== '' && values.hitsA !== '' && hitsA > totalA) ||
       (values.totalB !== '' && values.hitsB !== '' && hitsB > totalB)) {
     decision = '입력 확인';
     reason = '배정 인원은 1 이상의 정수, 목표 달성 인원은 0 이상이며 배정 인원 이하여야 합니다.';
   } else if (countNames.every(name => values[name] !== '')) {
-    const rateA = hitsA / totalA;
-    const rateB = hitsB / totalB;
-    const diff = rateB - rateA;
-    const [lowA, highA] = wilsonBounds(rateA, totalA);
-    const [lowB, highB] = wilsonBounds(rateB, totalB);
-    const lower = Math.max(-1, diff - Math.hypot(rateB - lowB, highA - rateA));
-    const upper = Math.min(1, diff + Math.hypot(highB - rateB, rateA - lowA));
+    const {rateA, rateB, diff, lower, upper} = compareRates(totalA, hitsA, totalB, hitsB);
     const points = value => (100 * value).toFixed(3) + '%p';
     const rate = value => (100 * value).toFixed(2) + '%';
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
       ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
     decision = '판단 보류';
-    if (!complete.checked && countSource !== 'ebook') {
+    if (!complete.checked && countSource !== 'ebook' && countSource !== 'ebookScenario') {
       reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
     } else if (lower <= 0 && upper >= 0) {
       reason = ebookCaseActive
@@ -276,7 +311,9 @@ function renderVerdict(save = false) {
         : '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
     } else {
       decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
-      reason = '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
+      reason = ebookCaseActive
+        ? '시승 완료율 차이의 95% 신뢰구간 전체가 0보다 ' + (lower > 0 ? '높습니다. 이 가상 집계에서는 B안 완료율이 더 높습니다.' : '낮습니다. 이 가상 집계에서는 A안 완료율이 더 높습니다.')
+        : '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
     }
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
@@ -289,8 +326,8 @@ function renderVerdict(save = false) {
   el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
     countSource === 'sampleEdited' ? '수정한 가상 집계' :
     countSource === 'ebook' ? '전자책 7장 사례 1 / 28일 가상 시승 완료 집계' :
-    countSource === 'ebookEdited' ? '전자책 예시에서 수정한 집계' : '';
-  complete.closest('label').hidden = countSource === 'ebook';
+    countSource === 'ebookScenario' ? 'B안 완료 인원만 바꾼 가상 집계' : '';
+  complete.closest('label').hidden = ebookCaseActive;
   if (save && activeRecord) {
     activeRecord.counts = {values, complete: complete.checked, source: countSource};
     persistHistory();
@@ -300,13 +337,21 @@ function renderVerdict(save = false) {
 countsForm.addEventListener('submit', event => event.preventDefault());
 countsForm.addEventListener('input', event => {
   if (event.target !== complete && countSource === 'sample') countSource = 'sampleEdited';
-  if (event.target !== complete && countSource === 'ebook') countSource = 'ebookEdited';
   renderVerdict(true);
 });
 el('load-counts').addEventListener('click', () => {
   if (ebookCaseActive) fillCounts(ebookCase.counts, 'ebook');
   else fillCounts({totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175}, 'sample');
 });
+ebookHits.addEventListener('input', updateEbookCounts);
+el('ebook-count-reset').addEventListener('click', resetEbookCounts);
+for (const [id, delta] of [['ebook-hits-minus', -1], ['ebook-hits-plus', 1]]) {
+  el(id).addEventListener('click', () => {
+    const current = ebookHits.validity.valid ? ebookHits.valueAsNumber : ebookCase.counts.hitsB;
+    ebookHits.value = Math.max(0, Math.min(ebookCase.counts.totalB, current + delta));
+    updateEbookCounts();
+  });
+}
 el('ebook-verdict').addEventListener('click', () => {
   renderVerdict();
   el('verdict').focus();
