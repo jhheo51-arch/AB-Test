@@ -116,3 +116,6 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 #verdict[data-winner=true] {background:#e4f5ed;color:#21523d}
 .outcome-note {margin-top:10px;font-size:.88rem}
 @media(max-width:470px) { .count-grid {grid-template-columns:1fr} }
+
+.bar {flex-wrap:wrap}
+.ebook-case-return {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.88rem;font-weight:700;text-underline-offset:.19em}

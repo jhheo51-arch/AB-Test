@@ -31,6 +31,8 @@ TRI-V는 저자가 기존 통계 원칙과 실무 판단을 연결하기 위해 
 
 [전자책 안내](e-book/README.md) · [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/) / [PDF 다운로드 (122쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
 
+[전자책 7장 도표에서 시작](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion)을 열고 도표 아래의 **A/B 고객 여정 비교기 열기** 버튼을 누르세요. 비교기 상단의 **전자책 7장 사례로 돌아가기**를 누르면 같은 도표 위치로 돌아옵니다.
+
 **7장 35쪽**에서 시승 예약과 완료를 비교한 도표 아래의 **A/B 고객 여정 비교기 열기** 버튼을 누르면 비교기로 이동합니다.
 
 ## 도구 소개
