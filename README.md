@@ -4,7 +4,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 
 | 작업 | 진입점 |
 | --- | --- |
-| 전자책 최신본 | [안내](e-book/README.md), [PDF 127쪽](e-book/ebook.pdf), [웹 읽기본](e-book/ebook.html), [원고](e-book/ebook.md) |
+| 전자책 최신본 | [안내](e-book/README.md), [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/), [PDF 다운로드 (122쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [원고](e-book/ebook.md) |
 | 판단 기록 | [웹 양식](e-book/record.html), [작성 예시](e-book/record-example.md) |
 | A/B 고객 여정 비교기 | [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
@@ -29,7 +29,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 
 TRI-V는 저자가 기존 통계 원칙과 실무 판단을 연결하기 위해 제안한 프레임워크이며, 새로운 통계 검정법이나 현장 성과가 입증된 이론이라는 뜻은 아닙니다. 판단 기록 양식과 작성 예시도 함께 제공합니다.
 
-[전자책 안내](e-book/README.md) · [본책 PDF](e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
+[전자책 안내](e-book/README.md) · [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/) / [PDF 다운로드 (122쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
 
 ## 도구 소개
 
@@ -99,7 +99,7 @@ CSV나 표를 가지고 있지만 열 연결, 통계 결과 해석, 판단 기�
 
 ## 처음 방문하셨나요?
 
-- **책 읽기:** [전자책 PDF](e-book/ebook.pdf) 또는 [웹 읽기본 HTML](e-book/ebook.html)을 내려받으세요. HTML은 `e-book/assets/`도 함께 같은 상대 위치에 둡니다. GitHub 파일 페이지는 앱이나 HTML 실행 화면이 아닙니다.
+- **책 읽기**는 [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/)에서 시작합니다. [PDF 다운로드 (122쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf)로 저장할 수 있습니다. 오프라인 HTML은 [읽기본 파일](e-book/ebook.html)과 e-book/assets 폴더를 같은 위치에 둡니다.
 - **웹에서 고객 여정 비교하기:** [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/)를 열고 **정기점검 예시로 시작**을 누르세요.
 - **도구 사용하기:** [새 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip)을 내려받아 압축을 풀고 `launch.cmd`를 실행하세요. Windows와 Python 3가 필요합니다. 실행 창에 표시된 로컬 주소를 Chrome/Edge에서 엽니다. [실행 안내](tool/app/README.md)
 - **사용법 보기:** [시연 영상 MP4](tool/app/help/walkthrough.mp4)를 내려받거나, 실행한 앱의 **시연 영상 보기**를 누르세요. GitHub에서 바로 재생되지 않으면 파일 페이지의 다운로드 버튼을 이용하세요.
