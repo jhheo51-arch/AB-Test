@@ -1,5 +1,7 @@
 # CRM A/B 테스트 작업실
 
+브라우저에서 두 고객 여정을 설계하고 집계를 비교하려면 [공개 A/B 고객 여정 비교기](https://ab-journey-preview.jhheo5163.workers.dev/)를 열어 보세요. [사용법과 실제 Gemini 검증](journey-comparator/README.md)
+
 **[현재 앱](app/README.md) · [최신 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip) · [시연 영상](app/help/walkthrough.mp4) · [남은 과제](ROADMAP.md)**
 
 CRM 전체 운영이 아니라 A/B 테스트 설계·분석·판단을 돕습니다. 실제 실험은 외부에서 수행하고 기기 안에서 입력·계산·판단 기록을 연결합니다.

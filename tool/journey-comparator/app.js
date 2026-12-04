@@ -1,0 +1,350 @@
+'use strict';
+
+const el = (id) => document.getElementById(id);
+const form = el('design');
+const consent = el('consent');
+const status = el('request-status');
+const customer = el('customer');
+const countsForm = el('counts');
+const countNames = ['totalA', 'hitsA', 'totalB', 'hitsB'];
+const complete = el('counts-ready');
+let countSource = 'manual';
+const stageNames = ['시작', '대기', '조건 확인', '다음 행동'];
+let configured = false;
+let busy = false;
+let currentPlan = null;
+let demo = false;
+let step = 0;
+let activeRecord = null;
+const HISTORY_KEY = 'journey-comparator.history.v1';
+const HISTORY_LIMIT = 30;
+const sidebar = el('history-panel');
+const historyStatus = el('history-status');
+let records = loadHistory();
+
+const sample = {
+  situation: '정기점검 안내를 받은 고객의 예약을 늘리고 싶어요.',
+  a: '첫 안내 다음 날에도 미예약이면 같은 문구로 다시 안내합니다.',
+  b: '첫 안내 이틀 뒤에도 미예약이면 같은 문구로 다시 안내합니다.'
+};
+
+function samplePlan() {
+  const booked = customer.value === 'booked';
+  const optedOut = customer.value === 'optout';
+  function lane(wait, alreadyBooked) {
+    return [
+      '정기점검 첫 안내를 받습니다.',
+      '첫 안내 후 ' + wait + '까지 기다립니다.',
+      optedOut ? '고객이 수신을 거부했습니다.' : alreadyBooked ? '고객이 예약을 완료했습니다.' : '아직 예약하지 않았습니다.',
+      optedOut ? '재안내 제외 · 수신 거부' : alreadyBooked ? '재안내 제외 · 예약 완료' : '재안내 발송 · 미예약 및 수신 동의'
+    ];
+  }
+  return {
+    hypothesis: '같은 리마인드를 다음 날 또는 이틀 뒤에 보내면 예약 완료율이 달라지는지 비교합니다.',
+    a: lane('다음 날', false),
+    b: lane('이틀 뒤', booked),
+    assignment: '첫 안내 대상 중 실험 참여 고객을 같은 시작점에서 A/B에 무작위로 나눕니다.',
+    metric: '배정 고객의 예약 완료율을 비교하고 수신 철회율도 함께 확인합니다.',
+    stopping: '사전에 정한 표본 수에 도달하고 마지막 배정 고객의 동일한 관측 기간이 끝난 뒤 비교합니다. 기간과 목표 인원은 발송 전에 정합니다.',
+    data: ['배정 기록: 고객 식별자, A/B 그룹, 배정 시각', '발송 이력: 첫 안내 및 재안내 시각과 발송 여부', '예약 시스템: 예약 여부와 완료 시각', '수신 동의 이력: 철회 여부와 시각']
+  };
+}
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    if (Array.isArray(saved)) return saved.filter((record) =>
+      typeof record?.id === 'string' && typeof record.inputs?.situation === 'string' &&
+      Array.isArray(record.plan?.a) && Array.isArray(record.plan?.b) && Array.isArray(record.plan?.data)
+    ).slice(0, HISTORY_LIMIT);
+  } catch {
+    historyStatus.textContent = '저장된 실험을 읽지 못했습니다.';
+  }
+  return [];
+}
+
+function persistHistory() {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+  } catch {
+    historyStatus.textContent = '브라우저에 기록을 저장하지 못했습니다.';
+  }
+}
+
+function renderHistory() {
+  el('history-empty').hidden = records.length > 0;
+  const rows = records.map(record => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    const detail = document.createElement('small');
+    button.type = 'button';
+    button.disabled = busy;
+    button.textContent = record.demo ? '정기점검 예시' : record.inputs.situation.trim().split(/\r?\n/, 1)[0].slice(0, 54);
+    detail.textContent = record.demo ? '가상 고객 비교' : 'Gemini 설계';
+    button.append(detail);
+    if (record.id === activeRecord?.id) button.setAttribute('aria-current', 'true');
+    button.addEventListener('click', () => openRecord(record));
+    row.append(button);
+    return row;
+  });
+  el('history-list').replaceChildren(...rows);
+  el('new-experiment').disabled = busy;
+}
+
+function createRecord(inputs) {
+  const id = demo ? 'routine-service-demo' : crypto.randomUUID();
+  const previous = records.find(record => record.id === id);
+  activeRecord = {
+    id, inputs, demo, plan: currentPlan, customer: customer.value, step, counts: previous?.counts
+  };
+  records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
+  persistHistory();
+  sidebar.open = true;
+  renderHistory();
+}
+
+function openRecord(record) {
+  activeRecord = record;
+  el('situation').value = asPrompt(record.inputs);
+  consent.checked = false;
+  status.textContent = '';
+  demo = record.demo;
+  customer.value = ['booked','none','optout'].includes(record.customer) ? record.customer : 'booked';
+  step = Number.isInteger(record.step) && record.step >= 0 && record.step <= 3 ? record.step : 0;
+  currentPlan = demo ? samplePlan() : record.plan;
+  if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
+  renderHistory();
+  drawPlan(true);
+  syncForm();
+}
+
+function asPrompt(inputs) {
+  return [inputs.situation, inputs.a && 'A안: ' + inputs.a, inputs.b && 'B안: ' + inputs.b].filter(Boolean).join('\n');
+}
+
+function syncForm() {
+  el('generate').disabled = !configured || busy || !consent.checked || !el('situation').value.trim();
+}
+function item(text) {
+  const element = document.createElement('li');
+  element.textContent = text;
+  return element;
+}
+function drawPlan(focus = false) {
+  for (const field of ['hypothesis', 'assignment', 'metric', 'stopping']) {
+    el(field).textContent = currentPlan[field];
+  }
+  el('source').textContent = demo ? '가상 정기점검 예시' : 'Gemini 설계';
+  el('demo-controls').hidden = false;
+  customer.hidden = !demo;
+  document.querySelector('label[for=customer]').hidden = !demo;
+  el('step-status').textContent = '현재 단계 ' + (step + 1) + ' / 4 · ' + stageNames[step];
+  el('previous').disabled = step === 0;
+  el('next').disabled = step === stageNames.length - 1;
+  for (const lane of ['a','b']) {
+    el('path-' + lane).replaceChildren(...currentPlan[lane].map((text, index) => {
+      const node = document.createElement('li');
+      const title = document.createElement('strong');
+      const detail = document.createElement('p');
+      title.textContent = stageNames[index];
+      detail.textContent = text;
+      node.append(title, detail);
+      if (index === step) node.setAttribute('aria-current', 'step');
+      return node;
+    }));
+  }
+  el('data-list').replaceChildren(...currentPlan.data.map(item));
+  el('copy-status').textContent = '';
+  el('workspace').hidden = false;
+  if (activeRecord && (activeRecord.step !== step || activeRecord.customer !== customer.value)) {
+    activeRecord.step = step;
+    activeRecord.customer = customer.value;
+    persistHistory();
+  }
+  if (focus) {
+    restoreCounts();
+    el('workspace-title').focus();
+  }
+}
+
+function restoreCounts() {
+  const saved = activeRecord?.counts;
+  for (const name of countNames) countsForm.elements[name].value = saved?.values?.[name] ?? '';
+  complete.checked = saved?.complete === true;
+  countSource = ['sample', 'sampleEdited'].includes(saved?.source) ? saved.source : 'manual';
+  renderVerdict();
+}
+
+// Same unpaired Newcombe-Wilson interval used in the original A/B engine.
+function wilsonBounds(rate, total) {
+  const z = 1.959963984540054;
+  const zz = z * z;
+  const denominator = 1 + zz / total;
+  const center = (rate + zz / (2 * total)) / denominator;
+  const margin = z * Math.sqrt(rate * (1 - rate) / total + zz / (4 * total * total)) / denominator;
+  return [Math.max(0, center - margin), Math.min(1, center + margin)];
+}
+
+function renderVerdict(save = false) {
+  const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
+  const [totalA, hitsA, totalB, hitsB] = countNames.map(name => Number(values[name]));
+  const invalid = countNames.some(name => countsForm.elements[name].validity.badInput ||
+    (values[name] !== '' && !countsForm.elements[name].validity.valid) ||
+    (values[name] !== '' && !Number.isSafeInteger(Number(values[name]))));
+  const hasInput = countNames.some(name => values[name] !== '' || countsForm.elements[name].validity.badInput);
+  let decision = '결과 대기';
+  let reason = '두 안의 집계가 들어오면 판정을 표시합니다.';
+  let evidence = '';
+  if (invalid || (values.totalA !== '' && values.hitsA !== '' && hitsA > totalA) ||
+      (values.totalB !== '' && values.hitsB !== '' && hitsB > totalB)) {
+    decision = '입력 확인';
+    reason = '배정 인원은 1 이상의 정수, 목표 달성 인원은 0 이상이며 배정 인원 이하여야 합니다.';
+  } else if (countNames.every(name => values[name] !== '')) {
+    const rateA = hitsA / totalA;
+    const rateB = hitsB / totalB;
+    const diff = rateB - rateA;
+    const [lowA, highA] = wilsonBounds(rateA, totalA);
+    const [lowB, highB] = wilsonBounds(rateB, totalB);
+    const lower = Math.max(-1, diff - Math.hypot(rateB - lowB, highA - rateA));
+    const upper = Math.min(1, diff + Math.hypot(highB - rateB, rateA - lowA));
+    const points = value => (100 * value).toFixed(3) + '%p';
+    const rate = value => (100 * value).toFixed(2) + '%';
+    evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
+      ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
+    decision = '판단 보류';
+    if (!complete.checked) {
+      reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
+    } else if (lower <= 0 && upper >= 0) {
+      reason = '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
+    } else {
+      decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
+      reason = '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
+    }
+  } else if (hasInput) {
+    reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
+  }
+  el('verdict').textContent = decision;
+  el('verdict').dataset.winner = String(decision.endsWith('승자'));
+  el('verdict-reason').textContent = reason;
+  el('verdict-evidence').textContent = evidence;
+  el('result-progress').textContent = decision;
+  el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
+    countSource === 'sampleEdited' ? '수정한 가상 집계' : '';
+  if (save && activeRecord) {
+    activeRecord.counts = {values, complete: complete.checked, source: countSource};
+    persistHistory();
+  }
+}
+
+countsForm.addEventListener('submit', event => event.preventDefault());
+countsForm.addEventListener('input', event => {
+  if (event.target !== complete && countSource === 'sample') countSource = 'sampleEdited';
+  renderVerdict(true);
+});
+el('load-counts').addEventListener('click', () => {
+  const sampleCounts = {totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175};
+  for (const name of countNames) countsForm.elements[name].value = sampleCounts[name];
+  complete.checked = true;
+  countSource = 'sample';
+  renderVerdict(true);
+});
+el('reset-counts').addEventListener('click', () => {
+  countsForm.reset();
+  countSource = 'manual';
+  renderVerdict(true);
+});
+
+el('example').addEventListener('click', () => {
+  el('situation').value = asPrompt(sample);
+  consent.checked = false;
+  status.textContent = '';
+  demo = true;
+  step = 0;
+  customer.value = 'booked';
+  currentPlan = samplePlan();
+  createRecord({...sample});
+  drawPlan(true);
+  syncForm();
+});
+el('new-experiment').addEventListener('click', () => {
+  activeRecord = null;
+  currentPlan = null;
+  form.reset();
+  status.textContent = '';
+  el('workspace').hidden = true;
+  if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
+  renderHistory();
+  syncForm();
+  el('situation').focus();
+});
+customer.addEventListener('change', () => { currentPlan = samplePlan(); drawPlan(); });
+el('previous').addEventListener('click', () => { if (step > 0) { step--; drawPlan(); } });
+el('next').addEventListener('click', () => { if (step < 3) { step++; drawPlan(); } });
+el('copy').addEventListener('click', async () => {
+  const p = currentPlan;
+  try {
+    await navigator.clipboard.writeText([
+      'A/B 고객 여정 준비표', p.hypothesis, 'A안: ' + p.a.join(' / '), 'B안: ' + p.b.join(' / '),
+      '배정: ' + p.assignment, '지표: ' + p.metric, '종료: ' + p.stopping, ...p.data, '승자 판정: ' + el('verdict').textContent
+    ].join('\n'));
+    el('copy-status').textContent = '복사했습니다.';
+  } catch {
+    el('copy-status').textContent = '자동 복사에 실패했습니다. 화면의 내용을 선택해 복사해 주세요.';
+  }
+});
+form.addEventListener('input', (event) => {
+  if (event.target !== consent) consent.checked = false;
+  syncForm();
+});
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (el('generate').disabled) return;
+  const inputs = {situation: el('situation').value.trim(), a: '', b: ''};
+  busy = true;
+  status.textContent = 'Gemini에 실험 설계를 요청했습니다. 응답을 기다리는 중입니다.';
+  el('workspace').hidden = true;
+  el('example').disabled = true;
+  renderHistory();
+  for (const input of form.querySelectorAll('textarea,input')) input.disabled = true;
+  syncForm();
+  try {
+    const response = await fetch('/api/design', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...inputs, confirmed: true})
+    });
+    const payload = await response.json();
+    if (!response.ok) throw Error(payload.message);
+    currentPlan = payload.plan;
+    demo = false;
+    step = 0;
+    status.textContent = 'Gemini가 두 여정과 실험 계획을 설계했습니다.';
+    createRecord(inputs);
+    drawPlan(true);
+  } catch (error) {
+    status.textContent = error.message || 'Gemini 응답을 받지 못했습니다.';
+    if (currentPlan) drawPlan();
+  } finally {
+    busy = false;
+    consent.checked = false;
+    el('example').disabled = false;
+    renderHistory();
+    for (const input of form.querySelectorAll('textarea,input')) input.disabled = false;
+    syncForm();
+  }
+});
+
+if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
+renderHistory();
+
+fetch('/api/status').then((response) => {
+  if (!response.ok) throw Error();
+  return response.json();
+}).then((result) => {
+  configured = result.configured;
+  el('connection').textContent = configured ? 'Gemini 연결됨' : 'Gemini 미연결';
+  if (!configured) status.textContent = 'Gemini 키가 없어도 정기점검 예시를 체험할 수 있습니다.';
+  syncForm();
+}).catch(() => {
+  el('connection').textContent = '예시 체험 가능';
+  status.textContent = '설계 서버에 연결하지 못했습니다. 정기점검 예시는 열 수 있습니다.';
+});

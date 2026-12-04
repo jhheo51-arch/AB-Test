@@ -6,6 +6,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 | --- | --- |
 | 전자책 최신본 | [안내](e-book/README.md), [PDF 127쪽](e-book/ebook.pdf), [웹 읽기본](e-book/ebook.html), [원고](e-book/ebook.md) |
 | 판단 기록 | [웹 양식](e-book/record.html), [작성 예시](e-book/record-example.md) |
+| A/B 고객 여정 비교기 | [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
 | A/B 실험노트 영상 | [제작 안내](video-production/README.md) |
 
@@ -31,6 +32,12 @@ TRI-V는 저자가 기존 통계 원칙과 실무 판단을 연결하기 위해 
 [전자책 안내](e-book/README.md) · [본책 PDF](e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
 
 ## 도구 소개
+
+### A/B 고객 여정 비교기
+
+캠페인 운영자가 상황과 A안, B안을 자연어로 적으면 Gemini가 두 여정을 설계합니다. **정기점검 예시로 시작**하면 가상 고객의 경로를 비교할 수 있습니다. **집계 입력으로 이동**에서 A/B별 배정 인원과 목표 달성 인원을 입력하면 승자 또는 보류 이유가 표시됩니다. 이전 설계와 집계는 왼쪽 **실험 기록**에서 다시 열 수 있습니다.
+
+공개 화면에서 실제 Gemini가 정기점검 다음 날과 이틀 뒤 재안내 여정을 설계하는 것을 확인했습니다. 가상 집계에서는 A안 120/1,000명과 B안 175/1,000명에서 **B안 승자**, B안을 122명으로 바꾸면 **판단 보류**가 표시됐습니다. 새로고침 후 122명 집계와 보류 이유도 복원됐습니다. Gemini 키는 Cloudflare Worker의 서버 비밀값으로 관리합니다. [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/) · [사용법과 검증 상세](tool/journey-comparator/README.md)
 
 ### CRM A/B 테스트 작업실
 
@@ -93,10 +100,11 @@ CSV나 표를 가지고 있지만 열 연결, 통계 결과 해석, 판단 기�
 ## 처음 방문하셨나요?
 
 - **책 읽기:** [전자책 PDF](e-book/ebook.pdf) 또는 [웹 읽기본 HTML](e-book/ebook.html)을 내려받으세요. HTML은 `e-book/assets/`도 함께 같은 상대 위치에 둡니다. GitHub 파일 페이지는 앱이나 HTML 실행 화면이 아닙니다.
+- **웹에서 고객 여정 비교하기:** [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/)를 열고 **정기점검 예시로 시작**을 누르세요.
 - **도구 사용하기:** [새 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip)을 내려받아 압축을 풀고 `launch.cmd`를 실행하세요. Windows와 Python 3가 필요합니다. 실행 창에 표시된 로컬 주소를 Chrome/Edge에서 엽니다. [실행 안내](tool/app/README.md)
 - **사용법 보기:** [시연 영상 MP4](tool/app/help/walkthrough.mp4)를 내려받거나, 실행한 앱의 **시연 영상 보기**를 누르세요. GitHub에서 바로 재생되지 않으면 파일 페이지의 다운로드 버튼을 이용하세요.
 
-기본 CSV 확인·통계 계산은 LLM 없이 사용할 수 있습니다. 선택 기능인 LLM 설명에는 별도의 Hermes 설치·프로필·모델 인증 설정이 필요하며, 연결 설정과 이용 비용은 사용자 환경에 따릅니다. 자유로운 자연어 설계 대화는 아직 제공하지 않습니다.
+기본 CSV 확인·통계 계산은 LLM 없이 사용할 수 있습니다. 선택 기능인 LLM 설명에는 별도의 Hermes 설치·프로필·모델 인증 설정이 필요하며, 연결 설정과 이용 비용은 사용자 환경에 따릅니다. 로컬 작업실의 설계 안내는 규칙 기반이며, 웹 비교기의 Gemini 설계는 위 공개 미리보기에서 사용할 수 있습니다.
 
 ## 보관 원칙
 
