@@ -34,12 +34,13 @@
     <label for="ebook-hits-b">B안 완료 인원</label>
     <div class="ebook-scenario-input">
       <button id="ebook-hits-minus" type="button" aria-label="B안 완료 인원 1명 줄이기">−</button>
-      <input id="ebook-hits-b" type="number" inputmode="numeric" min="0" step="1" required aria-describedby="ebook-scenario-help ebook-win-threshold">
+      <input id="ebook-hits-b" type="number" inputmode="numeric" min="0" step="1" required aria-describedby="ebook-scenario-help ebook-win-threshold ebook-expansion-threshold">
       <button id="ebook-hits-plus" type="button" aria-label="B안 완료 인원 1명 늘리기">+</button>
       <button id="ebook-count-reset" type="button">원래 집계로 되돌리기</button>
     </div>
     <p id="ebook-scenario-help">배정 인원과 A안 완료 인원을 고정한 가상 비교입니다.</p>
     <p id="ebook-win-threshold"></p>
+    <p id="ebook-expansion-threshold"></p>
   </section>
   <button id="ebook-verdict" class="primary" type="button">완료율 판정하기</button>
   <div id="ebook-verdict-slot"></div>
@@ -119,9 +120,16 @@
     </form>
     <div id="outcome-verdict-slot">
     <div class="verdict" id="verdict-card" role="status" aria-live="polite">
+      <p class="verdict-label" id="ebook-statistical-label" hidden>통계적 승자 판정</p>
       <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
       <p id="verdict-evidence"></p>
+      <section class="ebook-expansion" id="ebook-expansion" aria-labelledby="ebook-expansion-label" hidden>
+        <h3 id="ebook-expansion-label" class="verdict-label">확대 기준 · 최소 개선폭 +0.5%p</h3>
+        <strong id="ebook-expansion-status"></strong>
+        <p id="ebook-expansion-reason"></p>
+        <p class="expansion-note">실제 확대 결정에서는 수신 철회 등 보호 지표와 운영 여건도 확인합니다.</p>
+      </section>
     </div>
     <a class="ebook-case-return" id="ebook-result-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion" hidden>전자책 7장 사례로 돌아가기</a>
     </div>

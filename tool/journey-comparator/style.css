@@ -136,3 +136,9 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 #ebook-verdict-slot {margin-top:.65rem}
 #ebook-verdict-slot #verdict {display:inline-block;margin:0 0 .35rem;padding:.18rem .55rem;border-radius:20px;background:#fff2d9;color:#724300}
 #ebook-verdict-slot #verdict[data-winner=true] {background:#e4f5ed;color:#21523d}
+#ebook-expansion-threshold{color:var(--accent);font-weight:700}
+.verdict-label{font-size:.84rem;font-weight:750;color:var(--muted);margin:0 0 .3rem}
+.ebook-expansion{margin-top:.65rem;padding-top:.65rem;border-top:1px solid #c7cee9}
+.ebook-expansion #ebook-expansion-status{display:inline-block;padding:.18rem .55rem;margin:0 0 .35rem;border-radius:20px;background:#fff2d9;color:#724300}
+.ebook-expansion #ebook-expansion-status[data-passed=true]{background:#e4f5ed;color:#21523d}
+.ebook-expansion .expansion-note{font-size:.82rem;color:var(--muted);margin:0}

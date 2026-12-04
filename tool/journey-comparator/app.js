@@ -32,6 +32,7 @@ const sample = {
 
 const ebookCase = {
   id: 'test-drive-ebook-7',
+  minimumImprovement: 0.005,
   a: '차량 가치 안내',
   b: '시승 편의 안내',
   counts: {totalA: 3269, hitsA: 298, totalB: 3286, hitsB: 332},
@@ -53,6 +54,8 @@ function setEbookCase(active) {
   const verdictSlot = el(active ? 'ebook-verdict-slot' : 'outcome-verdict-slot');
   verdictSlot.append(el('verdict-card'), el('ebook-result-return'));
   el('ebook-result-return').hidden = !active;
+  el('ebook-statistical-label').hidden = !active;
+  el('ebook-expansion').hidden = !active;
   el('load-counts').hidden = active;
   el('reset-counts').hidden = active;
   for (const name of countNames) countsForm.elements[name].readOnly = active;
@@ -85,13 +88,14 @@ function openEbookCase() {
   el('ebook-count-b').textContent =
     '배정 ' + fmt.format(ebookCase.counts.totalB) + '명 / 원래 완료 ' + fmt.format(ebookCase.counts.hitsB) + '명';
   ebookHits.max = ebookCase.counts.totalB;
-  const {totalA, hitsA, totalB} = ebookCase.counts;
-  for (let hitsB = 0; hitsB <= totalB; hitsB++) {
-    if (compareRates(totalA, hitsA, totalB, hitsB).lower > 0) {
-      el('ebook-win-threshold').textContent = 'B안 완료 ' + fmt.format(hitsB) + '명부터 B안 승자입니다.';
-      break;
-    }
-  }
+  const winner = firstCompletionAbove(0);
+  const expansion = firstCompletionAbove(ebookCase.minimumImprovement);
+  el('ebook-win-threshold').textContent = winner === null
+    ? '이 배정 인원에서는 B안 승자 기준에 도달할 수 없습니다.'
+    : 'B안 완료 ' + fmt.format(winner) + '명부터 B안 승자입니다.';
+  el('ebook-expansion-threshold').textContent = expansion === null
+    ? '이 배정 인원에서는 확대 기준에 도달할 수 없습니다.'
+    : 'B안 완료 ' + fmt.format(expansion) + '명부터 확대 기준을 통과합니다.';
   drawPlan();
   resetEbookCounts();
 }
@@ -279,6 +283,33 @@ function compareRates(totalA, hitsA, totalB, hitsB) {
   return {rateA, rateB, diff, lower, upper};
 }
 
+function firstCompletionAbove(minimum) {
+  const {totalA, hitsA, totalB} = ebookCase.counts;
+  for (let hitsB = 0; hitsB <= totalB; hitsB++) {
+    if (compareRates(totalA, hitsA, totalB, hitsB).lower > minimum) return hitsB;
+  }
+  return null;
+}
+
+function renderEbookExpansion(lower) {
+  const status = el('ebook-expansion-status');
+  const reason = el('ebook-expansion-reason');
+  if (lower === null) {
+    status.textContent = '확대 판단 대기';
+    status.dataset.passed = 'false';
+    reason.textContent = '유효한 시승 완료 인원을 입력하면 확대 기준을 확인할 수 있습니다.';
+    return;
+  }
+  const minimum = ebookCase.minimumImprovement;
+  const passed = lower > minimum;
+  const percentagePoints = value => (value >= 0 ? '+' : '') + (100 * value).toFixed(3) + '%p';
+  status.textContent = passed ? '확대 기준 통과' : '확대 보류';
+  status.dataset.passed = String(passed);
+  reason.textContent = '95% 신뢰구간 하한 ' + percentagePoints(lower) +
+    '가 최소 개선폭 ' + percentagePoints(minimum) +
+    (passed ? '를 넘었습니다.' : '를 넘지 못했습니다.');
+}
+
 function renderVerdict(save = false) {
   const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
   const [totalA, hitsA, totalB, hitsB] = countNames.map(name => Number(values[name]));
@@ -289,6 +320,7 @@ function renderVerdict(save = false) {
   let decision = '결과 대기';
   let reason = '두 안의 집계가 들어오면 판정을 표시합니다.';
   let evidence = '';
+  let expansionLower = null;
   if (ebookCaseActive && !ebookHits.validity.valid) {
     decision = '입력 확인';
     reason = 'B안 배정 인원 범위 안에서 0 이상의 정수를 입력해 주세요.';
@@ -298,6 +330,7 @@ function renderVerdict(save = false) {
     reason = '배정 인원은 1 이상의 정수, 목표 달성 인원은 0 이상이며 배정 인원 이하여야 합니다.';
   } else if (countNames.every(name => values[name] !== '')) {
     const {rateA, rateB, diff, lower, upper} = compareRates(totalA, hitsA, totalB, hitsB);
+    expansionLower = lower;
     const points = value => (100 * value).toFixed(3) + '%p';
     const rate = value => (100 * value).toFixed(2) + '%';
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
@@ -322,6 +355,7 @@ function renderVerdict(save = false) {
   el('verdict').dataset.winner = String(decision.endsWith('승자'));
   el('verdict-reason').textContent = reason;
   el('verdict-evidence').textContent = evidence;
+  if (ebookCaseActive) renderEbookExpansion(expansionLower);
   el('result-progress').textContent = decision;
   el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
     countSource === 'sampleEdited' ? '수정한 가상 집계' :
@@ -354,7 +388,8 @@ for (const [id, delta] of [['ebook-hits-minus', -1], ['ebook-hits-plus', 1]]) {
 }
 el('ebook-verdict').addEventListener('click', () => {
   renderVerdict();
-  el('verdict').focus();
+  el('verdict').focus({preventScroll: true});
+  el('verdict-card').scrollIntoView({block: 'center'});
 });
 el('reset-counts').addEventListener('click', () => {
   countsForm.reset();
