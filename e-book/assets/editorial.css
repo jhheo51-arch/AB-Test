@@ -145,3 +145,10 @@ table caption{text-align:left;color:#435449;font-weight:670}
   .comparison-chart .effect-track{height:1rem;margin-top:0}
   .comparison-chart + .table-mobile-hint + .data-scroll table{margin-top:1.5mm}
 }
+
+.reading .case-tool-link{margin:.4rem 0 1rem;text-indent:0}
+.reading .case-tool-link a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55em .9em;border-radius:.45em;background:#1357a5;color:white;font:750 .9rem/1.4 ReaderSans,sans-serif;text-decoration:none}
+@media print{
+  .reading .case-tool-link{margin:1.3mm 0 1.5mm;break-inside:avoid}
+  .reading .case-tool-link a{min-height:0;padding:.65mm 2.8mm;font-size:9.5pt}
+}
