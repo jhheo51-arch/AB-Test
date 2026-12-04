@@ -119,3 +119,10 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 
 .bar {flex-wrap:wrap}
 .ebook-case-return {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.88rem;font-weight:700;text-underline-offset:.19em}
+.ebook-case {max-width:46rem;margin:0 auto 1rem;padding:clamp(1rem,4vw,1.6rem);border:1px solid var(--line);border-radius:18px;background:white}
+.ebook-case h1 {font-size:clamp(1.42rem,4vw,2rem);line-height:1.25}
+.ebook-case>p {color:var(--muted);margin:.4rem 0}
+.ebook-case dl {display:grid;gap:.4rem;margin:.85rem 0}
+.ebook-case dl>div {padding:.48rem .65rem;background:var(--paper);border-radius:.45rem}
+.ebook-case dt {font-weight:700}
+.ebook-case dd {margin:0;color:var(--muted);font-size:.9rem}

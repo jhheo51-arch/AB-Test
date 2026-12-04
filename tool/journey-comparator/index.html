@@ -23,7 +23,16 @@
 <div class="content">
 <header class="bar"><a class="ebook-case-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion">전자책 7장 사례로 돌아가기</a><span id="connection" class="connection" role="status">연결 확인 중</span></header>
 <main>
-<section class="hero" aria-labelledby="title">
+<section id="ebook-case" class="ebook-case" aria-labelledby="ebook-case-title" hidden>
+  <h1 id="ebook-case-title">시승 안내 A/B 테스트</h1>
+  <p>전자책 7장 사례 1 / 배정 후 28일 가상 집계</p>
+  <dl>
+    <div><dt>A안 · <span id="ebook-policy-a"></span></dt><dd id="ebook-count-a"></dd></div>
+    <div><dt>B안 · <span id="ebook-policy-b"></span></dt><dd id="ebook-count-b"></dd></div>
+  </dl>
+  <button id="ebook-verdict" class="primary" type="button">완료율 판정하기</button>
+</section>
+<section id="design-entry" class="hero" aria-labelledby="title">
   <h1 id="title">어떤 고객 여정을 비교할까요?</h1>
   <p>상황과 두 가지 안을 적으면 실험 계획과 고객 경로를 확인할 수 있습니다.</p>
   <form id="design" class="composer">
@@ -65,7 +74,7 @@
   </section>
   <section class="outcome" id="outcome" aria-labelledby="outcome-heading">
     <div class="outcome-intro">
-      <div><h3 id="outcome-heading">A/B 결과 비교</h3><p>A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.</p></div>
+      <div><h3 id="outcome-heading">A/B 결과 비교</h3><p id="outcome-help">A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.</p></div>
       <button id="load-counts" type="button">가상 집계 넣기</button>
     </div>
     <details class="data-guide">
@@ -84,11 +93,11 @@
       <div class="count-grid">
         <fieldset><legend>A안</legend>
           <label for="total-a">배정 인원</label><input id="total-a" name="totalA" type="number" inputmode="numeric" min="1" step="1" placeholder="1,000">
-          <label for="hits-a">목표 달성 인원</label><input id="hits-a" name="hitsA" type="number" inputmode="numeric" min="0" step="1" placeholder="120">
+          <label for="hits-a"><span id="hits-a-label">목표 달성 인원</span></label><input id="hits-a" name="hitsA" type="number" inputmode="numeric" min="0" step="1" placeholder="120">
         </fieldset>
         <fieldset><legend>B안</legend>
           <label for="total-b">배정 인원</label><input id="total-b" name="totalB" type="number" inputmode="numeric" min="1" step="1" placeholder="1,000">
-          <label for="hits-b">목표 달성 인원</label><input id="hits-b" name="hitsB" type="number" inputmode="numeric" min="0" step="1" placeholder="175">
+          <label for="hits-b"><span id="hits-b-label">목표 달성 인원</span></label><input id="hits-b" name="hitsB" type="number" inputmode="numeric" min="0" step="1" placeholder="175">
         </fieldset>
       </div>
       <div class="count-controls">
@@ -97,10 +106,11 @@
       </div>
     </form>
     <div class="verdict" role="status" aria-live="polite">
-      <strong id="verdict">결과 대기</strong>
+      <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
       <p id="verdict-evidence"></p>
     </div>
+    <a class="ebook-case-return" id="ebook-result-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion" hidden>전자책 7장 사례로 돌아가기</a>
     <p class="outcome-note">목표 달성률 차이의 95% 신뢰구간을 사용합니다. 확대 결정에는 팀의 최소 개선폭과 수신 철회 같은 보호 지표도 함께 검토하세요.</p>
   </section>
 </section>

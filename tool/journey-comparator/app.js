@@ -14,6 +14,7 @@ let configured = false;
 let busy = false;
 let currentPlan = null;
 let demo = false;
+let ebookCaseActive = false;
 let step = 0;
 let activeRecord = null;
 const HISTORY_KEY = 'journey-comparator.history.v1';
@@ -27,6 +28,60 @@ const sample = {
   a: '첫 안내 다음 날에도 미예약이면 같은 문구로 다시 안내합니다.',
   b: '첫 안내 이틀 뒤에도 미예약이면 같은 문구로 다시 안내합니다.'
 };
+
+const ebookCase = {
+  id: 'test-drive-ebook-7',
+  a: '차량 가치 안내',
+  b: '시승 편의 안내',
+  counts: {totalA: 3269, hitsA: 298, totalB: 3286, hitsB: 332},
+  plan: {
+    hypothesis: '차량 가치보다 시승 예약 편의를 강조하면 배정 고객의 28일 시승 완료율이 달라지는지 비교합니다.',
+    a: ['시승 경험이 없고 연락에 동의한 잠재 고객을 A안에 배정합니다.', '차량 가치를 강조한 안내를 보냅니다.', '28일 동안 고객의 예약과 방문을 관측합니다.', '배정 고객 중 실제 시승을 마친 고객을 셉니다.'],
+    b: ['같은 조건의 잠재 고객을 B안에 배정합니다.', '시승 예약 편의를 강조한 안내를 보냅니다.', 'A안과 같은 28일 동안 예약과 방문을 관측합니다.', '배정 고객 중 실제 시승을 마친 고객을 셉니다.'],
+    assignment: '시승 경험이 없고 연락에 동의한 잠재 고객을 A/B에 무작위 배정합니다.',
+    metric: '주지표는 배정 고객 중 28일 안에 실제 시승을 완료한 비율입니다. 예약은 진단 지표, 수신 철회는 보호 지표입니다.',
+    stopping: '이 가상 사례의 집계는 배정 뒤 28일을 기준으로 합니다. 실제 실험은 사전에 정한 표본 수와 마지막 배정 고객의 관측 완료를 확인합니다.',
+    data: ['배정 명부: 고유 고객과 그룹 및 배정 시각', '시승 원장: 실제 시승 완료 여부와 시각', '예약 및 수신 동의 이력: 경로와 보호 지표']
+  }
+};
+
+function setEbookCase(active) {
+  ebookCaseActive = active;
+  el('ebook-case').hidden = !active;
+  el('design-entry').hidden = active;
+  el('ebook-result-return').hidden = !active;
+  for (const lane of ['a', 'b']) {
+    el('hits-' + lane + '-label').textContent = active ? '시승 완료 인원' : '목표 달성 인원';
+  }
+  el('outcome-help').textContent = active
+    ? '배정 고객 중 28일 안에 실제 시승을 완료한 인원입니다.'
+    : 'A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.';
+}
+
+function fillCounts(values, source) {
+  for (const name of countNames) countsForm.elements[name].value = values[name];
+  complete.checked = source === 'sample';
+  countSource = source;
+  renderVerdict(source === 'sample');
+}
+
+function openEbookCase() {
+  setEbookCase(true);
+  activeRecord = null;
+  demo = false;
+  step = 0;
+  currentPlan = ebookCase.plan;
+  const fmt = new Intl.NumberFormat('ko-KR');
+  for (const lane of ['a', 'b']) {
+    const key = lane.toUpperCase();
+    el('ebook-policy-' + lane).textContent = ebookCase[lane];
+    el('ebook-count-' + lane).textContent =
+      fmt.format(ebookCase.counts['total' + key]) + '명 중 ' +
+      fmt.format(ebookCase.counts['hits' + key]) + '명 완료';
+  }
+  drawPlan();
+  fillCounts(ebookCase.counts, 'ebook');
+}
 
 function samplePlan() {
   const booked = customer.value === 'booked';
@@ -104,6 +159,7 @@ function createRecord(inputs) {
 }
 
 function openRecord(record) {
+  setEbookCase(false);
   activeRecord = record;
   el('situation').value = asPrompt(record.inputs);
   consent.checked = false;
@@ -134,7 +190,7 @@ function drawPlan(focus = false) {
   for (const field of ['hypothesis', 'assignment', 'metric', 'stopping']) {
     el(field).textContent = currentPlan[field];
   }
-  el('source').textContent = demo ? '가상 정기점검 예시' : 'Gemini 설계';
+  el('source').textContent = ebookCaseActive ? '전자책 7장 시승 예시' : demo ? '가상 정기점검 예시' : 'Gemini 설계';
   el('demo-controls').hidden = false;
   customer.hidden = !demo;
   document.querySelector('label[for=customer]').hidden = !demo;
@@ -212,10 +268,12 @@ function renderVerdict(save = false) {
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
       ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
     decision = '판단 보류';
-    if (!complete.checked) {
+    if (!complete.checked && countSource !== 'ebook') {
       reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
     } else if (lower <= 0 && upper >= 0) {
-      reason = '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
+      reason = ebookCaseActive
+        ? '시승 완료율 차이의 95% 신뢰구간에 0이 포함됩니다. 이 집계로 B안의 완료율 우위를 확정하기 어렵습니다.'
+        : '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
     } else {
       decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
       reason = '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
@@ -229,7 +287,10 @@ function renderVerdict(save = false) {
   el('verdict-evidence').textContent = evidence;
   el('result-progress').textContent = decision;
   el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
-    countSource === 'sampleEdited' ? '수정한 가상 집계' : '';
+    countSource === 'sampleEdited' ? '수정한 가상 집계' :
+    countSource === 'ebook' ? '전자책 7장 사례 1 / 28일 가상 시승 완료 집계' :
+    countSource === 'ebookEdited' ? '전자책 예시에서 수정한 집계' : '';
+  complete.closest('label').hidden = countSource === 'ebook';
   if (save && activeRecord) {
     activeRecord.counts = {values, complete: complete.checked, source: countSource};
     persistHistory();
@@ -239,14 +300,16 @@ function renderVerdict(save = false) {
 countsForm.addEventListener('submit', event => event.preventDefault());
 countsForm.addEventListener('input', event => {
   if (event.target !== complete && countSource === 'sample') countSource = 'sampleEdited';
+  if (event.target !== complete && countSource === 'ebook') countSource = 'ebookEdited';
   renderVerdict(true);
 });
 el('load-counts').addEventListener('click', () => {
-  const sampleCounts = {totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175};
-  for (const name of countNames) countsForm.elements[name].value = sampleCounts[name];
-  complete.checked = true;
-  countSource = 'sample';
-  renderVerdict(true);
+  if (ebookCaseActive) fillCounts(ebookCase.counts, 'ebook');
+  else fillCounts({totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175}, 'sample');
+});
+el('ebook-verdict').addEventListener('click', () => {
+  renderVerdict();
+  el('verdict').focus();
 });
 el('reset-counts').addEventListener('click', () => {
   countsForm.reset();
@@ -255,6 +318,7 @@ el('reset-counts').addEventListener('click', () => {
 });
 
 el('example').addEventListener('click', () => {
+  setEbookCase(false);
   el('situation').value = asPrompt(sample);
   consent.checked = false;
   status.textContent = '';
@@ -267,6 +331,7 @@ el('example').addEventListener('click', () => {
   syncForm();
 });
 el('new-experiment').addEventListener('click', () => {
+  setEbookCase(false);
   activeRecord = null;
   currentPlan = null;
   form.reset();
@@ -335,6 +400,7 @@ form.addEventListener('submit', async (event) => {
 
 if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
+if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
 
 fetch('/api/status').then((response) => {
   if (!response.ok) throw Error();
