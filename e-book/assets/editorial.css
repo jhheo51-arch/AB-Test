@@ -163,3 +163,5 @@ table caption{text-align:left;color:#435449;font-weight:670}
   .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll table{margin-block:1mm 2mm}
   .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll :is(th,td){padding-block:1mm}
 }
+
+@media print { .comparison-threshold{font-size:9pt;line-height:1.2} }
