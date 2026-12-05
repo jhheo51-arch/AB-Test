@@ -30,8 +30,9 @@
     <div><dt>A안 · <span id="ebook-policy-a"></span></dt><dd id="ebook-count-a"></dd></div>
     <div><dt>B안 · <span id="ebook-policy-b"></span></dt><dd id="ebook-count-b"></dd></div>
   </dl>
-  <div class="ebook-presets" role="group" aria-label="판정 예시">
-    <button type="button" data-ebook-preset="winner">347명 승자 확인</button>
+  <p id="ebook-preset-help">먼저 347명 예시로 승자와 확대 판단을 비교해 보세요. 다음 두 예시는 완료 364명을 유지하고 철회 인원만 바꿉니다.</p>
+  <div class="ebook-presets" role="group" aria-label="판정 예시" aria-describedby="ebook-preset-help">
+    <button type="button" data-ebook-preset="winner">347명 · 개선폭 미달</button>
     <button type="button" data-ebook-preset="review">364명 · 철회 19명</button>
     <button type="button" data-ebook-preset="hold">364명 · 철회 20명</button>
   </div>
@@ -135,6 +136,11 @@
     </form>
     <div id="outcome-verdict-slot">
     <div class="verdict" id="verdict-card" role="status" aria-live="polite">
+      <section class="ebook-final" id="ebook-final" aria-label="최종 확대 판단" hidden>
+        <h3 class="verdict-label">최종 확대 판단</h3>
+        <strong id="ebook-rollout-status"></strong>
+        <p id="ebook-rollout-reason"></p>
+      </section>
       <p class="verdict-label" id="ebook-statistical-label" hidden>통계적 승자 판정</p>
       <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
@@ -148,9 +154,6 @@
         <h3 id="ebook-guardrail-label" class="verdict-label">보호 지표 · 수신 철회</h3>
         <p id="ebook-guardrail-rates"></p>
         <p id="ebook-guardrail-reason"></p>
-        <h3 class="verdict-label">최종 확대 판단</h3>
-        <strong id="ebook-rollout-status"></strong>
-        <p id="ebook-rollout-reason"></p>
         <p class="expansion-note">가상 기준을 적용한 결과입니다. 실제 확대 결정에는 고객 보호와 운영 여건을 함께 확인합니다.</p>
       </section>
     </div>

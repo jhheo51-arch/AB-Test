@@ -38,7 +38,7 @@ const ebookCase = {
   optOutsA: 27,
   optOutsB: 41,
   presets: {
-    winner: {completions: 347, withdrawals: 41},
+    winner: {completions: 347, withdrawals: 19},
     review: {completions: 364, withdrawals: 19},
     hold: {completions: 364, withdrawals: 20}
   },
@@ -71,6 +71,7 @@ function setEbookCase(active) {
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
   el('ebook-guardrail').hidden = !active;
+  el('ebook-final').hidden = !active;
   el('reset-counts').hidden = active;
   for (const lane of ['a', 'b']) {
     el('hits-' + lane + '-label').textContent = active ? '시승 완료 인원' : '목표 달성 인원';
@@ -369,7 +370,7 @@ function renderEbookRollout(improvementPassed) {
   } else {
     status.textContent = passed ? '확대 검토 가능' : '최종 확대 보류';
     reason.textContent = passed ? '개선폭과 수신 철회 기준을 모두 충족했습니다.' :
-      guardrailPassed ? '시승 완료율의 최소 개선폭 기준을 충족하지 못했습니다.' :
+      guardrailPassed ? '확대하려면 완료율이 최소 +0.5%p 개선됐다는 근거가 필요합니다.' :
         improvementPassed ? '수신 철회율 증가를 허용 범위 안으로 확인하지 못했습니다.' :
           '완료율의 최소 개선폭과 수신 철회 기준을 모두 충족하지 못했습니다.';
   }

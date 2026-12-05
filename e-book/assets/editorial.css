@@ -176,3 +176,7 @@ table caption{text-align:left;color:#435449;font-weight:670}
   .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll table{margin-block:0 1mm}
   .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll :is(th,td){padding-block:.75mm}
 }
+
+.case-threshold-details{margin:.3rem 0 .6rem;padding:.3rem .65rem;border:1px solid var(--line);font:400 .87rem/1.6 ReaderSans,sans-serif}
+.case-threshold-details summary{display:list-item;min-height:44px;padding:.6rem 0;font-weight:700;color:var(--green);cursor:pointer}
+.reading .case-book-link{margin:.4rem 0 1rem;text-indent:0;font:400 .85rem/1.4 ReaderSans,sans-serif}

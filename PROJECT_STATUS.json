@@ -1,5 +1,5 @@
 {
-  "checked_at_seoul": "2026-12-05T16:15:17.849987+09:00",
+  "checked_at_seoul": "2026-12-05T17:28:54.247724+09:00",
   "book_title": "그래서, 이 캠페인 계속할까요?",
   "author": "허재혁",
   "publication_status": "별도 출판과 판매하지 않음. 공개 참고 자료",
@@ -20,7 +20,7 @@
   },
   "current_integrity_check": {
     "status": "passed",
-    "checked_at_seoul": "2026-12-05T16:15:17.849987+09:00",
+    "checked_at_seoul": "2026-12-05T17:28:54.247724+09:00",
     "scope": "Latest declared bytes and local links only; no statistical or reader retest",
     "files_checked": 33,
     "local_links_checked": 30,

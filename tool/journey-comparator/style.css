@@ -143,12 +143,16 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 .ebook-withdrawal{margin-top:.65rem}
 #ebook-opt-outs-help{color:var(--muted);font-size:.83rem}
 #ebook-guardrail-rates:empty{display:none}
-.ebook-expansion :is(#ebook-expansion-status,#ebook-rollout-status){display:inline-block;padding:.18rem .55rem;margin:0 0 .35rem;border-radius:20px;background:#fff2d9;color:#724300}
-.ebook-expansion :is(#ebook-expansion-status,#ebook-rollout-status)[data-passed=true]{background:#e4f5ed;color:#21523d}
+.ebook-expansion #ebook-expansion-status{display:inline-block;padding:.18rem .55rem;margin:0 0 .35rem;border-radius:20px;background:#fff2d9;color:#724300}
+.ebook-expansion #ebook-expansion-status[data-passed=true]{background:#e4f5ed;color:#21523d}
 #ebook-guardrail{margin-top:.5rem}
-#ebook-guardrail .verdict-label:last-of-type{margin-top:.55rem}
 .ebook-presets{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0}
 .ebook-presets button{font-size:.83rem;padding-inline:.65rem}
 .ebook-scenario-input button{min-width:44px}
 #ebook-edit-counts{margin-top:.2rem}
 #ebook-scenario{scroll-margin-top:1rem}
+
+.ebook-final{padding-bottom:.65rem;margin-bottom:.65rem;border-bottom:1px solid #c7cee9}
+.ebook-final #ebook-rollout-status{display:inline-block;padding:.18rem .55rem;margin:0 0 .35rem;border-radius:20px;background:#fff2d9;color:#724300}
+.ebook-final #ebook-rollout-status[data-passed=true]{background:#e4f5ed;color:#21523d}
+#ebook-preset-help{font-size:.87rem}
