@@ -165,3 +165,14 @@ table caption{text-align:left;color:#435449;font-weight:670}
 }
 
 @media print { .comparison-threshold{font-size:9pt;line-height:1.2} }
+
+@media print {
+  .reading #b-holdout + p,.reading #b-holdout + p + p{line-height:1.44}
+  .comparison-chart .effect-track{height:.8rem}
+  .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll :is(th,td){padding-block:.9mm}
+}
+@media print {
+  .reading .case-tool-link{margin-block:.6mm}
+  .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll table{margin-block:0 1mm}
+  .comparison-chart + .case-tool-link + .table-mobile-hint + .data-scroll :is(th,td){padding-block:.75mm}
+}

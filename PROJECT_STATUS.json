@@ -1,5 +1,5 @@
 {
-  "checked_at_seoul": "2026-12-05T15:20:37.139672+09:00",
+  "checked_at_seoul": "2026-12-05T16:15:17.849987+09:00",
   "book_title": "그래서, 이 캠페인 계속할까요?",
   "author": "허재혁",
   "publication_status": "별도 출판과 판매하지 않음. 공개 참고 자료",
@@ -9,7 +9,7 @@
     "markdown": "e-book/ebook.md",
     "pages": 122,
     "decision_page": 82,
-    "sha256": "bcff238a8db831bfddf713f7be06daec73e4f86131b63b43d1830c2159f78f2f",
+    "sha256": "a0585764b7d7e566137b6a2a07639a7c789732b8b24e46ed177e371725e66cf4",
     "web_preview": "https://ab-ebook-editorial-preview.jhheo5163.workers.dev/",
     "pdf_download": "https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf"
   },
@@ -20,13 +20,13 @@
   },
   "current_integrity_check": {
     "status": "passed",
-    "checked_at_seoul": "2026-12-05T15:20:37.139672+09:00",
+    "checked_at_seoul": "2026-12-05T16:15:17.849987+09:00",
     "scope": "Latest declared bytes and local links only; no statistical or reader retest",
     "files_checked": 33,
     "local_links_checked": 30,
     "pdf_pages_recorded": 122,
     "decision_page_recorded": 82,
-    "pdf_sha256": "bcff238a8db831bfddf713f7be06daec73e4f86131b63b43d1830c2159f78f2f",
+    "pdf_sha256": "a0585764b7d7e566137b6a2a07639a7c789732b8b24e46ed177e371725e66cf4",
     "human_or_field_test_performed": false
   },
   "management_mode": "reported_errors_only",
