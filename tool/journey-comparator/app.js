@@ -9,6 +9,7 @@ const countsForm = el('counts');
 const countNames = ['totalA', 'hitsA', 'totalB', 'hitsB'];
 const complete = el('counts-ready');
 const ebookHits = el('ebook-hits-b');
+const ebookOptOuts = el('ebook-opt-outs-b');
 let countSource = 'manual';
 const stageNames = ['시작', '대기', '조건 확인', '다음 행동'];
 let configured = false;
@@ -33,6 +34,9 @@ const sample = {
 const ebookCase = {
   id: 'test-drive-ebook-7',
   minimumImprovement: 0.005,
+  maxOptOutIncrease: 0.002,
+  optOutsA: 27,
+  optOutsB: 41,
   a: '차량 가치 안내',
   b: '시승 편의 안내',
   counts: {totalA: 3269, hitsA: 298, totalB: 3286, hitsB: 332},
@@ -56,6 +60,7 @@ function setEbookCase(active) {
   el('ebook-result-return').hidden = !active;
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
+  el('ebook-guardrail').hidden = !active;
   el('load-counts').hidden = active;
   el('reset-counts').hidden = active;
   for (const name of countNames) countsForm.elements[name].readOnly = active;
@@ -88,14 +93,18 @@ function openEbookCase() {
   el('ebook-count-b').textContent =
     '배정 ' + fmt.format(ebookCase.counts.totalB) + '명 / 원래 완료 ' + fmt.format(ebookCase.counts.hitsB) + '명';
   ebookHits.max = ebookCase.counts.totalB;
+  ebookOptOuts.max = ebookCase.counts.totalB;
+  el('ebook-opt-outs-help').textContent =
+    'A안 ' + fmt.format(ebookCase.counts.totalA) + '명 중 ' + fmt.format(ebookCase.optOutsA) +
+    '명 철회 고정 / B안 원래 ' + fmt.format(ebookCase.optOutsB) + '명 철회';
   const winner = firstCompletionAbove(0);
   const expansion = firstCompletionAbove(ebookCase.minimumImprovement);
   el('ebook-win-threshold').textContent = winner === null
     ? '이 배정 인원에서는 B안 승자 기준에 도달할 수 없습니다.'
     : 'B안 완료 ' + fmt.format(winner) + '명부터 B안 승자입니다.';
   el('ebook-expansion-threshold').textContent = expansion === null
-    ? '이 배정 인원에서는 확대 기준에 도달할 수 없습니다.'
-    : 'B안 완료 ' + fmt.format(expansion) + '명부터 확대 기준을 통과합니다.';
+    ? '이 배정 인원에서는 개선폭 기준에 도달할 수 없습니다.'
+    : 'B안 완료 ' + fmt.format(expansion) + '명부터 개선폭 기준을 통과합니다.';
   drawPlan();
   resetEbookCounts();
 }
@@ -103,15 +112,26 @@ function openEbookCase() {
 function updateEbookCounts() {
   countsForm.elements.hitsB.value = ebookHits.value;
   countSource = ebookHits.valueAsNumber === ebookCase.counts.hitsB ? 'ebook' : 'ebookScenario';
-  el('ebook-hits-minus').disabled = ebookHits.validity.valid && ebookHits.valueAsNumber === 0;
-  el('ebook-hits-plus').disabled = ebookHits.validity.valid && ebookHits.valueAsNumber === ebookCase.counts.totalB;
+  syncEbookStepper(ebookHits, 'ebook-hits');
+  renderVerdict();
+}
+
+function syncEbookStepper(input, prefix) {
+  el(prefix + '-minus').disabled = input.validity.valid && input.valueAsNumber === 0;
+  el(prefix + '-plus').disabled = input.validity.valid && input.valueAsNumber === ebookCase.counts.totalB;
+}
+
+function updateEbookOptOuts() {
+  syncEbookStepper(ebookOptOuts, 'ebook-opt-outs');
   renderVerdict();
 }
 
 function resetEbookCounts() {
   ebookHits.value = ebookCase.counts.hitsB;
+  ebookOptOuts.value = ebookCase.optOutsB;
+  syncEbookStepper(ebookHits, 'ebook-hits');
+  syncEbookStepper(ebookOptOuts, 'ebook-opt-outs');
   fillCounts(ebookCase.counts, 'ebook');
-  updateEbookCounts();
 }
 
 function samplePlan() {
@@ -291,23 +311,59 @@ function firstCompletionAbove(minimum) {
   return null;
 }
 
+const signedPoints = value => (value >= 0 ? '+' : '') + (100 * value).toFixed(3) + '%p';
+
 function renderEbookExpansion(lower) {
   const status = el('ebook-expansion-status');
   const reason = el('ebook-expansion-reason');
   if (lower === null) {
-    status.textContent = '확대 판단 대기';
+    status.textContent = '개선폭 판단 대기';
     status.dataset.passed = 'false';
     reason.textContent = '유효한 시승 완료 인원을 입력하면 확대 기준을 확인할 수 있습니다.';
-    return;
+    return null;
   }
   const minimum = ebookCase.minimumImprovement;
   const passed = lower > minimum;
-  const percentagePoints = value => (value >= 0 ? '+' : '') + (100 * value).toFixed(3) + '%p';
-  status.textContent = passed ? '확대 기준 통과' : '확대 보류';
+  status.textContent = passed ? '개선폭 기준 통과' : '개선폭 기준 미달';
   status.dataset.passed = String(passed);
-  reason.textContent = '95% 신뢰구간 하한 ' + percentagePoints(lower) +
-    '가 최소 개선폭 ' + percentagePoints(minimum) +
+  reason.textContent = '95% 신뢰구간 하한 ' + signedPoints(lower) +
+    '가 최소 개선폭 ' + signedPoints(minimum) +
     (passed ? '를 넘었습니다.' : '를 넘지 못했습니다.');
+  return passed;
+}
+
+function renderEbookRollout(improvementPassed) {
+  const rates = el('ebook-guardrail-rates');
+  const protection = el('ebook-guardrail-reason');
+  const status = el('ebook-rollout-status');
+  const reason = el('ebook-rollout-reason');
+  let guardrailPassed = null;
+  rates.textContent = '';
+  if (ebookOptOuts.validity.valid) {
+    const {totalA, totalB} = ebookCase.counts;
+    const {rateA, rateB, diff, upper} = compareRates(totalA, ebookCase.optOutsA, totalB, ebookOptOuts.valueAsNumber);
+    const limit = ebookCase.maxOptOutIncrease;
+    guardrailPassed = upper <= limit;
+    rates.textContent = '철회율 A안 ' + (100 * rateA).toFixed(3) + '%, B안 ' +
+      (100 * rateB).toFixed(3) + '% (B−A ' + signedPoints(diff) + ')';
+    protection.textContent = '철회율 차이의 95% 신뢰구간 상한 ' + signedPoints(upper) +
+      (guardrailPassed ? '는 허용 증가폭 ' + signedPoints(limit) + ' 이내입니다.' :
+        '는 허용 증가폭 ' + signedPoints(limit) + '를 넘습니다.');
+  } else {
+    protection.textContent = 'B안 수신 철회 인원을 0명부터 배정 인원까지 정수로 입력해 주세요.';
+  }
+  const passed = improvementPassed === true && guardrailPassed === true;
+  status.dataset.passed = String(passed);
+  if (improvementPassed === null || guardrailPassed === null) {
+    status.textContent = '최종 판단 대기';
+    reason.textContent = '시승 완료와 수신 철회 집계가 필요합니다.';
+  } else {
+    status.textContent = passed ? '확대 검토 가능' : '최종 확대 보류';
+    reason.textContent = passed ? '개선폭과 수신 철회 기준을 모두 충족했습니다.' :
+      guardrailPassed ? '시승 완료율의 최소 개선폭 기준을 충족하지 못했습니다.' :
+        improvementPassed ? '수신 철회율 증가를 허용 범위 안으로 확인하지 못했습니다.' :
+          '완료율의 최소 개선폭과 수신 철회 기준을 모두 충족하지 못했습니다.';
+  }
 }
 
 function renderVerdict(save = false) {
@@ -355,12 +411,12 @@ function renderVerdict(save = false) {
   el('verdict').dataset.winner = String(decision.endsWith('승자'));
   el('verdict-reason').textContent = reason;
   el('verdict-evidence').textContent = evidence;
-  if (ebookCaseActive) renderEbookExpansion(expansionLower);
+  if (ebookCaseActive) renderEbookRollout(renderEbookExpansion(expansionLower));
   el('result-progress').textContent = decision;
   el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
     countSource === 'sampleEdited' ? '수정한 가상 집계' :
     countSource === 'ebook' ? '전자책 7장 사례 1 / 28일 가상 시승 완료 집계' :
-    countSource === 'ebookScenario' ? 'B안 완료 인원만 바꾼 가상 집계' : '';
+    countSource === 'ebookScenario' ? '수정한 가상 시승 완료 집계' : '';
   complete.closest('label').hidden = ebookCaseActive;
   if (save && activeRecord) {
     activeRecord.counts = {values, complete: complete.checked, source: countSource};
@@ -377,15 +433,19 @@ el('load-counts').addEventListener('click', () => {
   if (ebookCaseActive) fillCounts(ebookCase.counts, 'ebook');
   else fillCounts({totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175}, 'sample');
 });
-ebookHits.addEventListener('input', updateEbookCounts);
-el('ebook-count-reset').addEventListener('click', resetEbookCounts);
-for (const [id, delta] of [['ebook-hits-minus', -1], ['ebook-hits-plus', 1]]) {
-  el(id).addEventListener('click', () => {
-    const current = ebookHits.validity.valid ? ebookHits.valueAsNumber : ebookCase.counts.hitsB;
-    ebookHits.value = Math.max(0, Math.min(ebookCase.counts.totalB, current + delta));
-    updateEbookCounts();
-  });
+function addEbookStepper(input, prefix, initial, update) {
+  input.addEventListener('input', update);
+  for (const [suffix, delta] of [['minus', -1], ['plus', 1]]) {
+    el(prefix + '-' + suffix).addEventListener('click', () => {
+      const value = input.validity.valid ? input.valueAsNumber : initial;
+      input.value = Math.max(0, Math.min(ebookCase.counts.totalB, value + delta));
+      update();
+    });
+  }
 }
+addEbookStepper(ebookHits, 'ebook-hits', ebookCase.counts.hitsB, updateEbookCounts);
+addEbookStepper(ebookOptOuts, 'ebook-opt-outs', ebookCase.optOutsB, updateEbookOptOuts);
+el('ebook-count-reset').addEventListener('click', resetEbookCounts);
 el('ebook-verdict').addEventListener('click', () => {
   renderVerdict();
   el('verdict').focus({preventScroll: true});
