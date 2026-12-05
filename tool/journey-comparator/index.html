@@ -30,7 +30,12 @@
     <div><dt>A안 · <span id="ebook-policy-a"></span></dt><dd id="ebook-count-a"></dd></div>
     <div><dt>B안 · <span id="ebook-policy-b"></span></dt><dd id="ebook-count-b"></dd></div>
   </dl>
-  <section class="ebook-scenario" aria-label="B안 집계 시뮬레이션">
+  <div class="ebook-presets" role="group" aria-label="판정 예시">
+    <button type="button" data-ebook-preset="winner">347명 승자 확인</button>
+    <button type="button" data-ebook-preset="review">364명 · 철회 19명</button>
+    <button type="button" data-ebook-preset="hold">364명 · 철회 20명</button>
+  </div>
+  <section id="ebook-scenario" class="ebook-scenario" aria-label="B안 집계 시뮬레이션">
     <label for="ebook-hits-b">B안 완료 인원</label>
     <div class="ebook-scenario-input">
       <button id="ebook-hits-minus" type="button" aria-label="B안 완료 인원 1명 줄이기">−</button>
@@ -53,6 +58,7 @@
   </section>
   <button id="ebook-verdict" class="primary" type="button">완료율 판정하기</button>
   <div id="ebook-verdict-slot"></div>
+  <button id="ebook-edit-counts" type="button">집계 다시 조절</button>
 </section>
 <section id="design-entry" class="hero" aria-labelledby="title">
   <h1 id="title">어떤 고객 여정을 비교할까요?</h1>
@@ -97,7 +103,7 @@
   <section class="outcome" id="outcome" aria-labelledby="outcome-heading">
     <div class="outcome-intro">
       <div><h3 id="outcome-heading">A/B 결과 비교</h3><p id="outcome-help">A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.</p></div>
-      <button id="load-counts" type="button">가상 집계 넣기</button>
+      <button id="load-counts" type="button" hidden>가상 집계 넣기</button>
     </div>
     <details class="data-guide">
       <summary>어디서 어떤 데이터를 가져오나요?</summary>

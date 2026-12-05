@@ -147,3 +147,8 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
 .ebook-expansion :is(#ebook-expansion-status,#ebook-rollout-status)[data-passed=true]{background:#e4f5ed;color:#21523d}
 #ebook-guardrail{margin-top:.5rem}
 #ebook-guardrail .verdict-label:last-of-type{margin-top:.55rem}
+.ebook-presets{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0}
+.ebook-presets button{font-size:.83rem;padding-inline:.65rem}
+.ebook-scenario-input button{min-width:44px}
+#ebook-edit-counts{margin-top:.2rem}
+#ebook-scenario{scroll-margin-top:1rem}

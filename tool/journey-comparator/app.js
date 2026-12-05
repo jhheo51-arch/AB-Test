@@ -37,6 +37,11 @@ const ebookCase = {
   maxOptOutIncrease: 0.002,
   optOutsA: 27,
   optOutsB: 41,
+  presets: {
+    winner: {completions: 347, withdrawals: 41},
+    review: {completions: 364, withdrawals: 19},
+    hold: {completions: 364, withdrawals: 20}
+  },
   a: '차량 가치 안내',
   b: '시승 편의 안내',
   counts: {totalA: 3269, hitsA: 298, totalB: 3286, hitsB: 332},
@@ -52,6 +57,11 @@ const ebookCase = {
 };
 
 function setEbookCase(active) {
+  if (ebookCaseActive && !active) {
+    const url = new URL(location.href);
+    url.searchParams.delete('case');
+    history.replaceState(history.state, '', url);
+  }
   ebookCaseActive = active;
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
@@ -61,9 +71,7 @@ function setEbookCase(active) {
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
   el('ebook-guardrail').hidden = !active;
-  el('load-counts').hidden = active;
   el('reset-counts').hidden = active;
-  for (const name of countNames) countsForm.elements[name].readOnly = active;
   for (const lane of ['a', 'b']) {
     el('hits-' + lane + '-label').textContent = active ? '시승 완료 인원' : '목표 달성 인원';
   }
@@ -241,6 +249,7 @@ function drawPlan(focus = false) {
   for (const field of ['hypothesis', 'assignment', 'metric', 'stopping']) {
     el(field).textContent = currentPlan[field];
   }
+  el('load-counts').hidden = !demo;
   el('source').textContent = ebookCaseActive ? '전자책 7장 시승 예시' : demo ? '가상 정기점검 예시' : 'Gemini 설계';
   el('demo-controls').hidden = false;
   customer.hidden = !demo;
@@ -377,7 +386,12 @@ function renderVerdict(save = false) {
   let reason = '두 안의 집계가 들어오면 판정을 표시합니다.';
   let evidence = '';
   let expansionLower = null;
-  if (ebookCaseActive && !ebookHits.validity.valid) {
+  const legacySample = !demo && !ebookCaseActive && ['sample', 'sampleEdited'].includes(countSource);
+  for (const name of countNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
+  complete.disabled = legacySample;
+  if (legacySample) {
+    reason = '이전 버전에서 저장한 가상 집계입니다. 집계 비우기를 눌러 직접 입력하세요.';
+  } else if (ebookCaseActive && !ebookHits.validity.valid) {
     decision = '입력 확인';
     reason = 'B안 배정 인원 범위 안에서 0 이상의 정수를 입력해 주세요.';
   } else if (invalid || (values.totalA !== '' && values.hitsA !== '' && hitsA > totalA) ||
@@ -413,7 +427,8 @@ function renderVerdict(save = false) {
   el('verdict-evidence').textContent = evidence;
   if (ebookCaseActive) renderEbookRollout(renderEbookExpansion(expansionLower));
   el('result-progress').textContent = decision;
-  el('count-source').textContent = countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
+  el('count-source').textContent = legacySample ? '이 기록에 저장된 이전 가상 집계' :
+    countSource === 'sample' ? '가상 집계 · 정기점검 예약 예시' :
     countSource === 'sampleEdited' ? '수정한 가상 집계' :
     countSource === 'ebook' ? '전자책 7장 사례 1 / 28일 가상 시승 완료 집계' :
     countSource === 'ebookScenario' ? '수정한 가상 시승 완료 집계' : '';
@@ -430,8 +445,7 @@ countsForm.addEventListener('input', event => {
   renderVerdict(true);
 });
 el('load-counts').addEventListener('click', () => {
-  if (ebookCaseActive) fillCounts(ebookCase.counts, 'ebook');
-  else fillCounts({totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175}, 'sample');
+  if (demo && !ebookCaseActive) fillCounts({totalA: 1000, hitsA: 120, totalB: 1000, hitsB: 175}, 'sample');
 });
 function addEbookStepper(input, prefix, initial, update) {
   input.addEventListener('input', update);
@@ -446,11 +460,25 @@ function addEbookStepper(input, prefix, initial, update) {
 addEbookStepper(ebookHits, 'ebook-hits', ebookCase.counts.hitsB, updateEbookCounts);
 addEbookStepper(ebookOptOuts, 'ebook-opt-outs', ebookCase.optOutsB, updateEbookOptOuts);
 el('ebook-count-reset').addEventListener('click', resetEbookCounts);
-el('ebook-verdict').addEventListener('click', () => {
-  renderVerdict();
+function showEbookVerdict() {
   el('verdict').focus({preventScroll: true});
   el('verdict-card').scrollIntoView({block: 'center'});
+}
+el('ebook-verdict').addEventListener('click', showEbookVerdict);
+el('ebook-edit-counts').addEventListener('click', () => {
+  ebookHits.focus({preventScroll: true});
+  el('ebook-scenario').scrollIntoView({block: 'start'});
 });
+for (const button of document.querySelectorAll('[data-ebook-preset]')) {
+  button.addEventListener('click', () => {
+    const {completions, withdrawals} = ebookCase.presets[button.dataset.ebookPreset];
+    ebookHits.value = completions;
+    ebookOptOuts.value = withdrawals;
+    syncEbookStepper(ebookOptOuts, 'ebook-opt-outs');
+    updateEbookCounts();
+    showEbookVerdict();
+  });
+}
 el('reset-counts').addEventListener('click', () => {
   countsForm.reset();
   countSource = 'manual';
@@ -488,9 +516,17 @@ el('next').addEventListener('click', () => { if (step < 3) { step++; drawPlan();
 el('copy').addEventListener('click', async () => {
   const p = currentPlan;
   try {
+    const result = ['승자 판정: ' + el('verdict').textContent];
+    if (ebookCaseActive) {
+      result.unshift('전자책 7장 가상 시승 사례 / B안 완료 ' + (ebookHits.value || '미입력') +
+        '명, 수신 철회 ' + (ebookOptOuts.value || '미입력') + '명');
+      result.push(el('verdict-evidence').textContent, el('ebook-expansion-status').textContent,
+        el('ebook-expansion-reason').textContent, el('ebook-guardrail-reason').textContent,
+        el('ebook-rollout-status').textContent, el('ebook-rollout-reason').textContent);
+    }
     await navigator.clipboard.writeText([
       'A/B 고객 여정 준비표', p.hypothesis, 'A안: ' + p.a.join(' / '), 'B안: ' + p.b.join(' / '),
-      '배정: ' + p.assignment, '지표: ' + p.metric, '종료: ' + p.stopping, ...p.data, '승자 판정: ' + el('verdict').textContent
+      '배정: ' + p.assignment, '지표: ' + p.metric, '종료: ' + p.stopping, ...p.data, ...result
     ].join('\n'));
     el('copy-status').textContent = '복사했습니다.';
   } catch {
