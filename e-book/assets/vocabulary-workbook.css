@@ -25,3 +25,15 @@
   .wb-body>.wb-secondary{margin:8px}
   @media(max-width:620px){.wb{padding:0 16px 40px}.wb-head{padding:7px 0}.wb-day{padding:18px 0 14px}.wb-grid{grid-template-columns:1fr}.wb-form,.wb-card,.wb-score{padding:16px}.wb-primary{width:100%}.wb-body>.wb-secondary{width:100%;margin:8px 0}}
 }
+@media screen{
+  .wb [hidden]{display:none!important}
+  .wb-head-links{display:flex;gap:16px}
+  .wb-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+  .wb .wb-day-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:16px;border:1px solid #c5d5e5;border-radius:12px;background:#fff;color:#173754}
+  .wb-day-card small{font-size:12px}.wb-day-card strong{font-size:16px;line-height:1.4;word-break:keep-all}
+  .wb-day-card .wb-day-status{margin-top:auto;padding-top:5px;font-size:13px;color:#465f78}
+  .wb-day-card[data-status=missed]{border-color:#ab6a17;background:#fffbf3}.wb-day-card[data-status=missed] .wb-day-status{color:#794507}
+  .wb-day-card[data-status=complete] .wb-day-status{color:#12624e}
+  .wb-summary{color:#345b7a;font-weight:650}
+  @media(max-width:620px){.wb-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wb .wb-day-card{padding:12px}}
+}

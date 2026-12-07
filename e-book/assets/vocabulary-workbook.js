@@ -65,7 +65,9 @@
   document.documentElement.classList.add('workbook-enabled');
   const head=element('header','wb-head');
   const brand=element('strong','','캠페인 실험 단어장');
-  const home=element('a','','전자책');home.href='./';head.append(brand,home);
+  const home=element('a','','전자책');home.href='./';
+  const overviewLink=element('a','','학습 현황');overviewLink.href='#progress';
+  const headLinks=element('div','wb-head-links');headLinks.append(overviewLink,home);head.append(brand,headLinks);
   const box=element('div','wb-day');
   const select=element('select');select.setAttribute('aria-label','학습할 날짜');
   days.forEach((d,i)=>select.add(new Option('DAY '+String(i+1).padStart(2,'0')+ ' / 06',String(i))));
@@ -79,8 +81,47 @@
     const hash='#'+(m==='quiz'?'quiz':'day')+(i+1);
     if (location.hash===hash) readRoute(); else location.hash=hash;
   }
+  function beginRetry(s) {
+    if(s.phase!=='result') return;
+    s.values=s.values.map((value,index)=>s.solved[index]?value:'');
+    s.phase='retry';
+    save();
+  }
+  function showOverview() {
+    const heading=element('h1','','6일 학습 현황');
+    const complete=days.filter((_,i)=>stateFor(i).solved.every(Boolean)).length;
+    const summary=element('p','wb-summary','완료 '+complete+' / 6일');
+    const list=element('div','wb-days');
+    days.forEach((lesson,i)=>{
+      const s=stateFor(i);
+      const remaining=s.solved.filter(v=>!v).length;
+      const filled=s.values.filter(v=>v.trim()).length;
+      const graded=s.phase!=='input';
+      let status='시작 전', kind='new';
+      if(graded){
+        status=remaining?'오답 '+remaining+'개 이어풀기':'학습 완료';
+        kind=remaining?'missed':'complete';
+      } else if(filled){
+        status=filled+'/6 입력 · 이어풀기';
+        kind='draft';
+      }
+      const card=button('',()=>{
+        if(graded && remaining) beginRetry(s);
+        go(i,graded||filled?'quiz':'study');
+      },'wb-day-card');
+      card.dataset.status=kind;
+      card.append(element('small','','DAY '+String(i+1).padStart(2,'0')),
+        element('strong','',lesson.title),element('span','wb-day-status',status));
+      list.append(card);
+    });
+    body.replaceChildren(heading,summary,list);
+  }
   function readRoute() {
     const route=/^#(quiz|day)([1-6])b?$/.exec(location.hash);
+    box.hidden=!route;nav.hidden=!route;overviewLink.hidden=!route;
+    if(!route){
+      showOverview();window.scrollTo(0,0);return;
+    }
     day=route ? Number(route[2])-1 : 0; mode=route?.[1]==='quiz'?'quiz':'study';
     select.value=String(day);title.textContent=days[day].title;
     study.setAttribute('aria-pressed',String(mode==='study'));quiz.setAttribute('aria-pressed',String(mode==='quiz'));
@@ -114,7 +155,7 @@
           item.card.querySelector('.example').cloneNode(true));
         const a=item.link.cloneNode(true);a.target='_blank';a.rel='noopener';c.append(a);body.append(c);
       }
-      if(missed.length)body.append(button('틀린 '+missed.length+'문제 다시 풀기',()=>{for(const i of missed)s.values[i]='';s.phase='retry';afterAction();},'wb-primary'));
+      if(missed.length)body.append(button('틀린 '+missed.length+'문제 다시 풀기',()=>{beginRetry(s);afterAction();},'wb-primary'));
       else {
         if(day<5)body.append(button('다음 날 단어 학습',()=>go(day+1,'study'),'wb-primary'));
         body.append(button('오늘 여섯 문제 다시 풀기',()=>{states[day]=fresh();afterAction();}));
