@@ -49,6 +49,6 @@ with pymupdf.open(source) as book:
         single_next = f'<a href="{number+1}#single" rel="next">다음 ›</a>' if number < total else '<span>다음 ›</span>'
         html = f"""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRI-V 실험 판단법 | {number}쪽</title><link rel="stylesheet" href="/book.css">
 <body id="single"><header><a href="/">‹ 대시보드</a><b>TRI-V 실험 판단법</b><a class="spread" href="2">목차</a><a class="single" href="2#single">목차</a></header>
-<div class="view-mode" role="group" aria-label="페이지 보기 방식"><a class="two-mode" href="{number}">두 쪽 보기</a><a class="one-mode" href="#single">한 쪽 보기</a></div><main class="page-{number-start+1}">{"".join(pages[start-1:end])}</main>
+<main class="page-{number-start+1}">{"".join(pages[start-1:end])}</main><div class="view-mode" role="group" aria-label="페이지 보기 방식"><a class="two-mode" href="{number}">두 쪽 보기</a><a class="one-mode" href="#single">한 쪽 보기</a></div>
 <nav class="spread" aria-label="책장 넘기기">{prev}<strong>{start}–{end} / {total}쪽</strong>{nxt}</nav><nav class="single" aria-label="책장 넘기기">{single_prev}<strong>{number} / {total}쪽</strong>{single_next}</nav></body></html>"""
         (output / f"{number}.html").write_text(html, encoding="utf-8")
