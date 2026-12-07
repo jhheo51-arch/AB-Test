@@ -180,3 +180,20 @@ table caption{text-align:left;color:#435449;font-weight:670}
 .case-threshold-details{margin:.3rem 0 .6rem;padding:.3rem .65rem;border:1px solid var(--line);font:400 .87rem/1.6 ReaderSans,sans-serif}
 .case-threshold-details summary{display:list-item;min-height:44px;padding:.6rem 0;font-weight:700;color:var(--green);cursor:pointer}
 .reading .case-book-link{margin:.4rem 0 1rem;text-indent:0;font:400 .85rem/1.4 ReaderSans,sans-serif}
+
+.contents-guide{align-self:start;padding:1.15em;background:#EDF2EF;border-top:3px solid var(--green);font:1rem/1.5 ReaderSans,sans-serif}
+.contents-guide p{margin:0 0 .8em;text-indent:0;font-size:1.13em;font-weight:750;color:var(--green)}
+.contents-guide dl{margin:0}
+.contents-guide dt{font-weight:700;margin-top:.8em}
+.contents-guide dd{margin:.2em 0 0;color:#46554b}
+.journey-evidence{padding:.8em 1em;background:#EDF2EF;font:1rem/1.5 ReaderSans,sans-serif}
+.journey-evidence h3{margin:0 0 .5em;font-size:1.15em}
+.journey-evidence ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em;margin:0;padding:0;list-style:none}
+.journey-evidence li{padding:.65em;background:#fff;border-top:2px solid #81998A}
+.journey-evidence li:last-child{border-color:var(--green)}
+.journey-evidence li span{display:block;margin-top:.25em;color:#46554b}
+.journey-evidence figcaption{border:0;padding-bottom:0}
+@media screen and (max-width:600px){.contents-guide{margin-bottom:.85em}.journey-evidence ol{grid-template-columns:1fr}}
+@media print{.contents-guide,.journey-evidence{font-size:10pt}}
+
+@media print{.photo-sources{break-before:page;margin-top:0}}

@@ -66,8 +66,8 @@ function setEbookCase(active) {
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
   const verdictSlot = el(active ? 'ebook-verdict-slot' : 'outcome-verdict-slot');
-  verdictSlot.append(el('verdict-card'), el('ebook-result-return'));
-  el('ebook-result-return').hidden = !active;
+  verdictSlot.append(el('verdict-card'), el('ebook-result-actions'));
+  el('ebook-result-actions').hidden = !active;
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
   el('ebook-guardrail').hidden = !active;
@@ -499,7 +499,7 @@ el('example').addEventListener('click', () => {
   drawPlan(true);
   syncForm();
 });
-el('new-experiment').addEventListener('click', () => {
+function startNewExperiment() {
   setEbookCase(false);
   activeRecord = null;
   currentPlan = null;
@@ -510,7 +510,9 @@ el('new-experiment').addEventListener('click', () => {
   renderHistory();
   syncForm();
   el('situation').focus();
-});
+}
+el('new-experiment').addEventListener('click', startNewExperiment);
+el('ebook-start-campaign').addEventListener('click', startNewExperiment);
 customer.addEventListener('change', () => { currentPlan = samplePlan(); drawPlan(); });
 el('previous').addEventListener('click', () => { if (step > 0) { step--; drawPlan(); } });
 el('next').addEventListener('click', () => { if (step < 3) { step++; drawPlan(); } });

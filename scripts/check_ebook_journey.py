@@ -71,7 +71,9 @@ def verify_case(browser, width, live):
         expect(page.locator("#booking-vs-completion h3")).to_be_in_viewport()
         page.get_by_role("link", name="A/B 고객 여정 비교기 열기", exact=True).tap()
         expect(page).to_have_url(CASE)
-    page.get_by_role("button", name="새 실험", exact=True).tap()
+    page.get_by_role("button", name="내 캠페인으로 비교하기", exact=True).tap()
+    expect(page.get_by_role("textbox", name="비교할 상황과 두 가지 안")).to_be_focused()
+    expect(page.get_by_role("textbox", name="비교할 상황과 두 가지 안")).to_have_value("")
     assert "?case=" not in page.url
     page.reload()
     expect(page.get_by_role("heading", name="어떤 고객 여정을 비교할까요?")).to_be_visible()
