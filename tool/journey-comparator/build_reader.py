@@ -42,7 +42,7 @@ with pymupdf.open(source) as book:
         nxt = f'<a href="{start+2}" rel="next">다음 ›</a>' if end < total else '<span>다음 ›</span>'
         single_prev = f'<a href="{number-1}" rel="prev">‹ 이전</a>' if number > 1 else '<span>‹ 이전</span>'
         single_next = f'<a href="{number+1}" rel="next">다음 ›</a>' if number < total else '<span>다음 ›</span>'
-        html = f"""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>승자 다음의 결정 | {number}쪽</title><link rel="stylesheet" href="/book.css">
-<header><a href="/">‹ 대시보드</a><b>승자 다음의 결정</b><a href="2">목차</a></header><main class="page-{number-start+1}">{"".join(pages[start-1:end])}</main>
+        html = f"""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRI-V 실험 판단법 | {number}쪽</title><link rel="stylesheet" href="/book.css">
+<header><a href="/">‹ 대시보드</a><b>TRI-V 실험 판단법</b><a href="2">목차</a></header><main class="page-{number-start+1}">{"".join(pages[start-1:end])}</main>
 <nav class="spread" aria-label="책장 넘기기">{prev}<strong>{start}–{end} / {total}쪽</strong>{nxt}</nav><nav class="single" aria-label="책장 넘기기">{single_prev}<strong>{number} / {total}쪽</strong>{single_next}</nav></html>"""
         (output / f"{number}.html").write_text(html, encoding="utf-8")
