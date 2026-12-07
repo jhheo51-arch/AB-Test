@@ -220,25 +220,23 @@ function decideComparison({lower, upper, diff}, ready, metric) {
   return {decision, reason};
 }
 
+function evaluateRecord(record) {
+  const counts = record.counts || {};
+  const values = Object.fromEntries(allCountNames.map(name => [name, String(counts.values?.[name] ?? '')]));
+  const comparison = evaluateCounts(values, counts.source, record.demo, counts.complete === true);
+  const rollout = assessRollout(values, record.criteria, counts.complete === true, comparison);
+  return {values, comparison, rollout};
+}
+
 function summarizeRecord(record) {
-  const counts = record.counts;
-  const values = counts?.values || {};
+  const {values, comparison, rollout} = evaluateRecord(record);
   const rates = ['A', 'B'].map(lane => {
     const total = values['total'+lane], hits = values['hits'+lane];
     const valid = [total,hits].every(n => n != null && String(n).trim() && Number.isSafeInteger(Number(n))) &&
       Number(total)>0 && Number(hits)>=0 && Number(hits)<=Number(total);
     return lane+'안 '+(valid ? (100*Number(hits)/Number(total)).toFixed(2)+'%' : '—');
   }).join('　/　');
-  let verdict;
-  if (!record.demo && ['sample','sampleEdited'].includes(counts?.source)) {
-    verdict = {decision:'결과 대기', reason:'이전 가상 집계입니다. 내 캠페인 집계를 입력해 주세요.'};
-  } else if (!hasGroupCounts(record)) {
-    verdict = {decision:'결과 대기', reason:'두 안의 배정 인원과 목표 달성 인원을 확인해 주세요.'};
-  } else {
-    const comparison = compareRates(...countNames.map(name => Number(values[name])));
-    verdict = decideComparison(comparison, counts.complete === true, record.demo ? '예약률' : '전환율');
-  }
-  return {rates, ...verdict};
+  return {rates, decision:comparison.decision, reason:comparison.reason, rollout};
 }
 
 function hasGroupCounts(record) {
@@ -309,11 +307,17 @@ function renderDashboard() {
     const rates = document.createElement('span');
     rates.textContent = '전환율　' + summary.rates;
     const verdict = document.createElement('b');
-    verdict.textContent = summary.decision;
+    verdict.textContent = '승자 판정: ' + summary.decision;
     row.dataset.decision = summary.decision;
     const reason = document.createElement('small');
     reason.textContent = summary.reason;
-    button.append(title, verdict, rates, reason);
+    const rollout = document.createElement('span');
+    rollout.className = 'record-rollout';
+    rollout.textContent = 'B안 최종 확대 판단: ' + summary.rollout[0];
+    const explanation = document.createElement('small');
+    explanation.className = 'record-rollout-reason';
+    explanation.textContent = summary.rollout[1];
+    button.append(title, verdict, rates, reason, rollout, explanation);
     button.addEventListener('click', () => openRecord(record));
     const source = record.provenance || {};
     const metadata = document.createElement('dl');
@@ -984,11 +988,9 @@ function previewExperimentPlan(record) {
   const isEbook = !record && ebookCaseActive;
   let results, generalRollout;
   if (record) {
-    const counts = record.counts || {};
-    const values = Object.fromEntries(allCountNames.map(name => [name, String(counts.values?.[name] ?? '')]));
-    const comparison = evaluateCounts(values, counts.source, record.demo, counts.complete === true);
+    const {comparison, rollout} = evaluateRecord(record);
     const {audit, decision, reason, evidence} = comparison;
-    generalRollout = assessRollout(values, record.criteria, counts.complete === true, comparison);
+    generalRollout = rollout;
     results = [audit, decision, reason, evidence];
   } else {
     results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);

@@ -345,3 +345,6 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  #dashboard .dash-chart strong {margin-left:4px}
  #dashboard .dash-chart small {font-size:.72rem}
 }
+
+#dash-list li > button .record-rollout {padding-top:6px;border-top:1px solid var(--line);color:var(--ink);white-space:normal}
+#dash-list .record-rollout-reason {white-space:pre-line;overflow-wrap:anywhere}
