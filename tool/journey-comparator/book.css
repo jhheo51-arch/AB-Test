@@ -41,12 +41,18 @@ main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:whit
 main svg + svg {border-left:1px solid #d5dfe7}
 @media(max-width:600px){main,nav{width:100%}}
 
-.single {display:none}
-@media(max-width:767px){
-  main,nav {width:100%}
-  main {display:block;margin-top:0}
-  .page-1 svg:nth-child(2), .page-2 svg:first-child, .spread {display:none}
-  main svg + svg {border:0}
-  nav.single {display:flex}
-  svg .single {display:inline}
+
+.view-mode {display:flex;justify-content:center;gap:4px;padding:4px;background:white}
+.view-mode a {padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+body:not(:target) .two-mode, body:target .one-mode {background:#143d66;color:white;font-weight:700}
+body .single, body:target .spread {display:none}
+body:target nav.single {display:flex}
+body:target header .single {display:inline-flex}
+body:target svg .single {display:inline}
+body:target main {display:block}
+body:target .page-1 svg:nth-child(2), body:target .page-2 svg:first-child {display:none}
+body:target main svg {border:0}
+@media(min-width:768px){
+ body:target main, body:target nav {width:min(calc(100% - 24px), max(340px, calc((100dvh - 170px) * .7454)), 880px)}
 }
+@media(max-width:767px){main,nav{width:100%}main{margin-top:0}}
