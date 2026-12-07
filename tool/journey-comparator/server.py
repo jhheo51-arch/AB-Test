@@ -19,10 +19,12 @@ STATIC = {
     '/Pretendard-LICENSE.txt': ('Pretendard-LICENSE.txt', 'text/plain'),
     '/favicon.png': ('favicon.png', 'image/png'),
     '/fox.webp': ('fox.webp', 'image/webp'),
+    '/ab-journey-lab.png': ('ab-journey-lab.png', 'image/png'),
     '/pdfmake-0.2.23.min.js': ('pdfmake-0.2.23.min.js', 'text/javascript'),
     '/JourneyPlanRegular.ttf': ('JourneyPlanRegular.ttf', 'font/ttf'),
     '/pdfmake-LICENSE.txt': ('pdfmake-LICENSE.txt', 'text/plain'),
     '/app.js': ('app.js', 'text/javascript'),
+    '/verification.json': ('verification.json', 'application/json'),
 }
 TEXT = {'type': 'string'}
 STEPS = {'type': 'array', 'items': TEXT, 'minItems': 4, 'maxItems': 4}

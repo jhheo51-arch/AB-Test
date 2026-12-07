@@ -1,0 +1,55 @@
+{
+  "url": "https://ab-journey-preview.jhheo5163.workers.dev/",
+  "checks": [
+    {
+      "name": "빈 기록은 실제 0개, 네 영역 동일 크기와 전체 로고 표시",
+      "status": "PASS"
+    },
+    {
+      "name": "가상 네 사례의 현황과 승자 및 확대 분포",
+      "status": "PASS"
+    },
+    {
+      "name": "상태별 전체 목록과 전환율 분모 및 판정 근거",
+      "status": "PASS"
+    },
+    {
+      "name": "가상 둘러보기는 실제 기록을 만들지 않고 새로고침 시 실제 기록으로 복귀",
+      "status": "PASS"
+    },
+    {
+      "name": "선택한 가상 예시만 별도 실험으로 저장",
+      "status": "PASS"
+    },
+    {
+      "name": "철회 증가 시 승자 유지, 전체 확대 상태와 실험 행 동시 변경",
+      "status": "PASS"
+    },
+    {
+      "name": "실제 보류 건수에서 해당 실험 기록 열기",
+      "status": "PASS"
+    },
+    {
+      "name": "서로 다른 두 실험을 전체 집계하고 이전 기록 보존",
+      "status": "PASS"
+    },
+    {
+      "name": "미입력 실험을 0%와 구분하고 해당 집계 입력으로 이동",
+      "status": "PASS"
+    },
+    {
+      "name": "새로고침 후 세 실험의 전체 현황 복원과 동일 네 영역",
+      "status": "PASS"
+    },
+    {
+      "name": "30개 자동 기능 검사 기록 공개와 키보드 복귀",
+      "status": "PASS"
+    },
+    {
+      "name": "자바스크립트 오류 및 불필요한 Gemini 요청 0건",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "designRequests": []
+}

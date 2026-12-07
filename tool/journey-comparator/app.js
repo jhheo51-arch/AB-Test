@@ -419,80 +419,210 @@ function recordTaskLink(record, task) {
   return link;
 }
 
-function renderDecisionOverview() {
-  const recent = records[0];
-  el('home-total').textContent = '저장한 실험 ' + records.length + '개';
-  const rows = Array.from(el('dash-list').children);
-  const statusColors = ['#9bb4c9', '#d39441', '#285e97'];
-  let accumulated = 0;
-  const segments = [];
-  el('home-statuses').replaceChildren(...rolloutStatuses.map(([status, label]) => {
-    const link = document.createElement('a');
-    link.href = '?view=history&rollout=' + encodeURIComponent(status);
-    link.textContent = label;
-    const count = document.createElement('strong');
-    const total = rows.filter(row => row.dataset.rollout === status).length;
-    const start = accumulated;
-    accumulated += rows.length ? total / rows.length * 100 : 0;
-    const color = statusColors[segments.length];
-    segments.push(color + ' ' + start + '% ' + accumulated + '%');
-    link.style.setProperty('--status-color', color);
-    count.textContent = total + '개';
-    link.append(count);
-    return link;
-  }));
-  el('home-total').parentElement.style.background = rows.length ? 'conic-gradient(' + segments.join(',') + ')' : '#e1e7ee';
-  const tasksElement = el('next-tasks');
-  tasksElement.replaceChildren();
-  if (!recent) {
-    const row = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = '?case=test-drive-ebook-7';
-    link.textContent = '시승 사례로 체험하기';
-    row.append(link);
-    tasksElement.append(row);
-    return;
+const dashboardPresets = [
+  {id:'routine-win', title:'정기점검 / B안 승자', detail:'각 1,000명, 완료 A 120 / B 175명', hits:175},
+  {id:'routine-hold', title:'정기점검 / 판단 보류', detail:'각 1,000명, 완료 A 120 / B 122명', hits:122},
+  {id:'drive-review', title:'시승 / 확대 검토 가능', detail:'B안 완료 364명, 수신 철회 19명', preset:'review'},
+  {id:'drive-hold', title:'시승 / 최종 확대 보류', detail:'B안 완료 364명, 수신 철회 20명', preset:'hold'}
+];
+function homeNode(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function homeMetric(label,value) {
+  const node = homeNode('div',null,'home-metric');
+  node.append(homeNode('span',label),homeNode('strong',value));
+  return node;
+}
+function validWithdrawals(values) {
+  return ['A','B'].every(lane => String(values['withdraw'+lane] ?? '').trim() !== '' && Number.isSafeInteger(Number(values['withdraw'+lane])) && Number(values['withdraw'+lane])>=0 && Number(values['withdraw'+lane])<=Number(values['total'+lane]));
+}
+function readiness(record) {
+  if (!record) return [];
+  const {values,comparison} = evaluateRecord(record);
+  return [
+    {name:'A/B 집계',ok:Number.isFinite(comparison.expansionLower),target:'counts'},
+    {name:'사전 기준',ok:['sampleSize','minLift','maxOptOut'].every(key=>Number.isFinite(record.criteria?.[key])),target:'criteria'},
+    {name:'관측 확인',ok:record.counts?.complete===true,target:'ready'},
+    {name:'철회 집계',ok:hasGroupCounts(record)&&validWithdrawals(values),target:'withdrawal'},
+    {name:'자료 출처',ok:provenanceFields.every(field=>record.provenance?.[field.name]?.trim()),target:'source'}
+  ];
+}
+function homePresetButtons() {
+  return dashboardPresets.map(preset=>{
+    const button = homeNode('button',null,'preset-row');
+    button.type='button'; button.dataset.homePreset=preset.id;
+    button.append(homeNode('strong',preset.title),homeNode('span',preset.detail),homeNode('b','열기'));
+    button.addEventListener('click',()=>{
+      el('dashboard-detail').close();
+      if (preset.preset) {
+        openEbookCase();
+        document.querySelector('[data-ebook-preset='+preset.preset+']').click();
+      } else {
+        startNewExperiment(); el('example').click();
+        activeRecord.name='가상 정기점검 / '+(preset.hits===175?'B안 승자':'판단 보류');
+        activeRecord.criteria={sampleSize:1000,minLift:0.5,maxOptOut:2};
+        activeRecord.provenance={location:'가상 집계 / 30개 기능 검사 중 '+(preset.hits===175?'8':'9')+'번',period:'가상 28일 관측',owner:'체험 예시'};
+        showCriteria(activeRecord);
+        fillCounts({totalA:1000,hitsA:120,totalB:1000,hitsB:preset.hits,withdrawA:0,withdrawB:0},'sample');
+        drawPlan();
+        focusRecordSection('result');
+      }
+    });
+    return button;
+  });
+}
+function showDashboardDetail(title,nodes) {
+  el('dashboard-detail-title').textContent=title;
+  el('dashboard-detail-body').replaceChildren(...nodes);
+  el('dashboard-detail').showModal();
+}
+el('dashboard-detail-close').addEventListener('click',()=>el('dashboard-detail').close());
+el('home-evidence-more').addEventListener('click',()=>showDashboardRecords('실험별 전환율과 판정',dashboardRecords()));
+el('home-tasks-more').addEventListener('click',()=>{
+  const nodes=[homeNode('p','항목을 누르면 해당 조건에 해당하는 모든 실험을 볼 수 있습니다. 같은 실험이 여러 항목에 포함될 수 있습니다.')];
+  for(const category of dashboardAttention()) {
+    const button=homeNode('button',category.name+' '+category.items.length+'개');
+    button.onclick=()=>showDashboardRecords(category.name,category.items,category.target);nodes.push(button);
   }
-  const {rates, decision, rollout} = summarizeRecord(recent);
-  const {comparison, values} = evaluateRecord(recent);
-  const tasks = recordTasks(recent, comparison, values);
-  for (const task of tasks) {
-    const row = document.createElement('li');
-    row.append(recordTaskLink(recent, task));
-    tasksElement.append(row);
+  nodes.push(homeNode('h3','가상 집계로 체험'),...homePresetButtons());
+  showDashboardDetail('전체 실험의 확인할 항목',nodes);
+});
+let dashboardVerification;
+fetch('./verification.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+  dashboardVerification=data;
+  el('home-verification').textContent='검증 기록 '+data.checks.length+'개';
+}).catch(()=>{el('home-verification').textContent='검증 기록 보기';});
+el('home-verification').addEventListener('click',()=>{
+  const nodes=[homeNode('p','자동 기능 검사의 기록입니다. 캠페인 30건의 성과나 실제 사용자의 검증 결과는 아닙니다.')];
+  if(dashboardVerification){
+    nodes.push(homeNode('p','검사일 '+dashboardVerification.date+' / 최종 통과 '+dashboardVerification.checks.filter(c=>c.status==='PASS').length+' / '+dashboardVerification.checks.length));
+    for(const group of dashboardVerification.groups){
+      const checks=dashboardVerification.checks.filter(c=>group.ids.includes(c.id));
+      const section=homeNode('details');section.append(homeNode('summary',group.name+' '+checks.length+'개'));
+      const list=homeNode('ol');
+      for(const check of checks)list.append(homeNode('li',check.id+'. '+check.name+' — '+(check.status==='PASS'?'통과':check.status)));
+      section.append(list);nodes.push(section);
+    }
+    nodes.push(homeNode('p','2026-12-07 기능 검사 당시의 결과입니다. 이후 직접 설계와 한 페이지 PRD, 대시보드 변경은 별도 회귀 검사를 진행합니다.'));
   }
-  const minLift = recent.criteria?.minLift;
-  const benefits = Number.isFinite(comparison.expansionLower) && Number.isFinite(minLift)
-    ? '신뢰구간 하한 ' + signedPoints(comparison.expansionLower) + ' / 기준 ' + minLift + '%p'
-    : '집계와 사전 기준을 확인하세요.';
-  const guard = rollout[1].split('\n').find(line => line.startsWith('수신 철회 A안'));
-  const guardSummary = guard ? guard.slice(guard.indexOf('철회율 차이의')).replace('철회율 차이의 95% 신뢰구간 ', '').replace('허용 상한', '기준') : '';
-  const missingCriteria = ['sampleSize','minLift','maxOptOut'].some(key => !Number.isFinite(recent.criteria?.[key]));
-  const pendingSummary = !Number.isFinite(comparison.expansionLower) ? '배정 인원과 달성 인원을 입력하세요.'
-    : missingCriteria ? '실험 전에 정한 기준 3개를 기록하세요.'
-    : recent.counts?.complete !== true ? '무작위 배정과 관측 완료를 확인하세요.'
-    : rollout[1];
-  el('home-example').hidden = true;
-  el('evidence-heading').textContent = '최근 실험의 판정 근거';
-  el('home-context').textContent = '최근 실험 | ' + experimentName(recent);
-  el('home-verdict').textContent = Number.isFinite(comparison.expansionLower) ? decision + ' / ' + rollout[0] : '집계를 입력하면 판정할 수 있습니다.';
-  const reasons = el('home-reasons');
-  reasons.hidden = false;
-  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guardSummary : pendingSummary]].map(([label, text]) => {
-    const row = document.createElement('div');
-    const term = document.createElement('dt');
-    term.textContent = label;
-    const value = document.createElement('dd');
-    value.textContent = text;
-    row.append(term, value);
-    return row;
-  }));
-  const nextTask = !Number.isFinite(comparison.expansionLower) ? tasks[0] : {label:'결과 이어서 보기', target:'result'};
-  const next = recordTaskLink(recent, nextTask);
-  next.id = 'home-next';
-  next.className = 'home-action';
-  el('home-next').replaceWith(next);
+  const link=homeNode('a','실행 기록과 수정 이력 전체 보기');
+  link.href='https://github.com/jhheo51-arch/AB-Test/blob/main/tool/journey-comparator/QA-30.md';link.target='_blank';link.rel='noopener';nodes.push(link);
+  showDashboardDetail('30개 시나리오 검증 기록',nodes);
+});
 
+let dashboardDemo=false;
+function dashboardRecords() {
+  if(!dashboardDemo)return records;
+  return [
+    ['정기점검 / 확대 검토',175,0],['정기점검 / 철회 기준 초과',175,30],
+    ['정기점검 / 차이 불확실',122,0],['정기점검 / 집계 대기',null,null]
+  ].map(([name,hits,withdraw],i)=>({id:'preview-'+i,name,demo:true,preview:true,
+    inputs:{...sample},plan:samplePlan(),customer:'none',step:0,
+    criteria:{sampleSize:1000,minLift:0.5,maxOptOut:2},
+    provenance:{location:'대시보드 가상 체험',period:'가상 28일 관측',owner:'체험 예시'},
+    counts:{values:hits==null?{}:{totalA:1000,hitsA:120,totalB:1000,hitsB:hits,withdrawA:0,withdrawB:withdraw},source:'sample',complete:hits!=null}}));
+}
+el('dashboard-demo').addEventListener('click',()=>{dashboardDemo=!dashboardDemo;renderDecisionOverview();});
+function dashboardOpen(record,target='result') {
+  if(record.preview){
+    dashboardDemo=false;startNewExperiment();el('example').click();
+    activeRecord.name=record.name;activeRecord.criteria={...record.criteria};activeRecord.provenance={...record.provenance};
+    showCriteria(activeRecord);
+    if(hasGroupCounts(record))fillCounts(record.counts.values,'sample');
+    drawPlan();focusRecordSection(hasGroupCounts(record)?target:'counts');
+  }else{openRecord(record);focusRecordSection(target);}
+}
+function dashboardAttention(){
+  const all=dashboardRecords();
+  return [
+    {name:'집계 입력 필요',target:'counts',items:all.filter(r=>!hasGroupCounts(r))},
+    {name:'확대 보류 근거 확인',target:'result',items:all.filter(r=>evaluateRecord(r).rollout[0]==='최종 확대 보류')},
+    {name:'사전 기준 확인 필요',target:'criteria',items:all.filter(r=>!readiness(r)[1].ok)},
+    {name:'관측 완료 확인 필요',target:'ready',items:all.filter(r=>hasGroupCounts(r)&&!r.counts?.complete)},
+    {name:'수신 철회 집계 필요',target:'withdrawal',items:all.filter(r=>!readiness(r)[3].ok)},
+    {name:'자료 출처 입력 필요',target:'source',items:all.filter(r=>!readiness(r)[4].ok)}
+  ];
+}
+function dashboardRecordRow(record,detail=false,target='result'){
+  const summary=evaluateRecord(record), valid=hasGroupCounts(record);
+  const row=homeNode('button',null,'experiment-overview-row');row.type='button';row.dataset.recordId=record.id;
+  const name=homeNode('strong',experimentName(record));name.title=experimentName(record);
+  const rates=homeNode('span',valid?['A','B'].map(l=>l+' '+(100*Number(summary.values['hits'+l])/Number(summary.values['total'+l])).toFixed(2)+'%').join(' / '):'A — / B —');
+  const verdict=homeNode('small',summary.comparison.decision+' / '+summary.rollout[0]);
+  row.append(name,rates,verdict);
+  if(detail){
+    row.append(homeNode('p',(record.demo?'가상 예시 / ':'직접 입력 집계 / ')+(record.provenance?.period||'집계 기간 미입력')));
+    row.append(homeNode('p',['A','B'].map(l=>l+'안 달성 '+(summary.values['hits'+l]||'미입력')+'명 / 배정 '+(summary.values['total'+l]||'미입력')+'명').join(', ')));
+    row.append(homeNode('p',summary.rollout[1]));
+    row.append(homeNode('span',record.preview?'이 예시로 실험 시작하기':'실험 열기'));
+  }
+  row.onclick=()=>{el('dashboard-detail').close();dashboardOpen(record,target);};return row;
+}
+function showDashboardRecords(title,items,target='result'){
+  const nodes=[homeNode('p',(dashboardDemo?'가상 체험':'이 브라우저의 저장 기록')+' / '+items.length+'개. 실험별 기간과 목표가 다르므로 전환율을 합산하거나 순위를 매기지 않습니다.')];
+  if(!items.length)nodes.push(homeNode('p','해당하는 실험이 없습니다.'));
+  nodes.push(...items.map(r=>dashboardRecordRow(r,true,target)));
+  showDashboardDetail(title,nodes);
+}
+function renderDecisionOverview() {
+  const all=dashboardRecords(), summaries=all.map(evaluateRecord), n=all.length;
+  const completeCount=all.filter(hasGroupCounts).length;
+  el('dashboard-demo').textContent=dashboardDemo?'내 실험으로 돌아가기':'가상 4개로 둘러보기';
+  el('dashboard-demo').setAttribute('aria-pressed',String(dashboardDemo));
+  el('home-context').textContent=dashboardDemo?'가상 4개 체험 / 저장 기록과 별도':'이 브라우저에 저장한 전체 실험';
+  el('home-verdict').textContent='전체 실험 현황';
+  el('home-metrics').replaceChildren(
+    homeMetric('전체 실험',n+'개'),homeMetric('집계 입력 완료',completeCount+'개'),homeMetric('집계 입력 전',n-completeCount+'개'),
+    homeMetric('관측 확인',all.filter(r=>r.counts?.complete===true).length+'개'),
+    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),
+    homeMetric('가상 예시 포함',all.filter(r=>r.demo||['sample','sampleEdited'].includes(r.counts?.source)).length+'개'));
+  el('home-journeys').replaceChildren();
+  el('home-scope').textContent=dashboardDemo?'실제 성과가 아닙니다. 예시를 열기 전에는 기록에 저장하지 않습니다.':'실험 '+n+'개 기준 / 고객 수와 전환율은 서로 합산하지 않습니다.';
+  const next=homeNode('a',dashboardDemo?'가상 실험 4개 살펴보기':'전체 실험 기록 보기');next.id='home-next';next.className='home-action';next.href='?view=history';
+  if(dashboardDemo)next.onclick=e=>{e.preventDefault();showDashboardRecords('가상 실험 4개',all);};el('home-next').replaceWith(next);
+  el('evidence-heading').textContent='실험별 A/B 전환율';el('home-example').hidden=false;
+  el('dash-bars').replaceChildren(...all.slice(0,4).map(r=>dashboardRecordRow(r)));
+  if(!n)el('dash-bars').append(homeNode('p','저장한 실험이 없습니다. 가상 4개로 먼저 둘러보거나 새 실험을 설계하세요.','overview-empty'));
+  el('home-chart-note').textContent=n?'각 실험의 달성 인원 ÷ 배정 인원 / 최근 열어 본 순서':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
+  el('home-reasons').replaceChildren();el('home-reasons').hidden=true;
+  el('home-evidence-more').textContent='전체 '+n+'개와 판정 근거 보기';
+  el('decision-heading').textContent='전체 실험의 확대 상태';
+  el('portfolio-metrics').replaceChildren();el('home-total').textContent='저장한 실험 '+records.length+'개';
+  el('home-statuses').replaceChildren(...rolloutStatuses.map(([status,label],i)=>{
+    const items=all.filter((r,j)=>summaries[j].rollout[0]===status), total=items.length;
+    const link=homeNode('a');link.href='?view=history&rollout='+encodeURIComponent(status);
+    link.style.setProperty('--status-color',['#829bb1','#b9761c','#004587'][i]);
+    link.append(homeNode('span',label),homeNode('strong',total+'개'));
+    const track=homeNode('i',null,'status-track');track.style.setProperty('--share',n?total/n*100+'%':'0%');link.append(track);
+    if(dashboardDemo)link.onclick=e=>{e.preventDefault();showDashboardRecords(label,items);};return link;
+  }));
+  const distribution=rolloutStatuses.map(([status])=>summaries.filter(s=>s.rollout[0]===status).length);
+  const stops=[],colors=['#829bb1','#b9761c','#004587'];let angle=0;
+  distribution.forEach((count,i)=>{const end=angle+(n?count/n*360:0);stops.push(colors[i]+' '+angle+'deg '+end+'deg');angle=end;});
+  el('portfolio-donut').style.background=n?'conic-gradient('+stops.join(',')+')':'#e1e8ef';
+  el('portfolio-donut').setAttribute('aria-label',(dashboardDemo?'가상 실험 ':'저장 실험 ')+n+'개. '+rolloutStatuses.map(([,label],i)=>label+' '+distribution[i]+'개').join(', '));
+  el('donut-total').replaceChildren(homeNode('small',dashboardDemo?'가상 실험':'전체 실험'),homeNode('strong',n+'개'));
+  el('winner-counts').replaceChildren(...['A안 승자','B안 승자','판단 보류','결과 대기'].map(status=>{
+    const items=all.filter((r,j)=>summaries[j].comparison.decision===status);
+    const link=homeNode('a',status+' '+items.length+'개');link.href='?view=history&decision='+encodeURIComponent(status);
+    if(dashboardDemo)link.onclick=e=>{e.preventDefault();showDashboardRecords(status,items);};return link;
+  }));
+  el('portfolio-note').textContent='승자와 확대는 별도 판단입니다. 건수를 누르면 해당 실험을 봅니다.';
+  const attention=dashboardAttention();
+  el('winner-heading').textContent='입력 준비 현황';el('readiness-score').textContent='전체 '+n+'개 기준';
+  el('readiness-track').replaceChildren();el('readiness-track').hidden=true;
+  el('next-tasks').replaceChildren(...attention.filter(c=>c.target!=='result').sort((a,b)=>b.items.length-a.items.length).map(category=>{
+    const li=homeNode('li'),button=homeNode('button',null,'attention-bar');
+    button.append(homeNode('span',category.name),homeNode('strong',category.items.length+'개'));
+    const track=homeNode('i');track.style.setProperty('--share',n?category.items.length/n*100+'%':'0%');button.append(track);
+    button.type='button';button.onclick=()=>showDashboardRecords(category.name,category.items,category.target);
+    li.append(button);return li;
+  }));
+  el('home-presets').replaceChildren();el('home-presets').hidden=true;
+  el('home-tasks-more').textContent='전체 확인 항목과 예시';
 }
 
 function renderDashboard() {
@@ -627,27 +757,6 @@ function renderDashboard() {
   }));
   renderDecisionOverview();
   filterExperiments();
-}
-
-function renderCaseChart() {
-  for (const lane of ['A', 'B']) {
-    const total = ebookCase.counts['total' + lane];
-    const hits = ebookCase.counts['hits' + lane];
-    const percent = 100 * hits / total;
-    const row = document.createElement('div');
-    const label = document.createElement('p');
-    label.textContent = lane + '안　' + ebookCase[lane.toLowerCase()];
-    const number = document.createElement('strong');
-    number.textContent = percent.toFixed(2) + '%';
-    label.append(number);
-    const bar = document.createElement('meter');
-    bar.min = 0;
-    bar.max = 12;
-    bar.value = percent;
-    bar.setAttribute('aria-label', lane + '안 시승 완료율');
-    row.append(label, bar);
-    el('dash-bars').append(row);
-  }
 }
 
 function renderHistory() {
@@ -1180,7 +1289,7 @@ form.addEventListener('submit', async (event) => {
 
 if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
-renderCaseChart();
+
 const historyView = new URLSearchParams(location.search).get('view') === 'history';
 setCurrentNavigation(historyView ? 'rail-records' : 'rail-home');
 el('dashboard').classList.toggle('history-view', historyView);

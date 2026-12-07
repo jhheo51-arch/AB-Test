@@ -678,3 +678,245 @@ body > #history-status {margin:8px clamp(16px,4vw,64px);padding:12px 16px;backgr
 .manual-lanes h2 {font-size:1.25rem;margin:8px 0}
 .plan-purpose {padding:0 22px;color:#526477;line-height:1.7;max-width:750px}
 @media(max-width:650px){#manual-entry header {display:block}.manual-lanes {grid-template-columns:1fr}#manual-entry fieldset{padding:14px}}
+
+/* Four data-led areas. Compact summaries expand into accessible detail dialogs. */
+.site-brand {overflow:visible;width:165px;height:48px;display:flex;align-items:center}
+.site-brand svg {display:block;width:100%;height:100%;overflow:hidden}
+#dashboard:not(.history-view) .decision-card,#dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) #decision-overview {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:18px 22px;min-width:0;min-height:0}
+#dashboard:not(.history-view) .home-panel {background:#f8fafc}
+#dashboard .home-panel h2,#dashboard #decision-heading,#dashboard #winner-heading {font-size:1.05rem;padding:0 0 8px;margin:0;line-height:1.35}
+#dashboard #home-verdict {font-size:clamp(20px,1.85vw,28px);line-height:1.3;margin:0;text-wrap:balance}
+#home-context {margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.home-metrics,.portfolio-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.home-metric {display:flex;flex-direction:column;gap:8px;min-width:0;font-variant-numeric:tabular-nums}
+.home-metric span {font-size:.78rem;line-height:1.3}
+.home-metric strong {font-size:clamp(20px,1.8vw,28px);line-height:1.15;font-weight:750;letter-spacing:-.04em;white-space:nowrap}
+.decision-card .home-metric {padding:12px 0;border-top:1px solid #ffffff44;border-bottom:1px solid #ffffff44}
+.decision-card .home-metric span {color:#d2e4f5}
+#home-journeys {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#home-journeys p {display:flex;align-items:baseline;gap:8px;font-size:.85rem;line-height:1.45;margin:0}
+#home-journeys b {white-space:nowrap;color:#a8d6ff}
+#home-journeys span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dashboard #home-scope {font-size:.78rem;line-height:1.4;color:#d2e4f5;margin:4px 0}
+#dashboard #home-next {align-self:flex-start;margin:0;margin-top:auto;min-height:40px;padding:9px 14px}
+#dashboard #home-example #dash-bars {display:grid;grid-template-columns:1fr;gap:10px;margin:0}
+#dashboard #dash-bars p {display:flex;align-items:baseline;gap:12px;margin:0 0 5px;font-size:.88rem}
+#dashboard #dash-bars p small {color:#53677b;font-size:.8rem;margin-left:auto}
+#dashboard #dash-bars strong {min-width:5em;text-align:right;color:#123d62}
+#dashboard #dash-bars meter {display:block;width:100%;height:11px;margin:0;accent-color:#004587}
+meter::-webkit-meter-bar {background:#dde6ef;border:0;border-radius:3px}
+meter::-webkit-meter-optimum-value {background:#004587;border-radius:3px}
+.rate-row:first-child meter::-webkit-meter-optimum-value {background:#6c91b6}
+#home-chart-note {display:block;color:#526477;font-size:.76rem;line-height:1.45;margin-top:8px}
+#home-reasons {margin:0}
+#home-reasons div {display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:8px 0;font-size:.82rem;line-height:1.4;border-bottom:1px solid #dce5ed}
+#home-reasons dt {font-weight:650}
+#home-reasons dd {margin:0}
+#home-evidence-more {display:none}
+#dashboard #home-total {margin:0;font-size:.78rem;color:#526477}
+#dashboard .portfolio-metrics {margin:2px 0 6px}
+#dashboard .portfolio-metrics .home-metric {padding:0 0 10px;border-bottom:1px solid #dce5ed}
+#dashboard .portfolio-metrics strong {color:#004587}
+#dashboard #home-statuses {display:grid;grid-template-columns:1fr;gap:0}
+#dashboard #home-statuses a {position:relative;display:flex;justify-content:space-between;gap:8px;min-height:40px;padding:5px 0 10px;text-decoration:none;font-size:.88rem}
+#dashboard #home-statuses a:hover {background:#e6f0fa}
+#dashboard #home-statuses strong {font-size:1.1rem}
+.status-track {position:absolute;bottom:3px;left:0;right:0;height:3px;background:#e1e8ef}
+.status-track::after {content:'';display:block;background:var(--status-color);width:var(--share);height:100%}
+.winner-counts {display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #dce5ed;padding-top:8px}
+.winner-counts a {font-size:.78rem;color:#234c73;text-underline-offset:3px}
+.panel-caption {font-size:.75rem;color:#526477;margin:0;line-height:1.4}
+.panel-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel-heading h2 {flex:1}
+#readiness-score {font-size:.8rem;font-weight:700;color:#004587;white-space:nowrap}
+#readiness-track {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#readiness-track span {border-top:5px solid #dce5ed;padding-top:5px;font-size:.72rem;color:#526477;white-space:nowrap;text-align:center}
+#readiness-track .done {border-color:#004587;color:#004587}
+#next-tasks {margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0}
+#next-tasks li {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dce5ed;padding:0;gap:8px}
+#next-tasks a {font-size:.87rem;min-height:36px;text-decoration:none}
+#next-tasks li span {font-size:.74rem;color:#8b5609;white-space:nowrap}
+#next-tasks .task-done span {color:#50697d}
+#home-presets {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset-row {display:grid;grid-template-columns:1fr auto;gap:3px 12px;text-align:left;background:white;border:1px solid #d6e1ed;border-radius:7px;padding:9px 12px;color:#193d5c;min-height:48px;width:100%;cursor:pointer}
+.preset-row strong {font-size:.86rem;line-height:1.3}
+.preset-row span {font-size:.76rem;grid-column:1;line-height:1.35;color:#526477}
+.preset-row b {grid-column:2;grid-row:1/3;align-self:center;font-size:.8rem}
+.preset-row:hover {background:#e8f3ff;border-color:#7095b9}
+.panel-footer {display:flex;justify-content:space-between;gap:8px;margin-top:auto}
+.panel-footer button,.compact-detail {font-size:.78rem;font-weight:650;background:transparent;color:#004587;border:0;border-bottom:1px solid #c6d6e5;padding:8px 0;min-height:36px;border-radius:0;cursor:pointer}
+#dashboard-detail {width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #bccddd;border-radius:14px;color:#182f43}
+#dashboard-detail::backdrop {background:#142c4677}
+#dashboard-detail header {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:white;border-bottom:1px solid #dce5ed;z-index:1}
+#dashboard-detail h2 {font-size:1.25rem;margin:0}
+#dashboard-detail-body {padding:18px 22px;display:flex;flex-direction:column;gap:12px;font-size:.95rem;line-height:1.6}
+#dashboard-detail-body p,#dashboard-detail-body h3 {margin:0}
+#dashboard-detail-body dl div {border-bottom:1px solid #dce5ed;padding:10px 0}
+#dashboard-detail-body dd {margin:6px 0 0}
+#dashboard-detail-body > a {min-height:44px;display:flex;align-items:center}
+#dashboard-detail-body li {padding:5px 0}
+#dashboard-detail summary {min-height:44px;font-weight:700;cursor:pointer}
+#dashboard-detail button {min-height:44px}
+@media(min-width:791px) and (max-height:900px){
+ #dashboard .experiment-overview-row {padding:6px 0}
+ #dashboard:not(.history-view) .decision-card,#dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) #decision-overview {padding:12px 16px;gap:5px}
+ .home-metrics,.portfolio-metrics {margin:3px 0;gap:8px}.decision-card .home-metric {padding:7px 0}
+ #dashboard #home-verdict {font-size:22px}#home-journeys p {font-size:.78rem}
+ #home-reasons div {padding:5px 0}#dashboard #home-statuses a {min-height:32px}
+ .preset-row {min-height:40px;padding:4px 10px;gap:0 8px}.preset-row strong {font-size:.8rem}.preset-row span {font-size:.72rem}
+ #next-tasks a {min-height:30px}#dashboard #home-total {display:none}
+ #dashboard .portfolio-metrics .home-metric {padding-bottom:4px}
+ #dashboard #home-statuses a {min-height:32px;padding:4px 0 8px;line-height:1.2}
+ #home-presets .preset-row {min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+ #home-presets .preset-row b {display:none}
+ #next-tasks {display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+ #next-tasks a {font-size:.8rem;min-height:40px}
+}
+@media(max-width:790px){
+ #dashboard:not(.history-view) .decision-card,#dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) #decision-overview {padding:8px 12px;gap:3px}
+ #dashboard .home-panel h2,#dashboard #decision-heading,#dashboard #winner-heading {font-size:.91rem;padding:0;margin:0}
+ #home-context {font-size:.72rem}#dashboard #home-verdict {font-size:1.02rem;text-wrap:wrap}
+ .home-metrics,.portfolio-metrics {margin:2px 0;gap:8px}.home-metric {gap:2px}.home-metric span {font-size:.68rem}.home-metric strong {font-size:18px}
+ .decision-card .home-metric {padding:4px 0}#home-journeys,#dashboard #home-scope {display:none}
+ #dashboard #home-next {min-height:38px;padding:6px 12px;font-size:.82rem}
+ #home-reasons {display:none}#home-evidence-more {display:block;align-self:flex-start;min-height:38px;padding:5px 0;font-size:.75rem}
+ #dashboard #home-example #dash-bars {gap:5px}#dashboard #dash-bars p {font-size:.78rem;gap:6px;margin:0 0 2px}#dashboard #dash-bars p small {font-size:.71rem}
+ #dashboard #dash-bars meter {height:6px}#home-chart-note {font-size:.68rem;margin-top:4px;white-space:normal}
+ #dashboard #home-total {display:none}#dashboard .portfolio-metrics {margin:2px 0}#dashboard .portfolio-metrics .home-metric {padding:0;border:0}
+ #dashboard #home-statuses {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dashboard #home-statuses a {min-height:44px;flex-direction:column;gap:0;padding:3px 0 8px;align-items:flex-start;font-size:.68rem}
+ #dashboard #home-statuses strong {font-size:16px}#home-statuses strong::before {display:none}.winner-counts {display:none}#portfolio-note {display:none}.panel-caption {font-size:.65rem}
+ #readiness-score {font-size:.73rem}#readiness-track span {font-size:.65rem;padding-top:3px;border-top-width:3px}
+ #next-tasks li:not(:first-child) {display:none}#next-tasks a {min-height:44px;font-size:.8rem}
+ #home-presets {grid-template-columns:1fr 1fr;gap:6px}#home-presets .preset-row:nth-child(n+3) {display:none}#home-presets .preset-row span {display:none}
+ #home-presets .preset-row {padding:7px;min-height:44px;display:block}#home-presets .preset-row strong {font-size:.76rem}#home-presets .preset-row b {display:none}
+ .panel-footer button {font-size:.72rem;min-height:44px;padding:5px 0}.panel-footer {margin-top:auto}
+ #dashboard #home-example #dash-bars p {display:flex;gap:7px;align-items:baseline;line-height:1.25}
+ #dashboard #home-example #dash-bars p small {margin-left:auto}
+ #dashboard #home-example #dash-bars p strong {display:inline-block;font-size:.78rem}
+}
+@media(min-width:791px) and (max-height:700px){
+ #dashboard .experiment-overview-row:nth-child(n+3) {display:none}
+ #dashboard:not(.history-view) .decision-card,#dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) #decision-overview {padding:10px 14px;gap:4px}
+ #dashboard .home-panel h2,#dashboard #decision-heading,#dashboard #winner-heading {font-size:.95rem;padding-bottom:4px}
+ #home-journeys {display:none}#dashboard #home-verdict {font-size:20px}
+ .home-metric strong {font-size:22px}.home-metric {gap:3px}.home-metric span {font-size:.72rem}
+ #dashboard #home-example #dash-bars {gap:7px}#dashboard #dash-bars p {line-height:1.25;margin-bottom:3px}
+ #home-chart-note {margin-top:5px;line-height:1.3}
+ #home-reasons div {padding:3px 0;line-height:1.25;font-size:.78rem}
+ #dashboard #home-statuses {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #dashboard #home-statuses a {min-height:48px;flex-direction:column;align-items:flex-start;gap:2px;font-size:.75rem}
+ .winner-counts {padding-top:5px;gap:8px 12px}#portfolio-note {font-size:.71rem}
+ #home-presets .preset-row {min-height:57px}#next-tasks a {min-height:30px}
+ #readiness-track span {padding-top:3px;border-top-width:3px}.panel-footer button {min-height:32px;padding:5px 0}
+}
+
+/* The overview represents the whole portfolio, never a single selected experiment. */
+#dashboard #home-metrics {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:4px;align-content:start}
+#dashboard #home-journeys:empty,#dashboard #portfolio-metrics:empty,#dashboard #home-reasons:empty,#dashboard #home-presets:empty,#dashboard #readiness-track:empty {display:none}
+#dashboard #home-example #dash-bars {display:flex;flex-direction:column;gap:0}
+.experiment-overview-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;width:100%;padding:9px 0;text-align:left;background:transparent;border:0;border-bottom:1px solid #dbe4ec;border-radius:0;color:#17334f;cursor:pointer;min-height:44px;line-height:1.3}
+.experiment-overview-row:hover {background:#e7f0f8}
+.experiment-overview-row > strong {font-size:.87rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dashboard #dash-bars .experiment-overview-row > strong {min-width:0;text-align:left;font-size:.87rem}
+.experiment-overview-row > span {font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.experiment-overview-row > small {grid-column:1/-1;font-size:.76rem;color:#506477}
+.experiment-overview-row > p {grid-column:1/-1;font-size:.85rem;line-height:1.6;margin:0;white-space:pre-line}
+#dashboard-detail .experiment-overview-row > strong {white-space:normal}
+#dashboard #home-evidence-more {display:block;align-self:flex-start;margin-top:auto;min-height:40px}
+#dashboard #winner-counts {display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin-top:auto}
+#winner-counts a {display:flex;align-items:center;min-height:32px}
+#dashboard #next-tasks {display:flex;flex-direction:column;gap:0}
+#next-tasks button {background:transparent;text-align:left;flex:1;border:0;border-radius:0;min-height:44px;padding:4px 0;color:#214666;font-size:.9rem;cursor:pointer}
+#next-tasks strong {font-size:.9rem;color:#004587}
+#dashboard .overview-empty {font-size:.9rem;line-height:1.6;color:#526477;margin:10px 0}
+#dashboard-demo {min-height:40px;background:#eef4fa;color:#004587;border:1px solid #c8d8e7;border-radius:7px;padding:7px 12px;font-weight:650}
+#dashboard-demo[aria-pressed=true] {background:#fff4d9;border-color:#c18b24;color:#734f0a}
+@media(min-width:791px) and (max-height:900px){
+ #dashboard .experiment-overview-row:nth-child(n+4) {display:none}
+ #dashboard .decision-card .home-metric {padding:3px 0;gap:3px}
+ #dashboard .decision-card .home-metric strong {font-size:22px}
+}
+@media(min-width:791px) and (max-height:700px){
+ #dashboard #home-metrics {row-gap:3px}.decision-card .home-metric {padding:2px 0}
+ #dashboard .decision-card .home-metric {padding:1px 0;gap:1px}
+ #dashboard .decision-card .home-metric strong {font-size:20px}
+ #dashboard #home-scope {display:none}
+ #dashboard #home-next {min-height:32px;line-height:1.3;padding:6px 12px}
+ #dashboard .experiment-overview-row {min-height:38px;padding:4px 0;gap:2px 8px}
+ #dashboard .experiment-overview-row:nth-child(n+4) {display:none}
+ #dashboard #home-chart-note {display:none}
+ #dashboard #winner-counts {margin-top:4px}
+ #dashboard #next-tasks button {min-height:37px}
+}
+@media(max-width:790px){
+ .site-brand {width:142px;height:39px}
+ #dashboard .dash-heading {gap:5px;align-items:center}#dashboard .dash-heading h1 {font-size:1rem;white-space:nowrap}
+ #dashboard .dash-actions {gap:5px}#dashboard-demo {font-size:.68rem;padding:5px 6px;min-height:36px}
+ #dashboard .dash-primary {font-size:.72rem;padding:5px 7px;min-height:36px}
+ #dashboard #home-verdict {font-size:.93rem}#dashboard #home-metrics {row-gap:3px;margin:0}
+ #dashboard #home-verdict {display:none}
+ #dashboard .decision-card .home-metric {padding:2px 0;border-bottom:0;gap:1px}
+ #dashboard #home-next {min-height:30px;padding:3px 8px;font-size:.73rem}
+ #dashboard .home-metric strong {font-size:17px}#dashboard .home-metric span {font-size:.65rem}
+ #dashboard .experiment-overview-row {min-height:40px;padding:3px 0;gap:2px 8px}
+ #dashboard .experiment-overview-row:nth-child(n+3) {display:none}
+ #dashboard .experiment-overview-row > strong {font-size:.74rem}#dashboard .experiment-overview-row > span {font-size:.72rem}
+ #dashboard #dash-bars .experiment-overview-row > strong {font-size:.74rem}
+ #dashboard .experiment-overview-row > small {font-size:.66rem}
+ #dashboard #home-chart-note {display:none}#dashboard #home-evidence-more {font-size:.71rem;min-height:32px;padding:3px 0}
+ #dashboard #winner-counts {gap:0 12px;padding-top:3px;margin-top:0}
+ #dashboard #winner-counts a {font-size:.7rem;min-height:30px}
+ #dashboard #next-tasks li {display:flex}#dashboard #next-tasks li:nth-child(n+3) {display:none}
+ #dashboard #next-tasks button {font-size:.76rem;min-height:38px}#next-tasks strong {font-size:.78rem}
+ #dashboard .panel-footer button {font-size:.69rem;min-height:36px}
+ #dashboard .overview-empty {font-size:.78rem;margin:4px 0}
+}
+#dashboard #next-tasks button {min-height:32px}
+@media(min-width:791px) and (max-height:700px){#dashboard #next-tasks li:nth-child(n+4){display:none}}
+@media(max-width:790px){#dashboard #next-tasks button{min-height:38px}}
+/* Portfolio charts: current counts, with explicit zero state and clickable legends. */
+.portfolio-distribution {display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:24px;flex:1}
+#portfolio-donut {width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
+#donut-total {background:#f8fafc;border-radius:50%;width:76%;height:76%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#donut-total small {color:#526477;font-size:.73rem}#donut-total strong {font-size:26px;line-height:1.2;color:#143653}
+#dashboard .portfolio-distribution #home-statuses {display:flex;flex-direction:column;gap:5px}
+#dashboard .portfolio-distribution #home-statuses a {flex-direction:row;align-items:center;min-height:38px;padding:4px 0;font-size:.82rem;background:transparent}
+.portfolio-distribution .status-track {display:none}
+#dashboard #next-tasks .attention-bar {display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:6px 0;border:0;line-height:1.25;min-height:34px}
+.attention-bar > span {color:#214666;font-size:.8rem}
+.attention-bar > i {grid-column:1/-1;background:#e0e8f0;height:6px;border-radius:3px;overflow:hidden}
+.attention-bar > i::after {content:'';display:block;width:var(--share);height:100%;background:#3879b8;border-radius:3px}
+#dashboard #next-tasks li {border:0}
+#dashboard #next-tasks li:nth-child(n) {display:flex}
+@media(min-width:791px) and (max-height:700px){
+ .portfolio-distribution {grid-template-columns:100px minmax(0,1fr);gap:18px}
+ #portfolio-donut {width:100px;height:100px}
+ #dashboard #winner-counts {display:none}
+ #dashboard #next-tasks .attention-bar {min-height:25px;padding:3px 0;gap:2px 8px}
+ .attention-bar > span {font-size:.73rem}.attention-bar > i {height:4px}
+}
+@media(max-width:790px){
+ .portfolio-distribution {grid-template-columns:88px minmax(0,1fr);gap:16px;flex:none}
+ #portfolio-donut {width:88px;height:88px}#donut-total strong {font-size:22px}#donut-total small {font-size:.62rem}
+ #dashboard .portfolio-distribution #home-statuses {gap:0}
+ #dashboard .portfolio-distribution #home-statuses a {font-size:.72rem;min-height:30px;padding:2px 0}
+ #dashboard .portfolio-distribution #home-statuses strong {font-size:.8rem}
+ #dashboard #winner-counts {display:none}
+ #dashboard #portfolio-note {display:block;font-size:.63rem}
+ #dashboard #next-tasks li:nth-child(n+4) {display:none}
+ #dashboard #next-tasks .attention-bar {min-height:24px;padding:2px 0;gap:2px 8px}
+ .attention-bar > span {font-size:.7rem}.attention-bar > i {height:4px}
+}
+@media(min-width:791px){
+ #dashboard #next-tasks .attention-bar {padding:3px 0;min-height:30px}
+ .portfolio-distribution {grid-template-columns:120px minmax(0,1fr)}#portfolio-donut {width:120px;height:120px}
+ #dashboard #winner-counts a {min-height:26px}
+}
+@media(min-width:791px) and (max-height:700px){
+ #dashboard #next-tasks .attention-bar {min-height:23px;padding:1px 0}
+ .portfolio-distribution {grid-template-columns:100px minmax(0,1fr)}#portfolio-donut {width:100px;height:100px}
+}
+#dashboard #next-tasks .attention-bar > span {color:#214666}
+@media(min-width:791px) and (max-height:700px){
+ #dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard:not(.history-view) #decision-overview {gap:3px}
+}

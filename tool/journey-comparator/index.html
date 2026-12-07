@@ -26,7 +26,7 @@
 
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="site-brand" href="./" aria-label="AB Journey Lab 홈"><img src="ab-journey-lab.png" alt="AB Journey Lab"></a>
+    <a class="site-brand" href="./" aria-label="AB Journey Lab 홈"><svg viewBox="280 270 1240 340" role="img" aria-label="AB Journey Lab"><image href="ab-journey-lab.png" width="1774" height="887" filter="url(#brand-blue)"/></svg></a>
     <nav class="site-nav" aria-label="주 메뉴">
       <a id="rail-home" href="./">대시보드</a>
       <a id="rail-design" href="./#studio">새 실험</a>
@@ -53,24 +53,36 @@
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
   <div class="dash-heading"><div><h1 id="dashboard-title" >실험 대시보드</h1></div>
-    <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
+    <div class="dash-actions"><button id="dashboard-demo" type="button" aria-pressed="false">가상 4개로 둘러보기</button><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
   <article class="dash-overview decision-card">
     <p id="home-context">가상 시승 사례 · 배정 후 28일</p>
     <h2 id="home-verdict">어떤 안내가 시승 완료로 이어질까요?</h2>
+    <div id="home-metrics" class="home-metrics"></div>
+    <div id="home-journeys"></div>
+    <p id="home-scope" class="home-scope"></p>
     <a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a>
   </article>
   <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">시승 사례의 완료율</h2>
-    <div id="home-example"><div id="dash-bars"></div><small>배정 고객 기준 · 28일 관측 · 눈금 0~12%</small></div>
+    <div id="home-example"><div id="dash-bars"></div><small id="home-chart-note"></small></div>
     <dl id="home-reasons" hidden></dl>
+    <button id="home-evidence-more" class="compact-detail" type="button">판정 근거 자세히</button>
   </section>
   <section id="decision-overview" class="home-panel" aria-labelledby="decision-heading">
-    <h2 id="decision-heading">전체 실험의 확대 상태</h2><div class="rollout-ring"><p id="home-total"></p></div>
-    <div id="home-statuses"></div>
+    <h2 id="decision-heading">전체 실험의 확대 상태</h2>
+    <div class="portfolio-metrics" id="portfolio-metrics"></div>
+    <p id="home-total"></p>
+    <div class="portfolio-distribution"><div id="portfolio-donut" role="img"><span id="donut-total"></span></div><div id="home-statuses"></div></div>
+    <div id="winner-counts" class="winner-counts"></div>
+    <p id="portfolio-note" class="panel-caption"></p>
   </section>
   <section class="home-panel winner-panel" aria-labelledby="winner-heading">
-    <h2 id="winner-heading">다음 할 일</h2><ul id="next-tasks"></ul>
+    <div class="panel-heading"><h2 id="winner-heading">다음 할 일</h2><span id="readiness-score"></span></div>
+    <div id="readiness-track"></div>
+    <ul id="next-tasks"></ul>
+    <div id="home-presets"></div>
+    <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">검증 기록 보기</button></div>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="history-tools">
@@ -294,6 +306,10 @@
 </main>
 </div>
 </div>
+<dialog id="dashboard-detail" aria-labelledby="dashboard-detail-title">
+  <header><h2 id="dashboard-detail-title"></h2><button id="dashboard-detail-close" type="button">닫기</button></header>
+  <div id="dashboard-detail-body"></div>
+</dialog>
 <dialog id="plan-preview" aria-labelledby="plan-name">
   <header><p>실험 계획서 (PRD)</p><h2 id="plan-name"></h2><button type="button" id="plan-close" aria-label="미리보기 닫기">닫기</button></header>
   <p class="plan-purpose">실행 담당자와 계획을 맞추는 문서입니다. PDF는 A4 1쪽 요약이며, 긴 설명의 전체 내용은 Markdown에 보존됩니다. 실제 발송과 추출은 사용 중인 CRM에서 진행하세요.</p>
