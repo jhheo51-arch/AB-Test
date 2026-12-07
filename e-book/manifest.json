@@ -22,9 +22,9 @@
     "assets/reader-serif.woff2": "c1c3562015b415f650345dd11ea1867cc848358adcc8285d5c42d9a976a08448",
     "assets/reader-tools.css": "a7146062ccaec67b5d3b10434b3416955e69788f1214597739aad41c714dcddd",
     "assets/reader-tools.js": "62a0f13e84435cb4b3b8d8b5af0f1fa0a6141644414188e8f0c12f2a49d0830f",
-    "ebook.html": "726f8eaccc1ac76be825466420e5fb8a62123512d607f8f51d9c6c4ff862da7a",
+    "ebook.html": "b2d77ce3470b4ca9a590fe2464737cddd85cf41a9d72910bbb068c4cbffdc050",
     "ebook.md": "63e904503a6216b2d299ae0c8b921df15284ea25f770eefc1ad869f0e7adb986",
-    "ebook.pdf": "aae7cdb6b6ef52ed51597cdd2f95826e1ff5283c5c4444024245ee51350518e2",
+    "ebook.pdf": "5f571299550d0ecb2a0077c1820ff73d9e5bd34e0e5b1180bffcb0934c5b9638",
     "figures/campaign_path.svg": "f25df2d3e1fd520dcbde8c5e1a3093b23e4238a36e556b2fc5fb685424b88e2c",
     "figures/capacity.svg": "04b17a101e9fe97f2c3f92c56415c16235d1d49074aa676bd165de78ab14be26",
     "figures/decision_record.svg": "12d1ce7e5771ad87eca16c95b4c4e54a462f7278504713f9b0206eea7bc79296",
@@ -44,7 +44,7 @@
     "record.pdf": "65219a5c54b74f32087b39957eda77c5ec8c414f0da5ec30d3ee895142f2d7aa",
     "vocabulary.html": "81de78572d6c23ac2e6f36bdb1c26b541a7008e440ca903c781ad9be00bd1abe",
     "vocabulary.pdf": "165ac3e55949a9cc16700f869adb5d3e75250bcc947eb3037e123239ec3315cd",
-    "print.html": "4f7e469f683fde9fecc4a0091d5e965c605ca3b20b25b7b809a58de8842eb593"
+    "print.html": "e59f31c40a49d5eaececaf99ede16dea7600367e175481e362a5a65c0106ff4f"
   },
   "limits": [
     "Current file integrity, not a new statistical or human review",
