@@ -1,0 +1,472 @@
+{
+  "url": "https://ab-journey-preview.jhheo5163.workers.dev/",
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "case-001",
+      "name": "정기점검 / 재안내 시점",
+      "scenario": "확대 검토",
+      "winner": "B안 승자",
+      "rollout": "확대 검토 가능",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-002",
+      "name": "정기점검 / 예약 동선",
+      "scenario": "차이 불확실",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-003",
+      "name": "정기점검 / 예약 시간 정보",
+      "scenario": "철회 증가",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-004",
+      "name": "정기점검 / 안내 강조점",
+      "scenario": "A안 우세",
+      "winner": "A안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-005",
+      "name": "정기점검 / 제목 표현",
+      "scenario": "집계 전",
+      "winner": "결과 대기",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-006",
+      "name": "시승 / 메시지 강조점",
+      "scenario": "개선폭 미달",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-007",
+      "name": "시승 / 신청 단계",
+      "scenario": "관측 중",
+      "winner": "판단 보류",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-008",
+      "name": "시승 / 예약 확인",
+      "scenario": "표본 미달",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-009",
+      "name": "시승 / 재안내 시점",
+      "scenario": "철회 미입력",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-010",
+      "name": "시승 / 체험 정보",
+      "scenario": "기준 미설정",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-011",
+      "name": "온라인 쇼핑 / 재안내 시점",
+      "scenario": "확대 검토",
+      "winner": "B안 승자",
+      "rollout": "확대 검토 가능",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-012",
+      "name": "온라인 쇼핑 / 상품 정보",
+      "scenario": "차이 불확실",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-013",
+      "name": "온라인 쇼핑 / 버튼 문구",
+      "scenario": "철회 증가",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-014",
+      "name": "온라인 쇼핑 / 배송 정보",
+      "scenario": "A안 우세",
+      "winner": "A안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-015",
+      "name": "온라인 쇼핑 / 메시지 제목",
+      "scenario": "집계 전",
+      "winner": "결과 대기",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-016",
+      "name": "콘텐츠 구독 / 종료 알림",
+      "scenario": "개선폭 미달",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-017",
+      "name": "콘텐츠 구독 / 혜택 표현",
+      "scenario": "관측 중",
+      "winner": "판단 보류",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-018",
+      "name": "콘텐츠 구독 / 가격 표현",
+      "scenario": "표본 미달",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-019",
+      "name": "콘텐츠 구독 / 버튼 문구",
+      "scenario": "철회 미입력",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-020",
+      "name": "콘텐츠 구독 / 설명 순서",
+      "scenario": "기준 미설정",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-021",
+      "name": "업무용 소프트웨어 / 온보딩 방식",
+      "scenario": "확대 검토",
+      "winner": "B안 승자",
+      "rollout": "확대 검토 가능",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-022",
+      "name": "업무용 소프트웨어 / 도움말 형식",
+      "scenario": "차이 불확실",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-023",
+      "name": "업무용 소프트웨어 / 재안내 시점",
+      "scenario": "철회 증가",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-024",
+      "name": "업무용 소프트웨어 / 시작 템플릿",
+      "scenario": "A안 우세",
+      "winner": "A안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-025",
+      "name": "업무용 소프트웨어 / 상담 요청",
+      "scenario": "집계 전",
+      "winner": "결과 대기",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-026",
+      "name": "온라인 교육 / 학습 안내",
+      "scenario": "개선폭 미달",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-027",
+      "name": "온라인 교육 / 재안내 시점",
+      "scenario": "관측 중",
+      "winner": "판단 보류",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-028",
+      "name": "온라인 교육 / 목표 표현",
+      "scenario": "표본 미달",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-029",
+      "name": "온라인 교육 / 버튼 문구",
+      "scenario": "철회 미입력",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-030",
+      "name": "온라인 교육 / 학습 시간",
+      "scenario": "기준 미설정",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-031",
+      "name": "호텔 예약 / 정보 강조",
+      "scenario": "확대 검토",
+      "winner": "B안 승자",
+      "rollout": "확대 검토 가능",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-032",
+      "name": "호텔 예약 / 취소 안내",
+      "scenario": "차이 불확실",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-033",
+      "name": "호텔 예약 / 후속 알림",
+      "scenario": "철회 증가",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-034",
+      "name": "호텔 예약 / 지역 정보",
+      "scenario": "A안 우세",
+      "winner": "A안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-035",
+      "name": "호텔 예약 / 예약 버튼",
+      "scenario": "집계 전",
+      "winner": "결과 대기",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-036",
+      "name": "멤버십 매장 / 혜택 안내",
+      "scenario": "개선폭 미달",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-037",
+      "name": "멤버십 매장 / 상품 소개",
+      "scenario": "관측 중",
+      "winner": "판단 보류",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-038",
+      "name": "멤버십 매장 / 매장 정보",
+      "scenario": "표본 미달",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-039",
+      "name": "멤버십 매장 / 재안내 시점",
+      "scenario": "철회 미입력",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-040",
+      "name": "멤버십 매장 / 제목 문구",
+      "scenario": "기준 미설정",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-041",
+      "name": "기업 상담 / 상담 안내",
+      "scenario": "확대 검토",
+      "winner": "B안 승자",
+      "rollout": "확대 검토 가능",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-042",
+      "name": "기업 상담 / 일정 선택",
+      "scenario": "차이 불확실",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-043",
+      "name": "기업 상담 / 후속 연락",
+      "scenario": "철회 증가",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-044",
+      "name": "기업 상담 / 자료 구성",
+      "scenario": "A안 우세",
+      "winner": "A안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-045",
+      "name": "기업 상담 / 제목 표현",
+      "scenario": "집계 전",
+      "winner": "결과 대기",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-046",
+      "name": "행사와 커뮤니티 / 참여 안내",
+      "scenario": "개선폭 미달",
+      "winner": "B안 승자",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-047",
+      "name": "행사와 커뮤니티 / 길 안내",
+      "scenario": "관측 중",
+      "winner": "판단 보류",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-048",
+      "name": "행사와 커뮤니티 / 사전 알림",
+      "scenario": "표본 미달",
+      "winner": "판단 보류",
+      "rollout": "최종 확대 보류",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-049",
+      "name": "행사와 커뮤니티 / 참여 버튼",
+      "scenario": "철회 미입력",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    },
+    {
+      "id": "case-050",
+      "name": "행사와 커뮤니티 / 준비 안내",
+      "scenario": "기준 미설정",
+      "winner": "B안 승자",
+      "rollout": "최종 판단 대기",
+      "status": "PASS",
+      "restored": true
+    }
+  ],
+  "errors": [],
+  "designRequests": [],
+  "pdfs": [
+    {
+      "case": "case-001",
+      "pages": 1
+    },
+    {
+      "case": "case-005",
+      "pages": 1
+    },
+    {
+      "case": "case-050",
+      "pages": 1
+    }
+  ]
+}

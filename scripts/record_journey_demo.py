@@ -10,10 +10,12 @@ from playwright.sync_api import sync_playwright, expect
 parser=argparse.ArgumentParser()
 parser.add_argument('--output',type=Path,required=True)
 parser.add_argument('--quick',action='store_true')
+parser.add_argument('--manual-only',action='store_true',help='Record direct design without depending on Gemini availability')
 args=parser.parse_args()
 out=args.output.resolve(); out.mkdir(parents=True,exist_ok=True)
 base='https://ab-journey-preview.jhheo5163.workers.dev/'
 timeline=[]; checks={}; errors=[]
+expect.set_options(timeout=30000)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='msedge')
     options={} if args.quick else {'record_video_dir':str(out/'raw'),'record_video_size':{'width':1600,'height':900}}
@@ -67,43 +69,52 @@ with sync_playwright() as pw:
         viewer=out/'PRD_파일미리보기.html'
         viewer.write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><title>내려받은 PRD 파일</title><style>body{margin:0;background:#edf1f5;font-family:Arial,sans-serif}header{height:44px;background:#17374f;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:18px}main{text-align:center;padding:12px}img{height:820px;box-shadow:0 4px 20px #132a4133}</style><header><span>내려받은 PDF 파일 미리보기</span><span>1 / 1 페이지</span></header><main><img alt="실제 다운로드한 PRD 한 페이지" src="data:image/png;base64,'+base64.b64encode(raw).decode()+'"></main></html>',encoding='utf8')
         saved=page.url;page.goto(viewer.as_uri());return saved
-    page.goto(base);page.evaluate('document.fonts.ready')
+    page.goto(base,wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
     expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
     assert page.evaluate("localStorage.getItem('journey-comparator.history.v1')") is None
-    mark('기록이 없는 화면에서 새 실험을 만듭니다','첫 번째 경로는 Gemini 설계입니다. 이후 직접 작성하는 경로도 보여드립니다.',4)
-    click('#dash-start')
-    expect(page.locator('#situation')).to_have_value('')
-    mark('상황과 비교할 두 안을 직접 입력합니다','정기점검 예약을 늘리기 위해, 재안내 시점만 다르게 비교합니다.',3)
-    fill('#situation','가상 정기점검 캠페인입니다. 예약을 늘리고 싶어요. A안은 첫 안내 다음 날, B안은 이틀 뒤 미예약 고객에게만 재안내합니다. 배정 후 28일 내 예약 완료율과 수신 철회율을 봅니다.')
-    mark('A안은 다음 날, B안은 이틀 뒤 재안내합니다','공개 또는 가상 입력의 전송에 동의한 뒤 설계를 요청합니다.',3)
-    page.locator('#consent').check()
-    expect(page.locator('#generate')).to_be_enabled(timeout=30000)
-    mark('Gemini에 실제 설계를 요청합니다','응답을 받으면 두 여정과 필요한 집계를 함께 검토합니다.',0.5)
-    with page.expect_response('**/api/design',timeout=60000) as received:click('#generate')
-    response=received.value
-    assert response.ok,f'Gemini HTTP {response.status}: {response.json().get("message","")}'
-    expect(page.locator('#source')).to_have_text('Gemini 설계',timeout=30000)
-    expect(page.locator('#path-a li')).to_have_count(4);expect(page.locator('#path-b li')).to_have_count(4)
-    expect(page.locator('#verdict')).to_have_text('결과 대기')
-    checks['Gemini']={'a':page.locator('#path-a').inner_text(),'b':page.locator('#path-b').inner_text(),'verdict':page.locator('#verdict').inner_text()}
-    focus('#workspace')
-    mark('설계가 생겼지만, 아직 승자는 정하지 않습니다','두 여정의 시작, 대기, 조건과 다음 행동을 확인합니다. 집계가 없으므로 결과 대기입니다.',5)
-    focus('#criteria-form');criteria(1000,0.5,2)
-    mark('실험 전에 정할 기준을 기록합니다','가상 예시로 각 안 1,000명, 최소 개선폭 0.5%p, 철회 허용 상한 2%p를 저장합니다.',5)
-    focus('#data-list')
-    mark('배정 명부와 예약 기록에서 집계를 준비합니다','같은 고객과 관측 기간을 기준으로 배정 인원, 예약 완료 인원과 수신 철회 인원을 셉니다.',5)
-    provenance('가상 정기점검 배정/예약/수신 철회 집계표')
-    mark('원본 자료 위치와 추출 이력을 남깁니다','실제 캠페인에서는 CRM에서 발송하고 관측을 마친 뒤, 출처가 있는 집계를 가져옵니다.',5)
-    focus('#counts')
-    mark('이제 관측을 마친 상황의 가상 집계를 넣습니다','A안은 1,000명 중 120명, B안은 1,000명 중 175명입니다. 실제 고객 자료는 아닙니다.',2)
-    counts(1000,120,1000,175,0,0)
-    expect(page.locator('#verdict')).to_have_text('B안 승자')
-    expect(page.locator('#general-rollout-status')).to_have_text('확대 검토 가능')
-    focus('#verdict-card')
-    mark('입력한 집계로 B안 승자와 확대 조건을 확인합니다','전환율은 A안 12%, B안 17.5%입니다. 이 가상 조건에서는 확대 검토가 가능합니다.',6)
-    checks['aiOutcome']=page.locator('#verdict-card').inner_text()
-    click('#rail-home');expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
-    mark('작성한 실험은 대시보드에서 이어서 봅니다','설계와 집계, 기준을 이 브라우저에 저장합니다. 다음은 Gemini 없이 직접 만드는 방법입니다.',4)
+    mark('기록이 없는 화면에서 새 실험을 만듭니다','50개 가상 사례를 둘러본 뒤, 빈 양식부터 직접 설계하고 PRD와 결과를 만들어 보겠습니다.',4)
+    expect(page.locator('#case-library')).to_be_enabled()
+    click('#case-library');expect(page.locator('#case-result-count')).to_have_text('50 / 50개')
+    mark('50개 가상 캠페인에서 내 업무와 가까운 사례를 찾습니다','10개 분야의 여정, 집계와 예상 판정을 준비했습니다. 실제 캠페인 성과는 아닙니다.',5)
+    page.locator('#case-category').select_option('정기점검');expect(page.locator('#case-result-count')).to_have_text('5 / 50개')
+    mark('분야와 판정으로 사례를 좁혀 볼 수 있습니다','사례를 열면 내 실험에 복사됩니다. 여기서는 빈 화면부터 새로 만들어 보겠습니다.',5)
+    page.keyboard.press('Escape');click('#dashboard-demo');expect(page.locator('#home-metrics strong').first).to_have_text('50개')
+    mark('대시보드는 최근 한 건이 아닌 전체 실험을 집계합니다','가상 50개 현황과 확대 상태를 봅니다. 오른쪽 아래 30개 검증 이력은 별도 기능 검사 기록입니다.',6)
+    click('#dashboard-demo');expect(page.locator('#home-metrics strong').first).to_have_text('0개')
+    if not args.manual_only:
+        click('#dash-start')
+        expect(page.locator('#situation')).to_have_value('')
+        mark('상황과 비교할 두 안을 직접 입력합니다','정기점검 예약을 늘리기 위해, 재안내 시점만 다르게 비교합니다.',3)
+        fill('#situation','가상 정기점검 캠페인입니다. 예약을 늘리고 싶어요. A안은 첫 안내 다음 날, B안은 이틀 뒤 미예약 고객에게만 재안내합니다. 배정 후 28일 내 예약 완료율과 수신 철회율을 봅니다.')
+        mark('A안은 다음 날, B안은 이틀 뒤 재안내합니다','공개 또는 가상 입력의 전송에 동의한 뒤 설계를 요청합니다.',3)
+        page.locator('#consent').check()
+        expect(page.locator('#generate')).to_be_enabled(timeout=30000)
+        mark('Gemini에 실제 설계를 요청합니다','응답을 받으면 두 여정과 필요한 집계를 함께 검토합니다.',0.5)
+        with page.expect_response('**/api/design',timeout=60000) as received:click('#generate')
+        response=received.value
+        assert response.ok,f'Gemini HTTP {response.status}: {response.json().get("message","")}'
+        expect(page.locator('#source')).to_have_text('Gemini 설계',timeout=30000)
+        expect(page.locator('#path-a li')).to_have_count(4);expect(page.locator('#path-b li')).to_have_count(4)
+        expect(page.locator('#verdict')).to_have_text('결과 대기')
+        checks['Gemini']={'a':page.locator('#path-a').inner_text(),'b':page.locator('#path-b').inner_text(),'verdict':page.locator('#verdict').inner_text()}
+        focus('#workspace')
+        mark('설계가 생겼지만, 아직 승자는 정하지 않습니다','두 여정의 시작, 대기, 조건과 다음 행동을 확인합니다. 집계가 없으므로 결과 대기입니다.',5)
+        focus('#criteria-form');criteria(1000,0.5,2)
+        mark('실험 전에 정할 기준을 기록합니다','가상 예시로 각 안 1,000명, 최소 개선폭 0.5%p, 철회 허용 상한 2%p를 저장합니다.',5)
+        focus('#data-list')
+        mark('배정 명부와 예약 기록에서 집계를 준비합니다','같은 고객과 관측 기간을 기준으로 배정 인원, 예약 완료 인원과 수신 철회 인원을 셉니다.',5)
+        provenance('가상 정기점검 배정/예약/수신 철회 집계표')
+        mark('원본 자료 위치와 추출 이력을 남깁니다','실제 캠페인에서는 CRM에서 발송하고 관측을 마친 뒤, 출처가 있는 집계를 가져옵니다.',5)
+        focus('#counts')
+        mark('이제 관측을 마친 상황의 가상 집계를 넣습니다','A안은 1,000명 중 120명, B안은 1,000명 중 175명입니다. 실제 고객 자료는 아닙니다.',2)
+        counts(1000,120,1000,175,0,0)
+        expect(page.locator('#verdict')).to_have_text('B안 승자')
+        expect(page.locator('#general-rollout-status')).to_have_text('확대 검토 가능')
+        focus('#verdict-card')
+        mark('입력한 집계로 B안 승자와 확대 조건을 확인합니다','전환율은 A안 12%, B안 17.5%입니다. 이 가상 조건에서는 확대 검토가 가능합니다.',6)
+        checks['aiOutcome']=page.locator('#verdict-card').inner_text()
+        click('#rail-home');expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
+        mark('작성한 실험은 대시보드에서 이어서 봅니다','설계와 집계, 기준을 이 브라우저에 저장합니다. 다음은 Gemini 없이 직접 만드는 방법입니다.',4)
     phase='manual'
     click('#dash-start');click('#manual-start')
     expect(page.locator('#manual-design [name=name]')).to_have_value('')
@@ -157,11 +168,14 @@ with sync_playwright() as pw:
     page.goto(saved,wait_until='domcontentloaded');expect(page.locator('#withdraw-b')).to_have_value('20',timeout=30000)
     page.reload(wait_until='domcontentloaded');expect(page.locator('#withdraw-b')).to_have_value('20',timeout=30000)
     click('#rail-home');expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
-    expect(page.locator('#home-verdict')).to_contain_text('최종 확대 보류')
-    mark('다시 열어도 설계와 집계, 판단이 이어집니다','Gemini로 시작해도, 직접 PRD로 시작해도 같은 집계와 기준으로 결과를 검토합니다.',6)
+    expect(page.locator('#home-metrics strong').first).to_have_text('1개' if args.manual_only else '2개')
+    expect(page.locator('#home-statuses')).to_contain_text('확대 보류1개')
+    mark('다시 열어도 설계와 집계, 판단이 이어집니다','설계와 기준, 집계가 함께 저장됩니다. 전체 실험의 상태와 필요한 작업을 대시보드에서 확인합니다.',6)
+    click('.nav-book');expect(page.locator('nav.single')).to_contain_text('96쪽')
+    mark('전자책에서 판단의 배경과 방법을 함께 살펴봅니다','최신 본책은 96쪽입니다. 도구에서 실행하고, 책에서 기준과 사례를 다시 확인합니다.',5)
     timeline[-1]['end']=time.monotonic()-started
     assert not errors,errors
-    assert len([r for r in requests if r['phase']=='ai'])==1
+    assert len([r for r in requests if r['phase']=='ai'])==(0 if args.manual_only else 1)
     assert not [r for r in requests if r['phase']=='manual']
     checks['requests']=requests;checks['pdfPages']=pdf_pages
     context.close()

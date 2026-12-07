@@ -25,6 +25,7 @@ STATIC = {
     '/pdfmake-LICENSE.txt': ('pdfmake-LICENSE.txt', 'text/plain'),
     '/app.js': ('app.js', 'text/javascript'),
     '/verification.json': ('verification.json', 'application/json'),
+    '/cases.json': ('cases.json', 'application/json'),
 }
 TEXT = {'type': 'string'}
 STEPS = {'type': 'array', 'items': TEXT, 'minItems': 4, 'maxItems': 4}

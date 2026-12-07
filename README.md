@@ -149,3 +149,7 @@ python scripts/refresh_project_status.py
 ```
 
 첫 명령은 최신본 해시와 상대 링크를 검사하고 두 번째는 그 결과로 [현재 상태](PROJECT_STATUS.json)를 갱신합니다. 이전 제작 스크립트는 로컬 보관 입력이 필요하므로 새 clone에서 바로 재생성할 수 있다고 가정하지 않습니다. [실행 범위](scripts/README.md), [프로젝트 요약](PROJECT_SUMMARY.md)
+
+### 50개 가상 캠페인으로 체험하기
+
+[AB Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)의 **50개 가상 사례**에서 업무에 맞는 여정을 고르세요. 선택한 사례는 내 실험에 복사되며 집계와 판단을 저장하고 복원합니다. [50개 사례별 검사 결과](tool/journey-comparator/QA-CASES-50.md)에 검증 범위와 사용 제한을 기록했습니다. 30개 기능 검사 이력과 50개 가상 캠페인은 구분합니다.

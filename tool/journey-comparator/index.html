@@ -26,13 +26,13 @@
 
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="site-brand" href="./" aria-label="AB Journey Lab 홈"><svg viewBox="280 270 1240 340" role="img" aria-label="AB Journey Lab"><image href="ab-journey-lab.png" width="1774" height="887" filter="url(#brand-blue)"/></svg></a>
+    <a class="site-brand" href="./" aria-label="AB Journey Lab 홈"><svg viewBox="250 230 1300 430" role="img" aria-label="AB Journey Lab"><image href="ab-journey-lab.png" width="1774" height="887" filter="url(#brand-blue)"/></svg></a>
     <nav class="site-nav" aria-label="주 메뉴">
       <a id="rail-home" href="./">대시보드</a>
       <a id="rail-design" href="./#studio">새 실험</a>
       <a id="rail-records" href="?view=history">실험 기록</a>
       <a id="rail-case" href="?case=test-drive-ebook-7">시승 사례</a>
-      <a href="/book/1" style="display:inline-flex;align-items:center;gap:.45em"><img src="/book/1.webp" alt="" width="24" height="32">전자책 《TRI-V 실험 판단법》</a>
+      <a class="nav-book" href="/book/1" title="전자책 《TRI-V 실험 판단법》" aria-label="전자책 TRI-V 실험 판단법"><img src="/book/1.webp" alt="" width="24" height="32"><span>전자책<span class="nav-book-title"> 《TRI-V 실험 판단법》</span></span></a>
     </nav>
     <span id="connection" class="connection" role="status">연결 확인 중</span>
   </div>
@@ -53,7 +53,7 @@
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
   <div class="dash-heading"><div><h1 id="dashboard-title" >실험 대시보드</h1></div>
-    <div class="dash-actions"><button id="dashboard-demo" type="button" aria-pressed="false">가상 4개로 둘러보기</button><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
+    <div class="dash-actions"><button id="case-library" type="button" disabled>사례 불러오는 중</button><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
   <article class="dash-overview decision-card">
     <p id="home-context">가상 시승 사례 · 배정 후 28일</p>
@@ -61,7 +61,7 @@
     <div id="home-metrics" class="home-metrics"></div>
     <div id="home-journeys"></div>
     <p id="home-scope" class="home-scope"></p>
-    <a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a>
+    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><button id="dashboard-demo" type="button" aria-pressed="false" disabled>가상 50개 보기</button></div>
   </article>
   <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">시승 사례의 완료율</h2>
@@ -80,6 +80,7 @@
   <section class="home-panel winner-panel" aria-labelledby="winner-heading">
     <div class="panel-heading"><h2 id="winner-heading">다음 할 일</h2><span id="readiness-score"></span></div>
     <div id="readiness-track"></div>
+    <div id="verification-bars"></div>
     <ul id="next-tasks"></ul>
     <div id="home-presets"></div>
     <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">검증 기록 보기</button></div>
