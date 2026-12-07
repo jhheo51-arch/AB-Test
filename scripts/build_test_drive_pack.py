@@ -9,7 +9,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / "practice/jh-motors-test-drive-v2.zip"
+PACK = ROOT / "practice/jh-motors-test-drive-v3.zip"
 SQL = """WITH customer_flags AS (
     SELECT a.arm, a.customer_id,
            MAX(CASE WHEN e.event_type = 'test_drive_completed' THEN 1 ELSE 0 END) AS completed,
@@ -27,7 +27,7 @@ SELECT arm, COUNT(*) AS assigned,
        SUM(opted_out) AS opted_out, ROUND(100.0 * AVG(opted_out), 2) AS opt_out_percent
 FROM customer_flags GROUP BY arm ORDER BY arm;
 """
-GUIDE = """# JH Motors 시승 실험 실습팩 v2
+GUIDE = """# JH Motors 시승 실험 실습팩 v3
 
 전자책 35쪽의 기본 시승 사례입니다. 모든 행은 교육용 합성 자료입니다.
 생성기는 scripts/build_db.py이며 난수 시드는 20261116입니다. 모집단 12,000명 중
@@ -40,6 +40,10 @@ GUIDE = """# JH Motors 시승 실험 실습팩 v2
 2. 각 지표의 고객 수를 배정 고객 수로 나누어 백분율로 표시합니다. 전달 실패 고객도 분모에 포함합니다.
 3. SQLite 도구에서 jh_motors.sqlite를 열고 verify.sql을 실행하면 배정 명부와 사건 원장에서 같은 값을 계산합니다.
 4. check.csv에서 군별 결과와 대조합니다. B와 A의 차이는 반올림 전 비율로 계산합니다.
+
+5. Python 3.8 이상에서 압축을 푼 뒤 `python verify_stats.py`를 실행합니다. CSV와 SQLite의 군별 고객 수를 대조한 후 반올림 전 비율로 B−A, 개별 95% 신뢰구간과 양측 p값을 계산해 전자책 35쪽 기준표 ebook_check.csv와 비교합니다.
+
+차이와 구간의 단위는 퍼센트포인트(%p)입니다. 신뢰구간은 두 군의 Wilson 구간을 결합하는 Newcombe 방식이며, p값은 두 군의 합동 비율을 사용하는 양측 z검정으로 구합니다. 세 지표를 함께 검정하는 데 따른 다중비교 보정은 적용하지 않았습니다.
 
 ## 고객 단위 CSV 열 설명
 
@@ -90,6 +94,13 @@ def build():
             archive.write(db, "jh_motors.sqlite")
             archive.write(base / "check.csv", "check.csv")
             archive.writestr("verify.sql", SQL)
+            archive.write(ROOT / "scripts/verify_stats.py", "verify_stats.py")
+            archive.writestr("ebook_check.csv", (
+                "지표,B−A(%p),95% 하한(%p),95% 상한(%p),양측 p값\n"
+                "시승 완료율,+0.99,-0.44,+2.42,0.1750\n"
+                "시승 예약률,+2.47,+0.86,+4.08,0.0027\n"
+                "수신 철회율,+0.42,-0.07,+0.93,0.0920\n"
+            ).encode("utf-8-sig"))
             archive.writestr("열 설명서.md", GUIDE)
 
 if __name__ == "__main__":
