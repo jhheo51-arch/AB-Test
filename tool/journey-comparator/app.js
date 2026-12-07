@@ -386,7 +386,7 @@ function renderDashboard() {
     const download = document.createElement('button');
     download.type = 'button';
     download.textContent = '실험 계획서 받기';
-    download.addEventListener('click', () => downloadExperimentPlan(record));
+    download.addEventListener('click', () => previewExperimentPlan(record));
     downloads.append(download);
     row.append(button, rename, metadata, details, editor, message, downloads);
     return row;
@@ -880,7 +880,7 @@ function filenamePart(value, fallback) {
   return result.replace(/[. ]+$/, '') || fallback;
 }
 
-function downloadExperimentPlan(record) {
+function previewExperimentPlan(record) {
   const text = id => el(id).textContent.trim();
   const plan = record ? (record.demo ? samplePlan(record.customer) : record.plan) : currentPlan;
   const isEbook = !record && ebookCaseActive;
@@ -916,10 +916,84 @@ function downloadExperimentPlan(record) {
     .replace(/>/g, '&gt;').replace(/\|/g, '&#124;').replace(/\r?\n/g, '<br>');
   const body = '# 실험 계획서\n\n실험명: ' + name + '\n\n| 작성 시점 | 항목 | 내용 |\n|---|---|---|\n' +
     rows.map(row => '| ' + row.map(cell).join(' | ') + ' |').join('\n') + '\n';
+  const basename = [filenamePart(name, '실험명 미입력'), filenamePart(period === '[미입력]' ? '' : period, '기간 미입력'), '실험계획서'].join('_');
+  el('plan-name').textContent = name;
+  el('plan-rows').replaceChildren(...rows.map(([phase, label, content]) => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h3');
+    const stage = document.createElement('small');
+    stage.textContent = phase;
+    heading.append(stage, label);
+    const paragraph = document.createElement('p');
+    paragraph.textContent = content;
+    section.append(heading, paragraph);
+    return section;
+  }));
+  el('plan-status').textContent = '';
+  el('plan-md').onclick = () => savePlanBlob(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}), basename + '.md');
+  el('plan-pdf').onclick = async () => {
+    const button = el('plan-pdf');
+    button.disabled = true;
+    el('plan-status').textContent = 'PDF 준비 중…';
+    try {
+      const engine = await loadPlanPdf();
+      const table = rows.map(([phase, label, content]) => [
+        {text:phase, color:'#546579'}, {text:label, color:'#123d62'}, {text:content}
+      ]);
+      const spec = {
+        pageSize:'A4', pageMargins:[33,36,33,32], defaultStyle:{font:'Plan',fontSize:10,lineHeight:1.18},
+        info:{title:name + ' 실험 계획서'},
+        content:[
+          {text:'실험 계획서',color:'#185988',fontSize:12},
+          {text:name,fontSize:21,margin:[0,5,0,14]},
+          {table:{headerRows:1,widths:[38,77,'*'],body:[
+            ['시점','항목','내용'].map(text => ({text,color:'white',fillColor:'#184d78'})), ...table
+          ]},layout:{
+            vLineWidth:() => 0,hLineWidth:() => 0.45,hLineColor:() => '#c9d5df',
+            paddingTop:() => 5,paddingBottom:() => 5,paddingLeft:() => 5,paddingRight:() => 5
+          }}
+        ]
+      };
+      const pdf = engine.createPdf(spec);
+      const blob = await new Promise(resolve => pdf.getBlob(resolve));
+      savePlanBlob(blob, basename + '.pdf');
+      el('plan-status').textContent = 'PDF를 준비했습니다.';
+    } catch {
+      el('plan-status').textContent = 'PDF를 준비하지 못했습니다. 다시 눌러 주세요.';
+    } finally { button.disabled = false; }
+  };
+  el('plan-preview').showModal();
+  el('plan-preview').scrollTop = 0;
+}
+
+let pdfEnginePromise;
+function loadPlanPdf() {
+  if (!pdfEnginePromise) pdfEnginePromise = (async () => {
+    if (!window.pdfMake) await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = './pdfmake-0.2.23.min.js';
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    const response = await fetch('./JourneyPlanRegular.ttf');
+    if (!response.ok) throw Error();
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const chunks = [];
+    for (let i=0; i<bytes.length; i+=16384) chunks.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
+    window.pdfMake.addVirtualFileSystem({'plan.ttf':btoa(chunks.join(''))});
+    window.pdfMake.fonts = {Plan:{normal:'plan.ttf'}};
+    return window.pdfMake;
+  })().catch(error => { pdfEnginePromise = null; throw error; });
+  return pdfEnginePromise;
+}
+
+el('plan-close').onclick = () => el('plan-preview').close();
+function savePlanBlob(blob, filename) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}));
-  link.download = [filenamePart(name, '실험명 미입력'), filenamePart(period === '[미입력]' ? '' : period, '기간 미입력'), '실험계획서.md'].join('_');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-el('download-plan').addEventListener('click', () => downloadExperimentPlan(activeRecord));
+el('download-plan').addEventListener('click', () => previewExperimentPlan(activeRecord));
