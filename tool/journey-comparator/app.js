@@ -521,6 +521,11 @@ function renderVerdict(save = false) {
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
   }
+  const origin = ebookCaseActive ? '가상 시승 집계' :
+    ['sample','sampleEdited'].includes(countSource) ? '가상 정기점검 집계' : '직접 입력';
+  el('audit-input').textContent = origin + ' / 배정 인원, 목표 달성 인원 순서: ' +
+    ['A','B'].map(lane => lane + '안 ' + (values['total'+lane] || '미입력') + '명, ' +
+      (values['hits'+lane] || '미입력') + '명').join(' / ');
   el('verdict').textContent = decision;
   el('verdict').dataset.winner = String(decision.endsWith('승자'));
   el('verdict-reason').textContent = reason;
@@ -696,4 +701,32 @@ fetch('/api/status').then((response) => {
 }).catch(() => {
   el('connection').textContent = '예시 체험 가능';
   status.textContent = '설계 서버에 연결하지 못했습니다. 정기점검 예시는 열 수 있습니다.';
+});
+
+function downloadVerificationDocument(kind) {
+  const prd = kind === 'PRD';
+  const text = id => el(id).textContent.trim();
+  const sections = [
+    ['목적과 범위', currentPlan.hypothesis],
+    ['비교할 여정', ['a','b'].map(lane => lane.toUpperCase() + '안: ' + currentPlan[lane].join(' / ')).join('\n')],
+    ['배정과 관측', currentPlan.assignment + '\n' + currentPlan.stopping],
+    ['필요 자료와 출처', currentPlan.data.join('\n') + '\n원본 위치, 집계 기간, 추출 담당자: [작성]'],
+    ['지표와 판정 규칙', currentPlan.metric + '\n전환율 = 달성 인원 / 배정 인원. B−A의 95% Newcombe-Wilson 구간을 사용합니다.' +
+      (ebookCaseActive ? '\n시승 사례의 확대 조건: 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.' : '\n최소 개선폭과 보호 지표 허용 기준: [실험 전 작성]')],
+    ['현재 집계와 계산 결과', [text('audit-input'), text('verdict'), text('verdict-reason'), text('verdict-evidence'),
+      ...(ebookCaseActive ? ['철회 인원: A안 ' + ebookCase.optOutsA + '명, B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason'), text('ebook-rollout-status')] : [])].filter(Boolean).join('\n')],
+    ['검수와 인수 조건', prd ? '원본에서 그룹별 고유 고객 수를 재집계하고 결과 화면과 대조합니다. 승인 담당자와 검수일: [작성]' :
+      '제안자는 원본 대조 방법, 재계산 결과, 불일치 사유와 재현 절차를 제출합니다. 일정, 견적, 제출처와 평가 기준: [발주자가 작성]']
+  ];
+  const title = prd ? '실험 요구사항서' : '검증 제안요청서';
+  const body = '# ' + title + ' (' + kind + ')\n\n양식 1.0 / ' + new Date().toISOString() + '\n\n' +
+    sections.map(([heading, value], i) => '## ' + (i+1) + '. ' + heading + '\n\n' + value).join('\n\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}));
+  link.download = 'Journey-Lab-' + kind + '.md';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+document.querySelectorAll('[data-report]').forEach(button => {
+  button.addEventListener('click', () => downloadVerificationDocument(button.dataset.report));
 });
