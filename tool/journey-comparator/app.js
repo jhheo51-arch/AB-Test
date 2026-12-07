@@ -249,6 +249,26 @@ function hasGroupCounts(record) {
   });
 }
 
+function filterExperiments() {
+  const search = el('experiment-search');
+  const normalize = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+  const query = normalize(search.value);
+  const rows = el('dash-list').children;
+  let matches = 0;
+  for (const row of rows) {
+    const name = row.querySelector('strong').textContent;
+    const period = row.querySelector('.record-metadata dd').textContent;
+    const matched = normalize(name).includes(query) || normalize(period).includes(query);
+    if (!matched && row.contains(document.activeElement)) search.focus();
+    row.hidden = !matched;
+    if (matched) matches++;
+  }
+  el('search-result').textContent = !query || !rows.length ? '' :
+    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 실험명이나 집계 기간을 확인해 주세요.';
+}
+
+el('experiment-search').addEventListener('input', filterExperiments);
+
 function renderDashboard() {
   const ready = records.filter(hasGroupCounts).length;
   el('dash-total').textContent = records.length;
@@ -324,6 +344,7 @@ function renderDashboard() {
       editor.open = false;
       editToggle.focus();
       message.textContent = '출처를 저장했습니다.';
+      filterExperiments();
     });
     const rename = el('record-name-editor').content.firstElementChild.cloneNode(true);
     const nameInput = rename.querySelector('[name=experimentName]');
@@ -356,6 +377,7 @@ function renderDashboard() {
       rename.open = false;
       rename.querySelector('summary').focus();
       message.textContent = '실험명을 저장했습니다.';
+      filterExperiments();
     });
     form.append(fields, save);
     editor.append(editToggle, form);
@@ -369,6 +391,7 @@ function renderDashboard() {
     row.append(button, rename, metadata, details, editor, message, downloads);
     return row;
   }));
+  filterExperiments();
 }
 
 function renderCaseChart() {

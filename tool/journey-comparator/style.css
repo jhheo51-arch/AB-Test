@@ -289,3 +289,7 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 
 .record-downloads {display:flex;flex-wrap:wrap;gap:8px;margin:8px 4px}
 .record-downloads button {min-height:44px;padding:8px 16px;color:var(--accent);font-weight:650}
+
+.dash-history label[for="experiment-search"] {display:block;margin:16px 0 6px;font-weight:650}
+#experiment-search {box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;font:inherit;border:1px solid #aebdca;border-radius:8px}
+#search-result:empty {margin:0}

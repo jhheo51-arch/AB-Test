@@ -40,7 +40,10 @@
     <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button><a href="?case=test-drive-ebook-7">시승 사례로 체험</a></div>
   </div>
   <div class="dash-overview"><figure class="dash-chart"><figcaption>가상 시승 사례의 28일 완료율</figcaption><div id="dash-bars"></div><small>배정 고객 기준 / 눈금 0~12%</small></figure><section class="dash-summary"><h2>실험 현황</h2><dl class="dash-stats"><div><dt>저장한 실험</dt><dd id="dash-total">0</dd></div><div><dt>집계 입력 중</dt><dd id="dash-pending">0</dd></div><div><dt>A/B 집계 입력 완료</dt><dd id="dash-ready">0</dd></div></dl></section></div>
-  <div class="dash-bottom"><section class="dash-history"><h2 id="my-experiments" tabindex="-1">내 실험</h2><p>이 브라우저에 저장된 실험을 이어서 열 수 있습니다.</p><ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section></div>
+  <div class="dash-bottom"><section class="dash-history"><h2 id="my-experiments" tabindex="-1">내 실험</h2><p>이 브라우저에 저장된 실험을 이어서 열 수 있습니다.</p>    <label for="experiment-search">실험명 또는 집계 기간 검색</label>
+    <input id="experiment-search" type="search" placeholder="예: 강북 또는 2026-11" aria-controls="dash-list">
+    <p id="search-result" role="status"></p>
+    <ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section></div>
 </section>
 <div id="studio" hidden>
 <section id="ebook-case" class="ebook-case" aria-labelledby="ebook-case-title" hidden>
