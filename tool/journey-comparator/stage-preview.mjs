@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readdir } from 'node:fs/promises';
 
 const assets = new URL('./.worker-assets/', import.meta.url);
-const publicFiles = ['index.html', 'app.js', 'style.css', 'fox.webp', 'favicon.png', 'PretendardVariable.woff2', 'Pretendard-LICENSE.txt'];
+const publicFiles = ['index.html', 'app.js', 'pdfmake-0.2.23.min.js', 'JourneyPlanRegular.ttf', 'pdfmake-LICENSE.txt', 'style.css', 'fox.webp', 'favicon.png', 'PretendardVariable.woff2', 'Pretendard-LICENSE.txt'];
 await mkdir(assets, { recursive: true });
 const unexpected = (await readdir(assets)).filter(name => !publicFiles.includes(name));
 if (unexpected.length) throw new Error('Unexpected files in the public asset directory: ' + unexpected.join(', '));

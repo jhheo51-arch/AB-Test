@@ -941,16 +941,16 @@ function previewExperimentPlan(record) {
         {text:phase, color:'#546579'}, {text:label, color:'#123d62'}, {text:content}
       ]);
       const spec = {
-        pageSize:'A4', pageMargins:[33,36,33,32], defaultStyle:{font:'Plan',fontSize:10,lineHeight:1.18},
+        pageSize:'A4', pageMargins:[33,36,33,32], defaultStyle:{font:'Plan',fontSize:11.5,lineHeight:1.22},
         info:{title:name + ' 실험 계획서'},
         content:[
           {text:'실험 계획서',color:'#185988',fontSize:12},
           {text:name,fontSize:21,margin:[0,5,0,14]},
-          {table:{headerRows:1,widths:[38,77,'*'],body:[
+          {table:{headerRows:1,widths:[45,86,'*'],body:[
             ['시점','항목','내용'].map(text => ({text,color:'white',fillColor:'#184d78'})), ...table
           ]},layout:{
             vLineWidth:() => 0,hLineWidth:() => 0.45,hLineColor:() => '#c9d5df',
-            paddingTop:() => 5,paddingBottom:() => 5,paddingLeft:() => 5,paddingRight:() => 5
+            paddingTop:() => 8,paddingBottom:() => 8,paddingLeft:() => 5,paddingRight:() => 5
           }}
         ]
       };
