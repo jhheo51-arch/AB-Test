@@ -405,3 +405,9 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 
 #home-winners {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
 #home-winners a {display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px;background:#e6edf5;color:#17456a;text-decoration:none;font-size:.85rem}
+@media(max-width:790px) and (min-height:600px){
+ #dashboard:not(.history-view):not([hidden]) {gap:6px}
+ #dashboard:not(.history-view) #decision-overview {padding:8px 12px}
+ #home-statuses a {min-height:44px;padding-block:4px}
+ #home-reasons div {padding-block:5px}
+}
