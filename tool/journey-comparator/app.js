@@ -325,7 +325,16 @@ function renderDashboard() {
     });
     form.append(fields, save);
     editor.append(editToggle, form);
-    row.append(button, metadata, details, editor, message);
+    const downloads = document.createElement('div');
+    downloads.className = 'record-downloads';
+    for (const kind of ['PRD', 'RFP']) {
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.textContent = kind + ' 받기';
+      download.addEventListener('click', () => downloadVerificationDocument(kind, record));
+      downloads.append(download);
+    }
+    row.append(button, metadata, details, editor, message, downloads);
     return row;
   }));
 }
@@ -554,23 +563,19 @@ function renderEbookRollout(improvementPassed) {
   }
 }
 
-function renderVerdict(save = false) {
-  const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
+function evaluateCounts(values, countSource, demo, ready, ebookCaseActive = false, badInput = false, invalidScenario = false) {
   const [totalA, hitsA, totalB, hitsB] = countNames.map(name => Number(values[name]));
-  const invalid = countNames.some(name => countsForm.elements[name].validity.badInput ||
-    (values[name] !== '' && !countsForm.elements[name].validity.valid) ||
-    (values[name] !== '' && !Number.isSafeInteger(Number(values[name]))));
-  const hasInput = countNames.some(name => values[name] !== '' || countsForm.elements[name].validity.badInput);
+  const invalid = badInput || countNames.some(name => values[name] !== '' &&
+    (!Number.isSafeInteger(Number(values[name])) || Number(values[name]) < (name.startsWith('total') ? 1 : 0)));
+  const hasInput = countNames.some(name => values[name] !== '');
   let decision = '결과 대기';
   let reason = '두 안의 집계가 들어오면 판정을 표시합니다.';
   let evidence = '';
   let expansionLower = null;
   const legacySample = !demo && !ebookCaseActive && ['sample', 'sampleEdited'].includes(countSource);
-  for (const name of countNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
-  complete.disabled = legacySample;
   if (legacySample) {
     reason = '이전 버전에서 저장한 가상 집계입니다. 집계 비우기를 눌러 직접 입력하세요.';
-  } else if (ebookCaseActive && !ebookHits.validity.valid) {
+  } else if (invalidScenario) {
     decision = '입력 확인';
     reason = 'B안 배정 인원 범위 안에서 0 이상의 정수를 입력해 주세요.';
   } else if (invalid || (values.totalA !== '' && values.hitsA !== '' && hitsA > totalA) ||
@@ -584,15 +589,26 @@ function renderVerdict(save = false) {
     const rate = value => (100 * value).toFixed(2) + '%';
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
       ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
-    ({decision, reason} = decideComparison({lower, upper, diff}, complete.checked || ebookCaseActive, ebookCaseActive ? '시승 완료율' : demo ? '예약률' : '전환율'));
+    ({decision, reason} = decideComparison({lower, upper, diff}, ready || ebookCaseActive, ebookCaseActive ? '시승 완료율' : demo ? '예약률' : '전환율'));
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
   }
   const origin = ebookCaseActive ? '가상 시승 집계' :
     ['sample','sampleEdited'].includes(countSource) ? '가상 정기점검 집계' : '직접 입력';
-  el('audit-input').textContent = origin + ' / 배정 인원, 목표 달성 인원 순서: ' +
+  const audit = origin + ' / 배정 인원, 목표 달성 인원 순서: ' +
     ['A','B'].map(lane => lane + '안 ' + (values['total'+lane] || '미입력') + '명, ' +
       (values['hits'+lane] || '미입력') + '명').join(' / ');
+  return {audit, decision, reason, evidence, expansionLower, legacySample};
+}
+
+function renderVerdict(save = false) {
+  const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
+  const badInput = countNames.some(name => !countsForm.elements[name].validity.valid);
+  const {audit, decision, reason, evidence, expansionLower, legacySample} =
+    evaluateCounts(values, countSource, demo, complete.checked, ebookCaseActive, badInput, ebookCaseActive && !ebookHits.validity.valid);
+  for (const name of countNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
+  complete.disabled = legacySample;
+  el('audit-input').textContent = audit;
   el('verdict').textContent = decision;
   el('verdict').dataset.winner = String(decision.endsWith('승자'));
   el('verdict-reason').textContent = reason;
@@ -787,18 +803,29 @@ el('provenance').addEventListener('input', () => {
   el('provenance-status').textContent = saved ? '이 브라우저에 저장했습니다.' : '브라우저에 저장하지 못했습니다.';
 });
 
-function downloadVerificationDocument(kind) {
+function downloadVerificationDocument(kind, record) {
   const prd = kind === 'PRD';
   const text = id => el(id).textContent.trim();
+  const plan = record ? (record.demo ? samplePlan() : record.plan) : currentPlan;
+  const isEbook = !record && ebookCaseActive;
+  let results;
+  if (record) {
+    const counts = record.counts || {};
+    const values = Object.fromEntries(countNames.map(name => [name, String(counts.values?.[name] ?? '')]));
+    const {audit, decision, reason, evidence} = evaluateCounts(values, counts.source, record.demo, counts.complete === true);
+    results = [audit, decision, reason, evidence];
+  } else {
+    results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);
+  }
   const sections = [
-    ['목적과 범위', currentPlan.hypothesis],
-    ['비교할 여정', ['a','b'].map(lane => lane.toUpperCase() + '안: ' + currentPlan[lane].join(' / ')).join('\n')],
-    ['배정과 관측', currentPlan.assignment + '\n' + currentPlan.stopping],
-    ['필요 자료와 출처', currentPlan.data.concat(provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + (field.value.trim() || '[미입력]'))).join('\n')],
-    ['지표와 판정 규칙', currentPlan.metric + '\n전환율 = 달성 인원 / 배정 인원. B−A의 95% Newcombe-Wilson 구간을 사용합니다.' +
-      (ebookCaseActive ? '\n시승 사례의 확대 조건: 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.' : '\n최소 개선폭과 보호 지표 허용 기준: [실험 전 작성]')],
-    ['현재 집계와 계산 결과', [text('audit-input'), text('verdict'), text('verdict-reason'), text('verdict-evidence'),
-      ...(ebookCaseActive ? ['철회 인원: A안 ' + ebookCase.optOutsA + '명, B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason'), text('ebook-rollout-status')] : [])].filter(Boolean).join('\n')],
+    ['목적과 범위', plan.hypothesis],
+    ['비교할 여정', ['a','b'].map(lane => lane.toUpperCase() + '안: ' + plan[lane].join(' / ')).join('\n')],
+    ['배정과 관측', plan.assignment + '\n' + plan.stopping],
+    ['필요 자료와 출처', plan.data.concat(provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + ((record ? record.provenance?.[field.name] : field.value)?.trim() || '[미입력]'))).join('\n')],
+    ['지표와 판정 규칙', plan.metric + '\n전환율 = 달성 인원 / 배정 인원. B−A의 95% Newcombe-Wilson 구간을 사용합니다.' +
+      (isEbook ? '\n시승 사례의 확대 조건: 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.' : '\n최소 개선폭과 보호 지표 허용 기준: [실험 전 작성]')],
+    ['현재 집계와 계산 결과', [...results,
+      ...(isEbook ? ['철회 인원: A안 ' + ebookCase.optOutsA + '명, B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason'), text('ebook-rollout-status')] : [])].filter(Boolean).join('\n')],
     ['검수와 인수 조건', prd ? '원본에서 그룹별 고유 고객 수를 재집계하고 결과 화면과 대조합니다. 승인 담당자와 검수일: [작성]' :
       '제안자는 원본 대조 방법, 재계산 결과, 불일치 사유와 재현 절차를 제출합니다. 일정, 견적, 제출처와 평가 기준: [발주자가 작성]']
   ];
