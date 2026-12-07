@@ -255,7 +255,7 @@ function filterExperiments() {
   const search = el('experiment-search');
   const normalize = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, '');
   const query = normalize(search.value);
-  const decision = el('decision-filter').querySelector(':checked').value;
+  const decision = el('decision-filter').value;
   const rows = el('dash-list').children;
   let matches = 0;
   for (const row of rows) {
@@ -271,8 +271,27 @@ function filterExperiments() {
     matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 검색어나 판정 결과를 바꿔 보세요.';
 }
 
-el('experiment-search').addEventListener('input', filterExperiments);
-el('decision-filter').addEventListener('change', filterExperiments);
+const dashboardFilterKey = HISTORY_KEY + '.dashboard-filter';
+const searchInput = el('experiment-search');
+const decisionSelect = el('decision-filter');
+try {
+  const saved = JSON.parse(localStorage.getItem(dashboardFilterKey));
+  if (typeof saved?.query === 'string') searchInput.value = saved.query;
+  if (Array.from(decisionSelect.options).some(option => option.value === saved?.decision)) {
+    decisionSelect.value = saved.decision;
+  }
+} catch { /* Use the default controls if browser storage is unavailable. */ }
+
+function updateDashboardFilter() {
+  filterExperiments();
+  try {
+    localStorage.setItem(dashboardFilterKey, JSON.stringify({query: searchInput.value, decision: decisionSelect.value}));
+  } catch {
+    el('search-result').textContent += ' 이 브라우저에 검색 조건을 저장할 수 없습니다.';
+  }
+}
+searchInput.addEventListener('input', updateDashboardFilter);
+decisionSelect.addEventListener('change', updateDashboardFilter);
 
 function renderDashboard() {
   const ready = records.filter(hasGroupCounts).length;
@@ -394,7 +413,11 @@ function renderDashboard() {
     download.textContent = '실험 계획서 받기';
     download.addEventListener('click', () => previewExperimentPlan(record));
     downloads.append(download);
-    row.append(button, rename, metadata, details, editor, message, downloads);
+    const manage = document.createElement('details');
+    const manageTitle = document.createElement('summary');
+    manageTitle.textContent = '실험 관리';
+    manage.append(manageTitle, rename, metadata, details, editor, downloads);
+    row.append(button, manage, message);
     return row;
   }));
   filterExperiments();

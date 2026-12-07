@@ -308,8 +308,40 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #plan-preview button {min-height:44px}
 #plan-pdf {background:#184d78;color:white}
 
-#decision-filter {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;border:0;min-width:0}
-#decision-filter legend {padding:0;margin-bottom:6px;font-weight:650}
-#decision-filter label {display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:.9rem}
-#decision-filter input {margin:0;accent-color:var(--accent)}
-#decision-filter label:has(:checked) {border-color:var(--accent);background:#e8f0fa;color:#004587;font-weight:650}
+
+.history-tools {display:flex;gap:10px;align-items:end;margin:6px 0}
+.history-tools label {min-width:0;font-size:.82rem;color:var(--muted);font-weight:650}
+.history-tools label:first-child {flex:1}
+.history-tools select {display:block;background:white;border:1px solid #aebdca;border-radius:8px;padding:0 8px}
+#dash-list {margin:0;display:grid;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:8px;overflow:auto;min-height:0}
+#dash-list li {border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-width:0}
+#dash-list li > button {padding:6px 0}
+#dash-list details {margin:0}
+#dashboard .dash-chart figcaption {margin-bottom:4px}
+#dashboard .dash-chart meter {margin:0}
+#dashboard .dash-overview,#dashboard .dash-bottom {margin-top:10px}
+#dashboard .dash-chart,#dashboard .dash-stats div {padding:10px 14px}
+#dashboard .dash-stats {margin:4px 0 0}
+#dashboard .dash-stats dd {font-size:1.5rem}
+#dashboard .dash-history {min-height:0;display:flex;flex-direction:column;padding:0}
+#dashboard .dash-bottom {min-height:0}
+@media(min-height:600px) {
+ .shell:has(#dashboard:not([hidden])) {margin:0 auto;height:100dvh;grid-template-rows:minmax(0,1fr)}
+ .shell:has(#dashboard:not([hidden])) .content {display:flex;flex-direction:column;min-height:0}
+ .content:has(#dashboard:not([hidden])) .bar {margin:0;padding-block:4px}
+ main:has(#dashboard:not([hidden])) {display:flex;flex:1;min-height:0;width:100%;margin:0 auto;padding-bottom:8px}
+ #dashboard:not([hidden]) {width:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:start}
+}
+@media(max-width:790px) and (min-height:600px) {
+ .shell:has(#dashboard:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #dashboard .dash-heading {gap:6px}
+ #dashboard .dash-heading h1 {font-size:1.5rem}
+ #dashboard .dash-heading p {display:none}
+ #dashboard .dash-overview {gap:6px}
+ #dashboard .dash-summary h2 {font-size:1rem}
+ #dashboard .dash-stats div {padding:5px 10px}
+ #dash-bars {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #dashboard .dash-chart p {display:block;font-size:.77rem}
+ #dashboard .dash-chart strong {margin-left:4px}
+ #dashboard .dash-chart small {font-size:.72rem}
+}
