@@ -473,3 +473,35 @@ body:has(#dashboard:not([hidden])) {background:white}
  #dashboard:not(.history-view) .lab-wordmark {width:164px}
  #decision-breakdown a {padding-block:4px;min-height:44px}
 }
+
+/* A single wordmark sits on the navigation rail across workspaces. */
+.rail-brand .brand-lettering {display:block;width:100px;aspect-ratio:4;background:white url(ab-journey-lab.png) center / 149% auto no-repeat}
+.shell:has(#dashboard:not([hidden])) .rail {background:#192531}
+.shell:has(#dashboard:not([hidden])) .brand-lettering {width:100%;max-width:116px;filter:grayscale(1) contrast(2) invert(1);mix-blend-mode:screen}
+.shell:has(#dashboard:not([hidden])) .content {background:#f4f6f8}
+#dashboard:not(.history-view) .decision-card {background:#202f40;color:white;border-color:transparent}
+.decision-card #home-context {color:#bed1e2}
+.decision-card #home-next {background:#c8e3ff;color:#143654}
+#dashboard .home-panel {background:#fff}
+#dashboard .dash-heading h1 {letter-spacing:-.055em}
+#dashboard #decision-overview {background:white}
+.rollout-ring {width:clamp(114px,17vh,168px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;align-self:center;margin:auto}
+.rollout-ring #home-total {width:80%;aspect-ratio:1;border-radius:50%;background:white;display:grid;place-content:center;text-align:center;margin:0;padding:8px;color:#23394f;font-weight:700}
+#dashboard #home-statuses a {border:0;border-top:1px solid #dce3ea;border-radius:0}
+#home-statuses strong::before {content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--status-color);margin-right:7px}
+@media(min-width:791px){
+ .shell:has(#dashboard:not([hidden])) {grid-template-columns:128px minmax(0,1fr)}
+ .shell:has(#dashboard:not([hidden])) .rail-brand {padding:8px 3px}
+ #dashboard:not(.history-view):not([hidden]) {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(240px,.86fr);grid-template-rows:auto 1fr 1fr;gap:14px}
+ #dashboard #decision-overview {grid-row:2/4;grid-column:3}
+ #dashboard .winner-panel {grid-column:1/3}
+ #dashboard #home-statuses {grid-template-columns:1fr}
+ #dashboard #home-statuses a {flex-direction:row;align-items:center}
+ #dashboard #home-statuses strong {font-size:1.08rem}
+ #dashboard #decision-breakdown {gap:4px 26px}
+}
+@media(max-width:790px){
+ .shell:has(#dashboard:not([hidden])) .rail-brand {width:105px;min-height:40px}
+ .rollout-ring {display:contents}
+ .rollout-ring #home-total {display:block;width:auto;aspect-ratio:auto;background:transparent;padding:0;text-align:left;font-size:.84rem}
+}

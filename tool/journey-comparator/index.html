@@ -21,7 +21,7 @@
 
 <div class="shell">
 <aside class="rail" aria-label="실험 탐색">
-  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp?ab-monogram" alt="" width="44" height="44"><span>AB Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
+  <a class="rail-brand" href="/" aria-label="AB Journey Lab 홈"><i class="brand-lettering" aria-hidden="true"></i></a>
   <nav class="compact-nav" aria-label="대시보드 메뉴"><a href="./" id="rail-home" aria-label="대시보드 홈" title="대시보드 홈">▦</a><a href="?case=test-drive-ebook-7" aria-label="시승 사례 열기" title="시승 사례 열기">A/B</a><a id="rail-records" href="?view=history" aria-label="실험 기록" title="실험 기록"><span aria-hidden="true">☷</span><small>기록</small></a><a href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/" aria-label="전자책 열기" title="전자책 열기"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1Z"/><path d="M12 6v14"/></svg></a></nav>
   <button id="new-experiment" type="button">새 실험</button>
   <details id="history-panel" open>
@@ -36,7 +36,7 @@
 <header class="bar"><a id="dashboard-back" href="./" hidden>대시보드</a><span id="connection" class="connection" role="status">연결 확인 중</span></header>
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
-  <div class="dash-heading"><div><h1 id="dashboard-title" class="lab-wordmark">AB Journey Lab</h1></div>
+  <div class="dash-heading"><div><h1 id="dashboard-title" >실험 대시보드</h1></div>
     <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
   <article class="dash-overview decision-card">
@@ -51,7 +51,7 @@
     <dl id="home-reasons" hidden></dl>
   </section>
   <section id="decision-overview" class="home-panel" aria-labelledby="decision-heading">
-    <h2 id="decision-heading">B안 확대 판단</h2><p id="home-total"></p>
+    <h2 id="decision-heading">B안 확대 판단</h2><div class="rollout-ring"><p id="home-total"></p></div>
     <div id="home-statuses"></div>
   </section>
   <section class="home-panel winner-panel" aria-labelledby="winner-heading">

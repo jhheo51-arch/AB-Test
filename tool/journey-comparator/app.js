@@ -360,15 +360,25 @@ function renderDecisionOverview() {
   const recent = records[0];
   el('home-total').textContent = '저장한 실험 ' + records.length + '개';
   const rows = Array.from(el('dash-list').children);
+  const statusColors = ['#9bb4c9', '#d39441', '#285e97'];
+  let accumulated = 0;
+  const segments = [];
   el('home-statuses').replaceChildren(...rolloutStatuses.map(([status, label]) => {
     const link = document.createElement('a');
     link.href = '?view=history&rollout=' + encodeURIComponent(status);
     link.textContent = label;
     const count = document.createElement('strong');
-    count.textContent = rows.filter(row => row.dataset.rollout === status).length + '개';
+    const total = rows.filter(row => row.dataset.rollout === status).length;
+    const start = accumulated;
+    accumulated += rows.length ? total / rows.length * 100 : 0;
+    const color = statusColors[segments.length];
+    segments.push(color + ' ' + start + '% ' + accumulated + '%');
+    link.style.setProperty('--status-color', color);
+    count.textContent = total + '개';
     link.append(count);
     return link;
   }));
+  el('home-total').parentElement.style.background = rows.length ? 'conic-gradient(' + segments.join(',') + ')' : '#e1e7ee';
   const decisions = Array.from(decisionSelect.options, option => option.value).filter(Boolean);
   el('decision-breakdown').replaceChildren(...decisions.map(name => {
     const link = document.createElement('a');
