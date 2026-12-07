@@ -185,14 +185,14 @@
         <p>Gemini는 실험 설계를 제안합니다. 판정은 브라우저에서 입력된 집계와 고정된 계산식으로 수행합니다.</p>
         <a href="https://github.com/jhheo51-arch/AB-Test/blob/main/tool/journey-comparator/app.js">판정 계산 코드 보기</a>
       </details>
-      <details class="audit-panel"><summary>직접 검증할 문서 받기</summary>
-        <p>출처 정보는 이 브라우저에 저장되고 두 문서에 함께 들어갑니다.</p>
+      <details class="audit-panel"><summary>실험 계획서와 집계 출처</summary>
+        <p>출처 정보는 이 브라우저에 저장되고 실험 계획서에 들어갑니다.</p>
         <fieldset id="provenance"><legend>집계 출처 기록</legend>
           <label>원본 자료 위치<input name="location" maxlength="500" placeholder="예: 정기점검 캠페인 / 예약 집계표"></label>
           <label>집계 기간<input name="period" maxlength="160" placeholder="예: 2026-11-01 ~ 2026-11-28"></label>
           <label>추출 담당자<input name="owner" maxlength="120" placeholder="예: CRM 운영팀"></label>
         </fieldset><p id="provenance-status" role="status"></p>
-        <div class="doc-actions"><button type="button" data-report="PRD">실험 요구사항서 (PRD)</button><button type="button" data-report="RFP">검증 제안요청서 (RFP)</button></div>
+        <div class="doc-actions"><button type="button" id="download-plan">실험 계획서 받기</button></div>
       </details>
     </div>
     <div class="ebook-result-actions" id="ebook-result-actions" hidden>

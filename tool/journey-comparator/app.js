@@ -361,13 +361,11 @@ function renderDashboard() {
     editor.append(editToggle, form);
     const downloads = document.createElement('div');
     downloads.className = 'record-downloads';
-    for (const kind of ['PRD', 'RFP']) {
-      const download = document.createElement('button');
-      download.type = 'button';
-      download.textContent = kind + ' 받기';
-      download.addEventListener('click', () => downloadVerificationDocument(kind, record));
-      downloads.append(download);
-    }
+    const download = document.createElement('button');
+    download.type = 'button';
+    download.textContent = '실험 계획서 받기';
+    download.addEventListener('click', () => downloadExperimentPlan(record));
+    downloads.append(download);
     row.append(button, rename, metadata, details, editor, message, downloads);
     return row;
   }));
@@ -859,8 +857,7 @@ function filenamePart(value, fallback) {
   return result.replace(/[. ]+$/, '') || fallback;
 }
 
-function downloadVerificationDocument(kind, record) {
-  const prd = kind === 'PRD';
+function downloadExperimentPlan(record) {
   const text = id => el(id).textContent.trim();
   const plan = record ? (record.demo ? samplePlan(record.customer) : record.plan) : currentPlan;
   const isEbook = !record && ebookCaseActive;
@@ -873,30 +870,33 @@ function downloadVerificationDocument(kind, record) {
   } else {
     results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);
   }
-  const sections = [
-    ['목적과 범위', plan.hypothesis],
-    ['비교할 여정', ['a','b'].map(lane => lane.toUpperCase() + '안: ' + plan[lane].join(' / ')).join('\n')],
-    ['배정과 관측', plan.assignment + '\n' + plan.stopping],
-    ['필요 자료와 출처', plan.data.concat(provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + ((record ? record.provenance?.[field.name] : field.value)?.trim() || '[미입력]'))).join('\n')],
-    ['지표와 판정 규칙', plan.metric + '\n전환율 = 달성 인원 / 배정 인원. B−A의 95% Newcombe-Wilson 구간을 사용합니다.' +
-      (isEbook ? '\n시승 사례의 확대 조건: 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.' : '\n최소 개선폭과 보호 지표 허용 기준: [실험 전 작성]')],
-    ['현재 집계와 계산 결과', [...results,
-      ...(isEbook ? ['철회 인원: A안 ' + ebookCase.optOutsA + '명, B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason'), text('ebook-rollout-status')] : [])].filter(Boolean).join('\n')],
-    ['검수와 인수 조건', prd ? '원본에서 그룹별 고유 고객 수를 재집계하고 결과 화면과 대조합니다. 승인 담당자와 검수일: [작성]' :
-      '제안자는 원본 대조 방법, 재계산 결과, 불일치 사유와 재현 절차를 제출합니다. 일정, 견적, 제출처와 평가 기준: [발주자가 작성]']
+  const name = record ? experimentName(record) : '전자책 7장 시승 사례';
+  const source = record?.provenance || {};
+  const fieldValue = field => (record ? source[field.name] : field.value)?.trim() || '[미입력]';
+  const period = fieldValue(provenanceFields.find(field => field.name === 'period'));
+  const policies = isEbook ? ebookCase : record.inputs;
+  const rule = isEbook ? '시승 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.'
+    : '사전 목표 표본 수 [입력] / 최소 개선폭 [입력] / 보호 지표 허용 기준 [입력]';
+  const next = isEbook ? text('ebook-rollout-status') : results[1].endsWith('승자')
+    ? '전체 확대 전 최소 개선폭과 보호 지표를 확인합니다.'
+    : '전체 전환을 보류하고 원본 집계와 관측 완료 여부를 확인합니다.';
+  const rows = [
+    ['실험 전', '결정할 질문', plan.hypothesis],
+    ['실험 전', '대상과 배정', plan.assignment],
+    ['실험 전', 'A안과 B안', 'A안: ' + (policies.a || plan.a.join(' / ')) + '\nB안: ' + (policies.b || plan.b.join(' / '))],
+    ['실험 전', '성공 지표와 보호 지표', plan.metric],
+    ['실험 전', '종료와 판정 기준', plan.stopping + '\n주지표의 비율 차이(B−A)의 95% 신뢰구간이 0을 포함하면 승자 판단을 보류합니다.\n' + rule],
+    ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).join('\n')],
+    ['실험 후', '결과와 다음 행동', [...results, ...(isEbook ? ['수신 철회: A안 ' + ebookCase.optOutsA + '명 / B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason')] : []), next].filter(Boolean).join('\n')]
   ];
-  const title = prd ? '실험 요구사항서' : '검증 제안요청서';
-  const body = '# ' + title + ' (' + kind + ')\n\n양식 1.0 / ' + new Date().toISOString() + '\n\n' +
-    (record ? '실험명: ' + experimentName(record) + '\n\n' : '') +
-    sections.map(([heading, value], i) => '## ' + (i+1) + '. ' + heading + '\n\n' + value).join('\n\n');
+  const cell = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/\|/g, '&#124;').replace(/\r?\n/g, '<br>');
+  const body = '# 실험 계획서\n\n실험명: ' + name + '\n\n| 작성 시점 | 항목 | 내용 |\n|---|---|---|\n' +
+    rows.map(row => '| ' + row.map(cell).join(' | ') + ' |').join('\n') + '\n';
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}));
-  link.download = record
-    ? [filenamePart(experimentName(record), '실험명 미입력'), filenamePart(record.provenance?.period, '기간 미입력'), kind].join('_') + '.md'
-    : 'Journey-Lab-' + kind + '.md';
+  link.download = [filenamePart(name, '실험명 미입력'), filenamePart(period === '[미입력]' ? '' : period, '기간 미입력'), '실험계획서.md'].join('_');
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-document.querySelectorAll('[data-report]').forEach(button => {
-  button.addEventListener('click', () => downloadVerificationDocument(button.dataset.report));
-});
+el('download-plan').addEventListener('click', () => downloadExperimentPlan(activeRecord));
