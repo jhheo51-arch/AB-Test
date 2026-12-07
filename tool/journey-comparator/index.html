@@ -47,8 +47,11 @@
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="history-tools">
       <label>실험명 또는 집계 기간 검색<input id="experiment-search" type="search" placeholder="실험명 또는 기간" aria-controls="dash-list"></label>
-      <label>판정 결과<select id="decision-filter" aria-controls="dash-list">
+      <label>승자 판정<select id="decision-filter" aria-controls="dash-list">
         <option value="">전체</option><option>판단 보류</option><option>B안 승자</option><option>A안 승자</option><option>결과 대기</option>
+      </select></label>
+      <label>최종 확대 판단<select id="rollout-filter" aria-controls="dash-list">
+        <option value="">전체</option><option>최종 확대 보류</option><option>확대 검토 가능</option><option>최종 판단 대기</option>
       </select></label>
       <button id="filter-reset" type="button">필터 초기화</button>
     </div>
