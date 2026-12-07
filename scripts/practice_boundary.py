@@ -14,6 +14,7 @@ DEFAULT_WITHDRAWALS = (19, 20)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--intervals", action="store_true", help="완료 374/375명과 철회 18/19명의 전체 95% 구간과 판정 이유를 표시합니다.")
     modes.add_argument("--compare", action="store_true", help="기본 기준과 각 폭을 하나씩 또는 함께 바꾼 네 기준을 비교합니다.")
     modes.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
@@ -23,6 +24,13 @@ def main():
     parser.add_argument("--max-withdrawal-pp", type=float, default=None,
                         help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2, --compare의 변경값 0.1)")
     args = parser.parse_args()
+    if args.intervals:
+        args.completed = args.completed or (374, 375)
+        args.withdrawals = args.withdrawals or (18, 19)
+        if args.min_improvement_pp is None:
+            args.min_improvement_pp = 0.8
+        if args.max_withdrawal_pp is None:
+            args.max_withdrawal_pp = 0.15
     if args.min_improvement_pp is None:
         args.min_improvement_pp = 1.0 if args.compare else 100 * MIN_IMPROVEMENT
     if args.max_withdrawal_pp is None:
@@ -60,8 +68,28 @@ def main():
         parser.error(f"철회 인원은 0명에서 배정 고객 {b['assigned']}명 사이여야 합니다.")
 
     print(f"합성 원자료의 B안은 완료 {b['completed']}명, 철회 {b['opted_out']}명입니다.")
-    print(f"가상 실습 기준: 완료율 차이 하한 > +{args.min_improvement_pp:g}%p, 철회율 차이 상한 ≤ +{args.max_withdrawal_pp:g}%p")
-    print(boundary_table(a, b, args.completed, args.withdrawals, minimum, maximum))
+    print(f"가상 실습 기준(B−A): 완료율 차이 하한 > +{args.min_improvement_pp:g}%p, 철회율 차이 상한 ≤ +{args.max_withdrawal_pp:g}%p")
+    table = interval_table if args.intervals else boundary_table
+    print(table(a, b, args.completed, args.withdrawals, minimum, maximum))
+
+
+def interval_table(a, b, completions, withdrawals, minimum, maximum):
+    rows = ["| B안 완료 | B안 철회 | 완료율 차이 95% 구간(%p) | 철회율 차이 95% 구간(%p) | 판정 | 이유 |",
+            "| ---: | ---: | --- | --- | --- | --- |"]
+    for completed in completions:
+        _, low, high = difference_interval(a["completed"], completed, a["assigned"], b["assigned"])
+        for withdrawn in withdrawals:
+            _, low_w, high_w = difference_interval(a["opted_out"], withdrawn, a["assigned"], b["assigned"])
+            reasons = []
+            if low <= minimum:
+                reasons.append("완료율 하한이 최소 개선폭 이하")
+            if high_w > maximum:
+                reasons.append("철회율 상한이 허용폭 초과")
+            verdict = "확대 보류" if reasons else "확대 검토"
+            reason = ", ".join(reasons) or "두 기준 충족"
+            rows.append(f"| {completed}명 | {withdrawn}명 | {100*low:+.3f} ~ {100*high:+.3f} | "
+                        f"{100*low_w:+.3f} ~ {100*high_w:+.3f} | {verdict} | {reason} |")
+    return "\n".join(rows)
 
 
 def find_boundaries(a, b, minimum, maximum):

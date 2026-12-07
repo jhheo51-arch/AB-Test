@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from practice_boundary import DEFAULT_COMPLETIONS, DEFAULT_WITHDRAWALS, boundary_table
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / "practice/jh-motors-test-drive-v9.zip"
+PACK = ROOT / "practice/jh-motors-test-drive-v10.zip"
 SQL = """WITH customer_flags AS (
     SELECT a.arm, a.customer_id,
            MAX(CASE WHEN e.event_type = 'test_drive_completed' THEN 1 ELSE 0 END) AS completed,
@@ -29,7 +29,7 @@ SELECT arm, COUNT(*) AS assigned,
        SUM(opted_out) AS opted_out, ROUND(100.0 * AVG(opted_out), 2) AS opt_out_percent
 FROM customer_flags GROUP BY arm ORDER BY arm;
 """
-GUIDE = """# JH Motors 시승 실험 실습팩 v9
+GUIDE = """# JH Motors 시승 실험 실습팩 v10
 
 전자책 35쪽의 기본 시승 사례입니다. 모든 행은 교육용 합성 자료입니다.
 생성기는 scripts/build_db.py이며 난수 시드는 20261116입니다. 모집단 12,000명 중
@@ -49,7 +49,7 @@ GUIDE = """# JH Motors 시승 실험 실습팩 v9
 
 ## B안 가상 인원으로 확대 조건 실습
 
-`python practice_boundary.py --compare`를 실행하면 전자책 기본값(0.5%p, 0.2%p)과 최소 개선폭만 1%p, 철회 허용폭만 0.1%p, 둘 다 변경한 경우의 경계를 한 표로 확인합니다. 인원을 지정하지 않고 `python practice_boundary.py --find`를 실행하면 B안 예약 고객 수 범위에서 우세와 확대 검토에 필요한 최소 완료 인원을 찾고, 배정 고객 수 범위에서 허용되는 최대 철회 인원을 찾습니다. `python practice_boundary.py --find --min-improvement-pp 1 --max-withdrawal-pp 0.1`을 실행하면 기본 기준과 입력 기준을 한 표로 비교합니다. 두 숫자의 단위는 퍼센트포인트(%p)입니다. 압축을 푼 폴더에서 `python practice_boundary.py`를 실행하면 완료 346명, 347명, 363명, 364명과 철회 19명, 20명의 여덟 조합을 한 표로 비교합니다. 실행 없이 보려면 확대판정표.md를 여세요. 직접 바꾸려면 `python practice_boundary.py --completed 364 --withdrawals 19 20`에서 인원을 수정하세요. A안과 두 군의 분모는 원자료 값을 사용합니다. 가상 인원은 실행 중에만 적용합니다.
+`python practice_boundary.py --intervals`로 가상 완료 374/375명과 철회 18/19명의 네 조합에서 B−A 전체 95% 신뢰구간과 확대 판정 이유를 확인합니다(최소 개선폭 0.8%p, 철회 허용폭 0.15%p). `python practice_boundary.py --compare`를 실행하면 전자책 기본값(0.5%p, 0.2%p)과 최소 개선폭만 1%p, 철회 허용폭만 0.1%p, 둘 다 변경한 경우의 경계를 한 표로 확인합니다. 인원을 지정하지 않고 `python practice_boundary.py --find`를 실행하면 B안 예약 고객 수 범위에서 우세와 확대 검토에 필요한 최소 완료 인원을 찾고, 배정 고객 수 범위에서 허용되는 최대 철회 인원을 찾습니다. `python practice_boundary.py --find --min-improvement-pp 1 --max-withdrawal-pp 0.1`을 실행하면 기본 기준과 입력 기준을 한 표로 비교합니다. 두 숫자의 단위는 퍼센트포인트(%p)입니다. 압축을 푼 폴더에서 `python practice_boundary.py`를 실행하면 완료 346명, 347명, 363명, 364명과 철회 19명, 20명의 여덟 조합을 한 표로 비교합니다. 실행 없이 보려면 확대판정표.md를 여세요. 직접 바꾸려면 `python practice_boundary.py --completed 364 --withdrawals 19 20`에서 인원을 수정하세요. A안과 두 군의 분모는 원자료 값을 사용합니다. 가상 인원은 실행 중에만 적용합니다.
 
 철회를 19명으로 고정하는 실습은 `python practice_boundary.py --completed 347 363 364 --withdrawals 19`로 실행합니다. 각 행에서 B−A 완료율 차이의 95% 하한이 0보다 크면 B안 우세입니다.
 
