@@ -142,12 +142,35 @@
     </div>
     <label class="consent"><input id="consent" type="checkbox">공개 또는 가상 입력을 Gemini에 보내는 데 동의합니다.</label>
   </form>
-  <div class="demo-line"><button id="example" type="button">정기점검 예시로 시작</button></div>
+  <div class="demo-line"><button id="example" type="button">정기점검 예시로 시작</button><button id="manual-start" type="button">직접 설계와 PRD 작성</button></div>
   <p id="request-status" role="status" aria-live="polite"></p>
+</section>
+<section id="manual-entry" aria-labelledby="manual-title" hidden>
+  <header><div><h1 id="manual-title">내가 정한 실험을 직접 설계합니다</h1><p>Gemini에 전송하지 않습니다. 작성한 계획과 기준을 실험 PRD로 내려받아 담당자와 실행 내용을 맞추세요.</p></div><button id="manual-cancel" type="button">자연어 설계로 돌아가기</button></header>
+  <form id="manual-design">
+    <fieldset><legend>1. 해결할 문제</legend>
+      <label>실험명<input name="name" required maxlength="80" placeholder="예: 정기점검 예약 재안내 시점 비교"></label>
+      <label>상황과 확인할 가설<textarea name="hypothesis" required maxlength="1800" rows="2" placeholder="누구의 어떤 행동을 바꾸고, 두 안의 무엇을 확인하나요?"></textarea></label>
+    </fieldset>
+    <fieldset><legend>2. 두 여정</legend><p>같은 고객군에서 바꿀 요소를 정하고, 각 단계에서 실제로 할 일을 적으세요.</p>
+      <div class="manual-lanes">
+        <section><h2>A안</h2><label>시작<input name="a0" required maxlength="700"></label><label>대기<input name="a1" required maxlength="700"></label><label>조건 확인<input name="a2" required maxlength="700"></label><label>다음 행동<input name="a3" required maxlength="700"></label></section>
+        <section><h2>B안</h2><label>시작<input name="b0" required maxlength="700"></label><label>대기<input name="b1" required maxlength="700"></label><label>조건 확인<input name="b2" required maxlength="700"></label><label>다음 행동<input name="b3" required maxlength="700"></label></section>
+      </div>
+    </fieldset>
+    <fieldset><legend>3. 실행과 집계 준비</legend>
+      <label>대상과 무작위 배정 방식<textarea name="assignment" required maxlength="700" rows="2" placeholder="대상 조건과 제외 조건, 고객을 두 안으로 무작위 배정하는 방법"></textarea></label>
+      <label>성공 지표와 보호 지표<textarea name="metric" required maxlength="700" rows="2" placeholder="예: 배정 고객의 28일 내 예약 완료율과 수신 철회율"></textarea></label>
+      <label>종료 기준<textarea name="stopping" required maxlength="700" rows="2" placeholder="사전에 정한 표본 수 도달과 마지막 배정 고객의 관측 완료 시점"></textarea></label>
+      <label>어디서 어떤 집계를 가져오나요?<textarea name="data" required maxlength="3000" rows="3" placeholder="한 줄에 한 항목씩 적으세요. 최대 6개입니다.&#10;예: 캠페인 배정 명부에서 A/B별 고유 배정 고객 수"></textarea></label>
+    </fieldset>
+    <p>저장 후 목표 표본 수, 최소 개선폭과 철회 허용 기준을 기록합니다. 집계를 넣기 전에는 승자를 정하지 않습니다.</p>
+    <button type="submit" class="primary">내 계획 저장하고 기준 정하기</button>
+  </form>
 </section>
 <section id="workspace" aria-labelledby="workspace-title" hidden>
   <div class="workspace-header"><h2 id="workspace-title" tabindex="-1">두 여정 비교</h2><span id="source"></span></div>
-  <a class="result-link" href="#outcome">집계 입력으로 이동</a>
+  <div class="workspace-actions"><a class="result-link" href="#outcome">집계 입력으로 이동</a><button id="workspace-plan" type="button">실험 PRD 받기</button></div>
   <ol class="progress" aria-label="실험 진행 상태"><li>설계 보기</li><li>경로 미리보기</li><li>데이터 준비</li><li id="result-progress">결과 대기</li></ol>
   <p id="hypothesis" class="summary"></p>
   <div id="demo-controls" class="demo-controls" hidden>
@@ -272,7 +295,8 @@
 </div>
 </div>
 <dialog id="plan-preview" aria-labelledby="plan-name">
-  <header><p>실험 계획서</p><h2 id="plan-name"></h2><button type="button" id="plan-close" aria-label="미리보기 닫기">닫기</button></header>
+  <header><p>실험 계획서 (PRD)</p><h2 id="plan-name"></h2><button type="button" id="plan-close" aria-label="미리보기 닫기">닫기</button></header>
+  <p class="plan-purpose">실행 담당자와 계획을 맞추는 문서입니다. PDF는 A4 1쪽 요약이며, 긴 설명의 전체 내용은 Markdown에 보존됩니다. 실제 발송과 추출은 사용 중인 CRM에서 진행하세요.</p>
   <div id="plan-rows"></div>
   <footer><button type="button" id="plan-pdf">PDF 받기</button><button type="button" id="plan-md">Markdown 받기</button><span id="plan-status" role="status"></span></footer>
 </dialog>

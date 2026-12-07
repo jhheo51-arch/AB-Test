@@ -66,6 +66,7 @@ function setEbookCase(active) {
     history.replaceState(history.state, '', url);
   }
   ebookCaseActive = active;
+  el('manual-entry').hidden = true;
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
   const verdictSlot = el(active ? 'ebook-verdict-slot' : 'outcome-verdict-slot');
@@ -663,7 +664,7 @@ function renderSidebarHistory() {
     button.type = 'button';
     button.disabled = busy;
     button.textContent = experimentName(record).trim().split(/\r?\n/, 1)[0].slice(0, 54);
-    detail.textContent = record.demo ? '가상 고객 비교' : 'Gemini 설계';
+    detail.textContent = record.origin === 'manual' ? '직접 작성한 설계' : record.demo ? '가상 고객 비교' : 'Gemini 설계';
     button.append(detail);
     if (record.id === activeRecord?.id) button.setAttribute('aria-current', 'true');
     button.addEventListener('click', () => openRecord(record));
@@ -674,11 +675,11 @@ function renderSidebarHistory() {
   el('new-experiment').disabled = busy;
 }
 
-function createRecord(inputs) {
+function createRecord(inputs, options = {}) {
   const previous = demo && activeRecord?.demo ? activeRecord : null;
   const id = previous?.id ?? crypto.randomUUID();
   activeRecord = {
-    id, inputs, demo, name: previous?.name, plan: currentPlan, customer: customer.value, step, criteria: previous?.criteria, provenance: previous?.provenance, counts: previous?.counts
+    id, inputs, demo, name: options.name || previous?.name, origin: options.origin || (demo ? 'sample' : 'gemini'), plan: currentPlan, customer: customer.value, step, criteria: previous?.criteria, provenance: previous?.provenance, counts: previous?.counts
   };
   records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
   persistHistory();
@@ -713,6 +714,7 @@ function asPrompt(inputs) {
 
 function syncForm() {
   el('generate').disabled = !configured || busy || !consent.checked || !el('situation').value.trim();
+  el('manual-start').disabled = busy;
 }
 function item(text) {
   const element = document.createElement('li');
@@ -767,7 +769,8 @@ function drawPlan(focus = false) {
     el(field).textContent = currentPlan[field];
   }
   el('load-counts').hidden = !demo;
-  el('source').textContent = ebookCaseActive ? '전자책 7장 시승 예시' : demo ? '가상 정기점검 예시' : 'Gemini 설계';
+  el('source').textContent = activeRecord?.origin === 'manual' ? '직접 작성한 설계' : ebookCaseActive ? '전자책 7장 시승 예시' : demo ? '가상 정기점검 예시' : 'Gemini 설계';
+  el('workspace-plan').hidden = !activeRecord;
   el('demo-controls').hidden = false;
   customer.hidden = !demo;
   document.querySelector('label[for=customer]').hidden = !demo;
@@ -1076,6 +1079,40 @@ function startNewExperiment() {
   el('situation').focus();
 }
 el('new-experiment').addEventListener('click', startNewExperiment);
+el('manual-start').addEventListener('click', () => {
+  startNewExperiment();
+  el('manual-design').reset();
+  el('design-entry').hidden = true;
+  el('manual-entry').hidden = false;
+  el('manual-design').elements.name.focus();
+});
+el('manual-cancel').addEventListener('click', startNewExperiment);
+el('manual-design').addEventListener('input', event => event.target.setCustomValidity?.(''));
+el('manual-design').addEventListener('submit', event => {
+  event.preventDefault();
+  const manualForm = event.currentTarget;
+  for (const field of manualForm.querySelectorAll('input,textarea')) {
+    field.setCustomValidity(field.value.trim() ? '' : '공백만 입력할 수 없습니다.');
+  }
+  const values = Object.fromEntries(new FormData(manualForm).entries());
+  const data = values.data.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+  if (data.length > 6) manualForm.elements.data.setCustomValidity('집계 항목은 6개 이하로 적어 주세요.');
+  if (!manualForm.reportValidity()) return;
+  currentPlan = Object.fromEntries(['hypothesis','assignment','metric','stopping'].map(key => [key,values[key].trim()]));
+  currentPlan.a = stageNames.map((_,i) => values['a'+i].trim());
+  currentPlan.b = stageNames.map((_,i) => values['b'+i].trim());
+  currentPlan.data = data;
+  demo = false; step = 0; activeRecord = null;
+  createRecord({situation:currentPlan.hypothesis,a:currentPlan.a.join(' / '),b:currentPlan.b.join(' / ')}, {origin:'manual',name:values.name.trim()});
+  el('manual-entry').hidden = true;
+  el('design-entry').hidden = false;
+  el('situation').value = asPrompt(activeRecord.inputs);
+  status.textContent = '직접 작성한 계획입니다. 실험 전에 정한 기준을 기록하고 PRD를 내려받으세요.';
+  drawPlan(true);
+  el('criteria-form').scrollIntoView({block:'start'});
+  criteriaInputs[0].focus({preventScroll:true});
+});
+el('workspace-plan').addEventListener('click', () => {if(activeRecord) previewExperimentPlan(activeRecord);});
 el('ebook-start-campaign').addEventListener('click', startNewExperiment);
 customer.addEventListener('change', () => { currentPlan = samplePlan(); drawPlan(); });
 el('previous').addEventListener('click', () => { if (step > 0) { step--; drawPlan(); } });
@@ -1244,12 +1281,13 @@ function previewExperimentPlan(record) {
     ['실험 전', 'A안과 B안', 'A안: ' + (policies.a || plan.a.join(' / ')) + '\nB안: ' + (policies.b || plan.b.join(' / '))],
     ['실험 전', '성공 지표와 보호 지표', plan.metric],
     ['실험 전', '종료와 판정 기준', plan.stopping + '\n주지표의 비율 차이(B−A)의 95% 신뢰구간이 0을 포함하면 승자 판단을 보류합니다.\n' + rule],
+    ['실험 전', '수집할 집계', plan.data.join('\n')],
     ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).join('\n')],
     ['실험 후', '결과와 다음 행동', [...results, ...(isEbook ? ['수신 철회: A안 ' + ebookCase.optOutsA + '명 / B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason')] : []), next].filter(Boolean).join('\n')]
   ];
   const cell = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/\|/g, '&#124;').replace(/\r?\n/g, '<br>');
-  const body = '# 실험 계획서\n\n실험명: ' + name + '\n\n| 작성 시점 | 항목 | 내용 |\n|---|---|---|\n' +
+  const body = '# 실험 계획서 (PRD)\n\n실험명: ' + name + '\n\n| 작성 시점 | 항목 | 내용 |\n|---|---|---|\n' +
     rows.map(row => '| ' + row.map(cell).join(' | ') + ' |').join('\n') + '\n';
   const basename = [filenamePart(name, '실험명 미입력'), filenamePart(period === '[미입력]' ? '' : period, '기간 미입력'), '실험계획서'].join('_');
   el('plan-name').textContent = name;
@@ -1272,21 +1310,59 @@ function previewExperimentPlan(record) {
     el('plan-status').textContent = 'PDF 준비 중…';
     try {
       const engine = await loadPlanPdf();
-      const table = rows.map(([phase, label, content]) => [
+      const pdfRows = rows.map(row => [...row]);
+      pdfRows[2][2] = ['a','b'].map(lane => wrapPlanPdf(lane.toUpperCase()+'안: '+(isEbook ? ebookCase[lane]+' / 배정 후 28일 관측' : plan[lane][3]+' / 대기: '+plan[lane][1]),350,2,10.5)).join('\n');
+      pdfRows[3][1] = '성공 지표와\n보호 지표';
+      pdfRows[5][2] = plan.data.map(value => wrapPlanPdf(value,350,1,10.5)).join('\n');
+      pdfRows[6][2] = provenanceFields.map(field => wrapPlanPdf(field.labels[0].textContent.trim()+': '+fieldValue(field),350,1,10.5)).join('\n');
+      const pdfCriteria = record?.criteria || (isEbook ? {minLift:0.5,maxOptOut:0.2} : {});
+      const criterionText = (key,unit) => pdfCriteria[key] == null ? '미설정' : pdfCriteria[key]+unit;
+      pdfRows[4][2] = '목표 표본(각 안): '+criterionText('sampleSize','명')+'\n최소 개선폭: '+criterionText('minLift','%p')+'\n수신 철회율 증가 허용 상한: '+criterionText('maxOptOut','%p')+'\n'+wrapPlanPdf(plan.stopping,350,2,10.5);
+      if (record) {
+        const {values, comparison, rollout} = evaluateRecord(record);
+        const count = key => values[key] || '미입력';
+        const criterion = key => record.criteria?.[key] == null ? '미설정' : record.criteria[key] + '%p';
+        const lines = [
+          '승자: ' + comparison.decision + ' / ' + rollout[0],
+          ...['A','B'].map(lane => lane+'안 배정 '+count('total'+lane)+'명 / 달성 '+count('hits'+lane)+'명 / 철회 '+count('withdraw'+lane)+'명')
+        ];
+        if (comparison.expansionLower !== null) {
+          const interval = compareRates(Number(values.totalA),Number(values.hitsA),Number(values.totalB),Number(values.hitsB));
+          lines.push('목표 달성률 차이 95% 구간: '+signedPoints(interval.lower)+' ~ '+signedPoints(interval.upper));
+          lines.push('개선폭 하한 '+signedPoints(interval.lower)+' / 기준 '+criterion('minLift'));
+          const validWithdrawal = ['A','B'].every(lane => String(values['withdraw'+lane]).trim() && Number.isSafeInteger(Number(values['withdraw'+lane])) && Number(values['withdraw'+lane])>=0 && Number(values['withdraw'+lane])<=Number(values['total'+lane]));
+          if(validWithdrawal) lines.push('철회율 차이 95% 상한 '+signedPoints(compareRates(Number(values.totalA),Number(values.withdrawA),Number(values.totalB),Number(values.withdrawB)).upper)+' / 기준 '+criterion('maxOptOut'));
+        }
+        lines.push(rollout[0]==='최종 판단 대기' ? rollout[1] : '관측과 배정 확인: '+(record.counts?.complete ? '확인함' : '미확인'));
+        pdfRows[7][2] = lines.join('\n');
+      }
+      if (isEbook) {
+        const c = ebookCase.counts;
+        pdfRows[7][2] = [
+          '승자: '+text('verdict')+' / '+text('ebook-rollout-status'),
+          'A안 배정 '+c.totalA+'명 / 달성 '+c.hitsA+'명 / 철회 '+ebookCase.optOutsA+'명',
+          'B안 배정 '+c.totalB+'명 / 달성 '+(ebookHits.value || '미입력')+'명 / 철회 '+(ebookOptOuts.value || '미입력')+'명',
+          text('ebook-expansion-reason'), text('ebook-guardrail-reason')
+        ].join('\n');
+      }
+      const budgets = [2,2,4,2,5,6,3,11];
+      const table = pdfRows.map(([phase, label, content], index) => [
         {text:phase, color:'#546579'}, {text:label, color:'#123d62'}, {text:content}
       ]);
+      for(let i=0;i<table.length;i++) table[i][2].text = wrapPlanPdf(pdfRows[i][2],350,budgets[i],10.5);
       const spec = {
-        pageSize:'A4', pageMargins:[33,36,33,32], defaultStyle:{font:'Plan',fontSize:11.5,lineHeight:1.22},
+        pageSize:'A4', pageMargins:[33,30,33,28], defaultStyle:{font:'Plan',fontSize:10.5,lineHeight:1.12},
         info:{title:name + ' 실험 계획서'},
         content:[
-          {text:'실험 계획서',color:'#185988',fontSize:12},
-          {text:name,fontSize:21,margin:[0,5,0,14]},
+          {text:'한 페이지 실험 PRD',color:'#185988',fontSize:12},
+          {text:wrapPlanPdf(name,520,2,18),fontSize:18,margin:[0,5,0,10]},
           {table:{headerRows:1,widths:[45,86,'*'],body:[
             ['시점','항목','내용'].map(text => ({text,color:'white',fillColor:'#184d78'})), ...table
           ]},layout:{
             vLineWidth:() => 0,hLineWidth:() => 0.45,hLineColor:() => '#c9d5df',
-            paddingTop:() => 8,paddingBottom:() => 8,paddingLeft:() => 5,paddingRight:() => 5
-          }}
+            paddingTop:() => 5,paddingBottom:() => 5,paddingLeft:() => 5,paddingRight:() => 5
+          }},
+          {text:'1쪽 요약입니다. 긴 설명은 …로 줄였습니다. 전체 여정과 작성 내용은 Markdown 받기에 보존됩니다.\n승자 판단은 목표 달성률 차이의 95% 구간에 0이 포함되는지 확인합니다.\n승자와 확대 판단은 다릅니다. 실제 적용 전 원자료와 운영 조건을 함께 확인하세요.',fontSize:9,color:'#546579',margin:[0,9,0,0]}
         ]
       };
       const pdf = engine.createPdf(spec);
@@ -1302,6 +1378,30 @@ function previewExperimentPlan(record) {
 }
 
 let pdfEnginePromise;
+let planMeasure;
+function wrapPlanPdf(value,width,maxLines,size) {
+  planMeasure.font = size+'px PlanMeasure';
+  const lines=[];
+  for(const paragraph of String(value).replace(/\r/g,'').split('\n')) {
+    let line='';
+    for(const char of paragraph) {
+      if(line && planMeasure.measureText(line+char).width>width){
+        const space=line.lastIndexOf(' ');
+        if(space>line.length/2){lines.push(line.slice(0,space));line=line.slice(space+1);}
+        else {lines.push(line);line='';}
+      }
+      line+=char;
+    }
+    lines.push(line);
+  }
+  if(lines.length>maxLines) {
+    lines.length=maxLines;
+    let last=lines[maxLines-1];
+    while(last && planMeasure.measureText(last+'…').width>width) last=last.slice(0,-1);
+    lines[maxLines-1]=last+'…';
+  }
+  return lines.join('\n');
+}
 function loadPlanPdf() {
   if (!pdfEnginePromise) pdfEnginePromise = (async () => {
     if (!window.pdfMake) await new Promise((resolve, reject) => {
@@ -1314,6 +1414,10 @@ function loadPlanPdf() {
     const response = await fetch('./JourneyPlanRegular.ttf');
     if (!response.ok) throw Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
+    const measureFont = new FontFace('PlanMeasure',bytes);
+    await measureFont.load();
+    document.fonts.add(measureFont);
+    planMeasure = document.createElement('canvas').getContext('2d');
     const chunks = [];
     for (let i=0; i<bytes.length; i+=16384) chunks.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
     window.pdfMake.addVirtualFileSystem({'plan.ttf':btoa(chunks.join(''))});

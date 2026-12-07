@@ -1,0 +1,17 @@
+{
+  "url": "https://ab-journey-preview.jhheo5163.workers.dev/",
+  "status": "PASS",
+  "designRequests": 0,
+  "pageErrors": [],
+  "checks": [
+    "빈 계획 차단",
+    "집계 항목 제한",
+    "AI 없이 작성",
+    "기준 저장",
+    "실험 전 PRD 내려받기",
+    "승자와 확대 보류",
+    "새로고침 복원",
+    "실험 후 PDF",
+    "모바일 홈 반영"
+  ]
+}
