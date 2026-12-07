@@ -594,3 +594,71 @@ body:has(#dashboard:not([hidden])) {background:white}
  .site-nav a {font-size:.87rem}
  #home-reasons div {grid-template-columns:1fr;gap:3px;padding-block:9px}
 }
+
+/* Compact home overview with natural overflow for zoomed or long content. */
+.content:has(#dashboard:not([hidden])) main {padding-block:18px}
+#dashboard:not(.history-view):not([hidden]) {gap:12px 18px;padding:0}
+#dashboard .dash-heading {padding-bottom:10px}
+#dashboard .dash-heading h1 {font-size:clamp(24px,2.4vw,34px)}
+#dashboard .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard #decision-overview {padding:16px 20px;align-self:start}
+#dashboard .home-panel h2,#dashboard #winner-heading,#dashboard #decision-heading {font-size:1.08rem;margin-bottom:8px;padding-bottom:8px}
+#dashboard #home-verdict {font-size:clamp(22px,2vw,30px);margin-bottom:6px}
+#home-context {font-size:.85rem}
+#dashboard #home-next {margin-top:8px}
+#home-reasons div {padding-block:5px}
+#next-tasks li {padding:0}
+#next-task-context {font-size:.84rem;margin-bottom:4px}
+#dashboard #decision-overview {row-gap:4px}
+@media(min-width:791px){
+ #dashboard:not(.history-view) .decision-card,#dashboard .evidence-panel {min-height:210px}
+ #dashboard #decision-overview {min-height:220px}
+ .site-header-inner {min-height:64px}
+}
+@media(max-width:790px){
+ .content:has(#dashboard:not([hidden])) main {padding-block:10px}
+ #dashboard:not(.history-view):not([hidden]) {gap:8px}
+ #dashboard .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard #decision-overview {padding:10px 12px}
+ #dashboard .home-panel h2,#dashboard #winner-heading,#dashboard #decision-heading {font-size:1rem;padding-bottom:5px;margin-bottom:5px}
+ #dashboard #home-verdict {font-size:1.15rem}
+ #case-intro {font-size:.84rem}
+ #home-reasons div {grid-template-columns:6.8em minmax(0,1fr);gap:6px;padding-block:4px;font-size:.83rem}
+ #home-reasons dt {white-space:nowrap}
+ .rollout-ring {width:76px}
+ .rollout-ring #home-total {font-size:.72rem;padding:5px}
+ #dashboard #home-statuses a {font-size:.85rem}
+ #dashboard #home-statuses strong {font-size:1rem}
+ #next-tasks {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ #next-tasks a {font-size:.83rem}
+ #dashboard #home-example #dash-bars {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #dashboard #home-example #dash-bars p {display:block}
+}
+#next-tasks {display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:790px){
+ #dashboard #decision-overview {display:block}
+ .rollout-ring {display:contents}
+ .rollout-ring #home-total {display:block;width:auto;aspect-ratio:auto;background:transparent;padding:0;text-align:left;margin-bottom:5px}
+ #dashboard #home-statuses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #dashboard #home-statuses a {display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;font-size:.8rem;min-height:60px;padding:5px;background:#eaf1f8;border:0;border-radius:6px}
+}
+/* Equal areas on the overview, with readable overflow at unusual zoom levels. */
+#dashboard:not(.history-view):not([hidden]) {
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:auto repeat(2,minmax(min-content,1fr));
+ min-height:0;height:calc(100dvh - 102px);
+}
+#dashboard .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard #decision-overview {
+ align-self:stretch;min-height:0;height:100%;
+}
+#dashboard #decision-overview {align-content:center}
+@media(max-width:790px){
+ #dashboard:not(.history-view):not([hidden]) {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto repeat(4,minmax(min-content,1fr));
+  height:calc(100dvh - 114px);
+ }
+ #dashboard .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard #decision-overview {padding:8px 12px}
+ #dashboard .decision-card {gap:0}
+ #next-task-context {font-size:.78rem}
+ #dashboard #home-next {margin-top:4px}
+ #dashboard .home-panel h2,#dashboard #winner-heading,#dashboard #decision-heading {padding-bottom:4px;margin-bottom:4px}
+}

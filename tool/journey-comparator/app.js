@@ -367,23 +367,23 @@ function setCurrentNavigation(id) {
 function recordTasks(record, comparison, values) {
   const tasks = [];
   if (!Number.isFinite(comparison.expansionLower)) {
-    tasks.push({label:'집계 입력하기', detail:'캠페인 배정 기록과 예약 또는 전환 기록에서 A/B별 배정 인원과 달성 인원을 가져오세요.', target:'counts'});
+    tasks.push({label:'집계 입력하기', target:'counts'});
   }
   if (['sampleSize','minLift','maxOptOut'].some(key => !Number.isFinite(record.criteria?.[key]))) {
-    tasks.push({label:'사전 기준 확인하기', detail:'실험 전에 정한 표본 수, 최소 개선폭과 철회율 허용 상한을 기록하세요.', target:'criteria'});
+    tasks.push({label:'사전 기준 확인하기', target:'criteria'});
   }
   if (Number.isFinite(comparison.expansionLower)) {
     if (record.counts?.complete !== true) {
-      tasks.push({label:'실험 완료 조건 확인하기', detail:'무작위 배정, 사전 표본 수 도달과 마지막 고객의 관측 완료를 확인하세요.', target:'ready'});
+      tasks.push({label:'실험 완료 조건 확인하기', target:'ready'});
     }
     if (['withdrawA','withdrawB'].some(key => !String(values[key]).trim() || !Number.isSafeInteger(Number(values[key])) || Number(values[key]) < 0 || Number(values[key]) > Number(values[key === 'withdrawA' ? 'totalA' : 'totalB']))) {
-      tasks.push({label:'수신 철회 집계 확인하기', detail:'각 안의 수신 철회 인원을 입력하세요. 철회가 없으면 0을 입력합니다.', target:'withdrawal'});
+      tasks.push({label:'수신 철회 집계 확인하기', target:'withdrawal'});
     }
   }
   if (provenanceFields.some(field => !record.provenance?.[field.name]?.trim())) {
-    tasks.push({label:'집계 출처 기록하기', detail:'원본 자료 위치, 집계 기간과 추출 담당자를 남기세요.', target:'source'});
+    tasks.push({label:'집계 출처 기록하기', target:'source'});
   }
-  if (!tasks.length) tasks.push({label:'판정 근거 검토하기', detail:'확대 판단과 입력값을 확인하고 실험 계획서를 내려받으세요.', target:'result'});
+  if (!tasks.length) tasks.push({label:'판정 근거 검토하기', target:'result'});
   return tasks;
 }
 
@@ -437,7 +437,6 @@ function renderDecisionOverview() {
   const tasksElement = el('next-tasks');
   tasksElement.replaceChildren();
   if (!recent) {
-    el('next-task-context').textContent = '처음이라면 가상 시승 사례로 시작하세요.';
     const row = document.createElement('li');
     const link = document.createElement('a');
     link.href = '?case=test-drive-ebook-7';
@@ -449,12 +448,9 @@ function renderDecisionOverview() {
   const {rates, decision, rollout} = summarizeRecord(recent);
   const {comparison, values} = evaluateRecord(recent);
   const tasks = recordTasks(recent, comparison, values);
-  el('next-task-context').textContent = '최근 실험에 필요한 작업입니다.';
   for (const task of tasks) {
     const row = document.createElement('li');
-    const description = document.createElement('p');
-    description.textContent = task.detail;
-    row.append(recordTaskLink(recent, task), description);
+    row.append(recordTaskLink(recent, task));
     tasksElement.append(row);
   }
   const minLift = recent.criteria?.minLift;
@@ -462,14 +458,19 @@ function renderDecisionOverview() {
     ? '신뢰구간 하한 ' + signedPoints(comparison.expansionLower) + ' / 기준 ' + minLift + '%p'
     : '집계와 사전 기준을 확인하세요.';
   const guard = rollout[1].split('\n').find(line => line.startsWith('수신 철회 A안'));
+  const guardSummary = guard ? guard.slice(guard.indexOf('철회율 차이의')).replace('철회율 차이의 95% 신뢰구간 ', '').replace('허용 상한', '기준') : '';
+  const missingCriteria = ['sampleSize','minLift','maxOptOut'].some(key => !Number.isFinite(recent.criteria?.[key]));
+  const pendingSummary = !Number.isFinite(comparison.expansionLower) ? '배정 인원과 달성 인원을 입력하세요.'
+    : missingCriteria ? '실험 전에 정한 기준 3개를 기록하세요.'
+    : recent.counts?.complete !== true ? '무작위 배정과 관측 완료를 확인하세요.'
+    : rollout[1];
   el('home-example').hidden = true;
-  el('case-intro').hidden = true;
   el('evidence-heading').textContent = '최근 실험의 판정 근거';
   el('home-context').textContent = '최근 실험 | ' + experimentName(recent);
   el('home-verdict').textContent = Number.isFinite(comparison.expansionLower) ? decision + ' / ' + rollout[0] : '집계를 입력하면 판정할 수 있습니다.';
   const reasons = el('home-reasons');
   reasons.hidden = false;
-  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guard.slice('수신 철회 '.length) : rollout[1]]].map(([label, text]) => {
+  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guardSummary : pendingSummary]].map(([label, text]) => {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     term.textContent = label;
