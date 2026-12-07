@@ -1,0 +1,161 @@
+{
+  "1": {
+    "name": "첫 방문에서 예시 찾기",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "2": {
+    "name": "빈 질문과 동의 없는 전송 차단",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "3": {
+    "name": "AI 연결 없이 가상 사례 체험",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "4": {
+    "name": "실제 Gemini 자연어 설계와 복원",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/",
+    "evidence": {
+      "journeyA": "시작\n\n정기점검 1차 안내 발송\n\n대기\n\n1일 대기\n\n조건 확인\n\n예약 완료 여부 확인\n\n다음 행동\n\n미완료 고객에게 재안내 발송 및 예약 유도",
+      "journeyB": "시작\n\n정기점검 1차 안내 발송\n\n대기\n\n2일 대기\n\n조건 확인\n\n예약 완료 여부 확인\n\n다음 행동\n\n미완료 고객에게 재안내 발송 및 예약 유도",
+      "source": "Gemini 설계"
+    }
+  },
+  "5": {
+    "name": "AI 요청 실패 후 가상 예시로 계속하기",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "6": {
+    "name": "예약 여부별 네 단계 여정",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "7": {
+    "name": "한쪽 집계 누락",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "8": {
+    "name": "명확한 B안 승자",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "9": {
+    "name": "비슷한 전환율 판단 보류",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "10": {
+    "name": "명확한 A안 승자",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "11": {
+    "name": "관측 완료 미확인",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "12": {
+    "name": "양쪽 달성 인원 0명",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "13": {
+    "name": "달성 인원이 배정 인원 초과",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "14": {
+    "name": "음수 인원 입력",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "15": {
+    "name": "소수 인원 입력",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "16": {
+    "name": "배정 인원 0명",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "17": {
+    "name": "안전한 정수 범위 초과",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "18": {
+    "name": "사전 기준 누락",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "19": {
+    "name": "목표 표본 미달",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "20": {
+    "name": "철회 미입력과 0명 구분",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "21": {
+    "name": "철회 인원 범위 초과",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "22": {
+    "name": "346명과 347명 승자 경계",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "23": {
+    "name": "363명과 364명 개선폭 경계",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "24": {
+    "name": "철회 19명과 20명 및 원래 집계 복원",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "25": {
+    "name": "서로 다른 두 실험 저장과 복원",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "26": {
+    "name": "이름과 출처 수정 후 계획서 내려받기",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "27": {
+    "name": "검색과 판정 필터 복원 및 초기화",
+    "status": "FAIL",
+    "error": "Locator expected to contain text '최근 실험'\nActual value: 가상 시승 사례 · 배정 후 28일 \nCall log:\n  - Expect \"to_contain_text\" locator(\"#home-context\") with timeout 5000ms\n  - waiting for locator(\"#home-context\")\n    14 × locator resolved to <p id=\"home-context\">가상 시승 사례 · 배정 후 28일</p>\n       - unexpected value \"가상 시승 사례 · 배정 후 28일\"\n\nAria snapshot:\n- paragraph: 가상 시승 사례 · 배정 후 28일",
+    "pageErrors": [],
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "28": {
+    "name": "손상된 저장 기록 보호",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "29": {
+    "name": "브라우저 저장 거부 안내",
+    "status": "PASS",
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  },
+  "30": {
+    "name": "모바일 네 영역과 입력 바로가기",
+    "status": "FAIL",
+    "error": "Locator expected to contain text '최근 실험'\nActual value: 가상 시승 사례 · 배정 후 28일 \nCall log:\n  - Expect \"to_contain_text\" locator(\"#home-context\") with timeout 5000ms\n  - waiting for locator(\"#home-context\")\n    14 × locator resolved to <p id=\"home-context\">가상 시승 사례 · 배정 후 28일</p>\n       - unexpected value \"가상 시승 사례 · 배정 후 28일\"\n\nAria snapshot:\n- paragraph: 가상 시승 사례 · 배정 후 28일",
+    "pageErrors": [],
+    "url": "https://ab-journey-preview.jhheo5163.workers.dev/"
+  }
+}

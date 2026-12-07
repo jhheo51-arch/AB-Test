@@ -45,6 +45,9 @@ def criteria(p, n=1000):
 
 def home(p):
     p.locator("#rail-home").click()
+    # Static HTML is visible before the deferred app script restores the dashboard.
+    # Wait for its rendered summary, then independently check the saved conclusion.
+    expect(p.locator("#home-total")).not_to_have_text("",timeout=30000)
     expect(p.locator("#home-context")).to_contain_text("최근 실험")
 def source(p):
     home(p)
