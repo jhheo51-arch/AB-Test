@@ -37,12 +37,18 @@
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
   <div class="dash-heading"><div><h1 id="dashboard-title">A/B Test Dashboard</h1><p>두 여정을 A/B 테스트하고, 승자와 확대 여부를 확인하세요.</p></div>
-    <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button><a href="?case=test-drive-ebook-7">시승 사례로 체험</a></div>
+    <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
-  <div class="dash-overview"><figure class="dash-chart"><figcaption>가상 시승 사례의 28일 완료율</figcaption><div id="dash-bars"></div><small>배정 고객 기준 / 눈금 0~12%</small></figure><section class="dash-summary"><h2>실험 현황</h2><dl class="dash-stats"><div><dt>저장한 실험</dt><dd id="dash-total">0</dd></div><div><dt>집계 입력 중</dt><dd id="dash-pending">0</dd></div><div><dt>A/B 집계 입력 완료</dt><dd id="dash-ready">0</dd></div></dl><h3 id="rollout-heading">B안 최종 확대 판단</h3><nav id="rollout-counts" aria-labelledby="rollout-heading"></nav></section></div>
+  <article class="dash-overview decision-card">
+    <p id="home-context">가상 시승 사례 · 배정 후 28일</p>
+    <h2 id="home-verdict">어떤 안내가 시승 완료로 이어질까요?</h2>
+    <div id="home-example"><p>차량 가치를 소개한 A안과 시승 편의를 안내한 B안을 비교해 보세요.</p><div id="dash-bars"></div></div>
+    <dl id="home-reasons" hidden></dl>
+    <a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a>
+  </article>
   <section id="decision-overview" aria-labelledby="decision-heading">
-    <h2 id="decision-heading">저장한 실험의 승자 판정</h2>
-    <div class="decision-visual"><div class="decision-ring" aria-hidden="true"><strong id="decision-count">0</strong></div><dl id="decision-breakdown"></dl></div>
+    <h2 id="decision-heading">확인할 실험</h2><p id="home-total"></p>
+    <div id="home-statuses"></div>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="history-tools">

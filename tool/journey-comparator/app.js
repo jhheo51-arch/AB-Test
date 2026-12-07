@@ -319,45 +319,58 @@ el('filter-reset').addEventListener('click', () => {
   searchInput.focus();
 });
 
+const rolloutStatuses = [
+  ['최종 판단 대기', '집계와 기준 확인'],
+  ['최종 확대 보류', '확대 보류'],
+  ['확대 검토 가능', '확대 검토 가능']
+];
+
 function renderDecisionOverview() {
-  const decisions = [['A안 승자', '#164c85'], ['B안 승자', '#528ad0'], ['판단 보류', '#e8b457'], ['결과 대기', '#b5c2d0']];
+  const recent = records[0];
+  el('home-total').textContent = '저장한 실험 ' + records.length + '개';
   const rows = Array.from(el('dash-list').children);
-  const rolloutLinks = ['확대 검토 가능', '최종 확대 보류', '최종 판단 대기'].map(status => {
+  el('home-statuses').replaceChildren(...rolloutStatuses.map(([status, label]) => {
     const link = document.createElement('a');
-    link.href = '?' + new URLSearchParams({view:'history', rollout:status});
-    const count = document.createElement('b');
-    count.textContent = rows.filter(row => row.dataset.rollout === status).length + '건';
-    link.append(status, count);
+    link.href = '?view=history&rollout=' + encodeURIComponent(status);
+    link.textContent = label;
+    const count = document.createElement('strong');
+    count.textContent = rows.filter(row => row.dataset.rollout === status).length + '개';
+    link.append(count);
     return link;
-  });
-  el('rollout-counts').replaceChildren(...rolloutLinks);
-  const segments = [];
-  let angle = 0;
-  el('decision-count').textContent = rows.length + '개';
-  el('decision-breakdown').replaceChildren(...decisions.map(([name, color]) => {
-    const count = rows.filter(row => row.dataset.decision === name).length;
-    if (count) {
-      const next = angle + count / rows.length * 360;
-      segments.push(color + ' ' + angle + 'deg ' + next + 'deg');
-      angle = next;
-    }
-    const item = document.createElement('div');
-    item.style.setProperty('--series', color);
-    const term = document.createElement('dt');
-    term.textContent = name;
-    const value = document.createElement('dd');
-    value.textContent = count + '개';
-    item.append(term, value);
-    return item;
   }));
-  el('decision-count').parentElement.style.background = segments.length ? 'conic-gradient(' + segments.join(',') + ')' : '#e5ebf1';
+  if (!recent) return;
+  const {rates, decision, rollout} = summarizeRecord(recent);
+  const {comparison} = evaluateRecord(recent);
+  const minLift = recent.criteria?.minLift;
+  const benefits = Number.isFinite(comparison.expansionLower) && Number.isFinite(minLift)
+    ? '신뢰구간 하한 ' + signedPoints(comparison.expansionLower) + ' / 기준 ' + minLift + '%p'
+    : '집계와 사전 기준을 확인하세요.';
+  const guard = rollout[1].split('\n').find(line => line.startsWith('수신 철회 A안'));
+  el('home-example').hidden = true;
+  el('home-context').textContent = '최근 실험 | ' + experimentName(recent);
+  el('home-verdict').textContent = decision + ' · ' + rollout[0];
+  const reasons = el('home-reasons');
+  reasons.hidden = false;
+  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guard.split('철회율 차이의 ')[1] : rollout[1]]].map(([label, text]) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const value = document.createElement('dd');
+    value.textContent = text;
+    row.append(term, value);
+    return row;
+  }));
+  const next = el('home-next');
+  next.href = './#studio/' + encodeURIComponent(recent.id);
+  next.textContent = '이어서 보기';
+  next.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openRecord(recent);
+  };
 }
 
 function renderDashboard() {
-  const ready = records.filter(hasGroupCounts).length;
-  el('dash-total').textContent = records.length;
-  el('dash-ready').textContent = ready;
-  el('dash-pending').textContent = records.length - ready;
   el('dash-empty').hidden = records.length > 0;
   el('dash-list').replaceChildren(...records.map(record => {
     const row = document.createElement('li');
@@ -550,6 +563,10 @@ function createRecord(inputs) {
 }
 
 function openRecord(record) {
+  if (records[0] !== record) {
+    records = [record, ...records.filter(item => item.id !== record.id)];
+    persistHistory();
+  }
   setEbookCase(false);
   showStudio();
   activeRecord = record;
