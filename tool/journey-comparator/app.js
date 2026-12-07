@@ -299,11 +299,13 @@ function renderDashboard() {
     save.value = '출처 저장';
     const message = document.createElement('p');
     message.setAttribute('role', 'status');
+    const resetSourceFields = () => {
+      for (const input of inputs) input.value = record.provenance?.[input.name] || '';
+    };
+    resetSourceFields();
     editor.addEventListener('toggle', () => {
-      if (editor.open) {
-        for (const input of inputs) input.value = record.provenance?.[input.name] || '';
-        message.textContent = '';
-      }
+      if (editor.open) message.textContent = '';
+      else resetSourceFields();
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -323,6 +325,38 @@ function renderDashboard() {
       editToggle.focus();
       message.textContent = '출처를 저장했습니다.';
     });
+    const rename = el('record-name-editor').content.firstElementChild.cloneNode(true);
+    const nameInput = rename.querySelector('[name=experimentName]');
+    rename.addEventListener('toggle', () => {
+      if (rename.open) {
+        nameInput.value = experimentName(record);
+        nameInput.setCustomValidity('');
+        nameInput.focus();
+        nameInput.select();
+      }
+    });
+    nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+    rename.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.setCustomValidity('실험명을 입력해 주세요.');
+        nameInput.reportValidity();
+        return;
+      }
+      const previous = record.name;
+      record.name = name;
+      if (!persistHistory()) {
+        record.name = previous;
+        message.textContent = '이름을 저장하지 못했습니다. 다시 시도해 주세요.';
+        return;
+      }
+      title.textContent = name;
+      renderSidebarHistory();
+      rename.open = false;
+      rename.querySelector('summary').focus();
+      message.textContent = '실험명을 저장했습니다.';
+    });
     form.append(fields, save);
     editor.append(editToggle, form);
     const downloads = document.createElement('div');
@@ -334,7 +368,7 @@ function renderDashboard() {
       download.addEventListener('click', () => downloadVerificationDocument(kind, record));
       downloads.append(download);
     }
-    row.append(button, metadata, details, editor, message, downloads);
+    row.append(button, rename, metadata, details, editor, message, downloads);
     return row;
   }));
 }
@@ -362,6 +396,10 @@ function renderCaseChart() {
 
 function renderHistory() {
   renderDashboard();
+  renderSidebarHistory();
+}
+
+function renderSidebarHistory() {
   el('history-empty').hidden = records.length > 0;
   const rows = records.map(record => {
     const row = document.createElement('li');
@@ -369,7 +407,7 @@ function renderHistory() {
     const detail = document.createElement('small');
     button.type = 'button';
     button.disabled = busy;
-    button.textContent = record.demo ? '정기점검 예시' : record.inputs.situation.trim().split(/\r?\n/, 1)[0].slice(0, 54);
+    button.textContent = experimentName(record).trim().split(/\r?\n/, 1)[0].slice(0, 54);
     detail.textContent = record.demo ? '가상 고객 비교' : 'Gemini 설계';
     button.append(detail);
     if (record.id === activeRecord?.id) button.setAttribute('aria-current', 'true');
@@ -385,7 +423,7 @@ function createRecord(inputs) {
   const previous = demo && activeRecord?.demo ? activeRecord : null;
   const id = previous?.id ?? crypto.randomUUID();
   activeRecord = {
-    id, inputs, demo, plan: currentPlan, customer: customer.value, step, provenance: previous?.provenance, counts: previous?.counts
+    id, inputs, demo, name: previous?.name, plan: currentPlan, customer: customer.value, step, provenance: previous?.provenance, counts: previous?.counts
   };
   records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
   persistHistory();
@@ -804,7 +842,7 @@ el('provenance').addEventListener('input', () => {
 });
 
 function experimentName(record) {
-  return record.demo ? '정기점검 예약 예시' : record.inputs.situation;
+  return record.name || (record.demo ? '정기점검 예약 예시' : record.inputs.situation);
 }
 
 function filenamePart(value, fallback) {

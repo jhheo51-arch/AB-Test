@@ -9,6 +9,16 @@
 <script src="app.js" defer></script>
 </head>
 <body>
+<template id="record-name-editor">
+  <details>
+    <summary>실험명 변경</summary>
+    <form class="source-fields">
+      <label>새 실험명<input name="experimentName" maxlength="80" required></label>
+      <input type="submit" value="이름 저장">
+    </form>
+  </details>
+</template>
+
 <div class="shell">
 <aside class="rail" aria-label="실험 탐색">
   <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp?ab-monogram" alt="" width="44" height="44"><span>A/B Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
