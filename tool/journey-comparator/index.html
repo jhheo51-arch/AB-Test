@@ -130,6 +130,14 @@
   <section class="plan" aria-labelledby="plan-title">
     <h3 id="plan-title">실험에 필요한 준비</h3>
     <dl><dt>배정</dt><dd id="assignment"></dd><dt>비교 지표</dt><dd id="metric"></dd><dt>종료 기준</dt><dd id="stopping"></dd></dl>
+    <form id="criteria-form" class="source-fields" hidden>
+      <h4>실험 전 기준</h4>
+      <p>집계를 보기 전에 정한 값을 저장하세요. 비율은 B안에서 A안을 뺀 차이입니다.</p>
+      <label>목표 표본 수 (각 안, 명)<input name="sampleSize" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1"></label>
+      <label>최소 개선폭 (%p)<input name="minLift" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+      <label>수신 철회율 증가 허용 상한 (%p)<input name="maxOptOut" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+      <button type="submit">기준 저장</button> <span id="criteria-status" role="status"></span>
+    </form>
     <h4>어디서 어떤 집계를 가져오나요?</h4>
     <p>결과 입력에는 A/B별 배정 인원과 목표 달성 인원이 필요합니다. 아래 기록에서 같은 관측 기간을 기준으로 고객을 한 명씩 세세요.</p>
     <ul id="data-list"></ul>

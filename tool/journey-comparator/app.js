@@ -448,7 +448,7 @@ function createRecord(inputs) {
   const previous = demo && activeRecord?.demo ? activeRecord : null;
   const id = previous?.id ?? crypto.randomUUID();
   activeRecord = {
-    id, inputs, demo, name: previous?.name, plan: currentPlan, customer: customer.value, step, provenance: previous?.provenance, counts: previous?.counts
+    id, inputs, demo, name: previous?.name, plan: currentPlan, customer: customer.value, step, criteria: previous?.criteria, provenance: previous?.provenance, counts: previous?.counts
   };
   records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
   persistHistory();
@@ -485,7 +485,41 @@ function item(text) {
   element.textContent = text;
   return element;
 }
+const criteriaForm = el('criteria-form');
+const criteriaInputs = Array.from(criteriaForm.querySelectorAll('input'));
+let criteriaRecord;
+function showCriteria(record) {
+  criteriaForm.hidden = !record;
+  if (criteriaRecord === record) return;
+  criteriaRecord = record;
+  for (const input of criteriaInputs) input.value = record?.criteria?.[input.name] ?? '';
+  el('criteria-status').textContent = '';
+}
+criteriaForm.addEventListener('input', () => {
+  el('criteria-status').textContent = '변경한 기준을 저장해 주세요.';
+});
+criteriaForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!activeRecord || !criteriaForm.reportValidity()) return;
+  const previous = activeRecord.criteria;
+  activeRecord.criteria = Object.fromEntries(criteriaInputs.filter(input => input.value !== '')
+    .map(input => [input.name, input.valueAsNumber]));
+  if (!persistHistory()) {
+    activeRecord.criteria = previous;
+    el('criteria-status').textContent = '저장하지 못했습니다. 다시 시도해 주세요.';
+    return;
+  }
+  el('criteria-status').textContent = '이 실험의 기준을 저장했습니다.';
+});
+
+function criteriaSummary(criteria = {}) {
+  const value = (key, unit) => criteria[key] == null ? '미설정' : String(criteria[key]) + unit;
+  return '목표 표본 수(각 안): ' + value('sampleSize', '명') +
+    ' / 최소 개선폭: ' + value('minLift', '%p') +
+    ' / 수신 철회율 증가 허용 상한: ' + value('maxOptOut', '%p');
+}
 function drawPlan(focus = false) {
+  showCriteria(activeRecord);
   if (activeRecord) history.replaceState(null, '', '#studio/' + encodeURIComponent(activeRecord.id));
   let source = activeRecord?.provenance;
   el('provenance-status').textContent = '';
@@ -903,7 +937,7 @@ function previewExperimentPlan(record) {
   const period = fieldValue(provenanceFields.find(field => field.name === 'period'));
   const policies = isEbook ? ebookCase : record.inputs;
   const rule = isEbook ? '시승 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.'
-    : '사전 목표 표본 수 [입력] / 최소 개선폭 [입력] / 보호 지표 허용 기준 [입력]';
+    : criteriaSummary(record?.criteria);
   const next = isEbook ? text('ebook-rollout-status') : results[1].endsWith('승자')
     ? '전체 확대 전 최소 개선폭과 보호 지표를 확인합니다.'
     : '전체 전환을 보류하고 원본 집계와 관측 완료 여부를 확인합니다.';
