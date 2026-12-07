@@ -22,7 +22,7 @@
 <div class="shell">
 <aside class="rail" aria-label="실험 탐색">
   <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp?ab-monogram" alt="" width="44" height="44"><span>A/B Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
-  <nav class="compact-nav" aria-label="대시보드 메뉴"><a href="./" aria-label="대시보드 홈" title="대시보드 홈">▦</a><a href="?case=test-drive-ebook-7" aria-label="시승 사례 열기" title="시승 사례 열기">A/B</a><button type="button" id="rail-records" aria-label="내 실험으로 이동" title="내 실험으로 이동">☰</button><a href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/" aria-label="전자책 열기" title="전자책 열기"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1Z"/><path d="M12 6v14"/></svg></a></nav>
+  <nav class="compact-nav" aria-label="대시보드 메뉴"><a href="./" id="rail-home" aria-label="대시보드 홈" title="대시보드 홈">▦</a><a href="?case=test-drive-ebook-7" aria-label="시승 사례 열기" title="시승 사례 열기">A/B</a><a id="rail-records" href="?view=history" aria-label="실험 기록" title="실험 기록"><span aria-hidden="true">☷</span><small>기록</small></a><a href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/" aria-label="전자책 열기" title="전자책 열기"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1Z"/><path d="M12 6v14"/></svg></a></nav>
   <button id="new-experiment" type="button">새 실험</button>
   <details id="history-panel" open>
     <summary>실험 기록</summary>
@@ -40,12 +40,17 @@
     <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button><a href="?case=test-drive-ebook-7">시승 사례로 체험</a></div>
   </div>
   <div class="dash-overview"><figure class="dash-chart"><figcaption>가상 시승 사례의 28일 완료율</figcaption><div id="dash-bars"></div><small>배정 고객 기준 / 눈금 0~12%</small></figure><section class="dash-summary"><h2>실험 현황</h2><dl class="dash-stats"><div><dt>저장한 실험</dt><dd id="dash-total">0</dd></div><div><dt>집계 입력 중</dt><dd id="dash-pending">0</dd></div><div><dt>A/B 집계 입력 완료</dt><dd id="dash-ready">0</dd></div></dl></section></div>
-  <div class="dash-bottom"><section class="dash-history"><h2 id="my-experiments" tabindex="-1">내 실험</h2>
+  <section id="decision-overview" aria-labelledby="decision-heading">
+    <h2 id="decision-heading">저장한 실험의 승자 판정</h2>
+    <div class="decision-visual"><div class="decision-ring" aria-hidden="true"><strong id="decision-count">0</strong></div><dl id="decision-breakdown"></dl></div>
+  </section>
+  <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="history-tools">
       <label>실험명 또는 집계 기간 검색<input id="experiment-search" type="search" placeholder="실험명 또는 기간" aria-controls="dash-list"></label>
       <label>판정 결과<select id="decision-filter" aria-controls="dash-list">
         <option value="">전체</option><option>판단 보류</option><option>B안 승자</option><option>A안 승자</option><option>결과 대기</option>
       </select></label>
+      <button id="filter-reset" type="button">필터 초기화</button>
     </div>
     <p id="search-result" role="status"></p>
     <ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section></div>

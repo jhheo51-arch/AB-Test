@@ -291,6 +291,38 @@ function updateDashboardFilter() {
 searchInput.addEventListener('input', updateDashboardFilter);
 decisionSelect.addEventListener('change', updateDashboardFilter);
 
+el('filter-reset').addEventListener('click', () => {
+  searchInput.value = '';
+  decisionSelect.value = '';
+  updateDashboardFilter();
+  searchInput.focus();
+});
+
+function renderDecisionOverview() {
+  const decisions = [['A안 승자', '#164c85'], ['B안 승자', '#528ad0'], ['판단 보류', '#e8b457'], ['결과 대기', '#b5c2d0']];
+  const rows = Array.from(el('dash-list').children);
+  const segments = [];
+  let angle = 0;
+  el('decision-count').textContent = rows.length + '개';
+  el('decision-breakdown').replaceChildren(...decisions.map(([name, color]) => {
+    const count = rows.filter(row => row.dataset.decision === name).length;
+    if (count) {
+      const next = angle + count / rows.length * 360;
+      segments.push(color + ' ' + angle + 'deg ' + next + 'deg');
+      angle = next;
+    }
+    const item = document.createElement('div');
+    item.style.setProperty('--series', color);
+    const term = document.createElement('dt');
+    term.textContent = name;
+    const value = document.createElement('dd');
+    value.textContent = count + '개';
+    item.append(term, value);
+    return item;
+  }));
+  el('decision-count').parentElement.style.background = segments.length ? 'conic-gradient(' + segments.join(',') + ')' : '#e5ebf1';
+}
+
 function renderDashboard() {
   const ready = records.filter(hasGroupCounts).length;
   el('dash-total').textContent = records.length;
@@ -424,6 +456,7 @@ function renderDashboard() {
     row.append(button, manage, message);
     return row;
   }));
+  renderDecisionOverview();
   filterExperiments();
 }
 
@@ -929,7 +962,12 @@ form.addEventListener('submit', async (event) => {
 if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
 renderCaseChart();
-el('rail-records').addEventListener('click', () => el('my-experiments').focus());
+const historyView = new URLSearchParams(location.search).get('view') === 'history';
+el(historyView ? 'rail-records' : 'rail-home').setAttribute('aria-current', 'page');
+el('dashboard').classList.toggle('history-view', historyView);
+for (const panel of document.querySelectorAll('.dash-heading,.dash-overview,#decision-overview')) panel.hidden = historyView;
+document.querySelector('.dash-bottom').hidden = !historyView;
+if (historyView) el('dashboard').setAttribute('aria-labelledby', 'my-experiments');
 el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
 else if (location.hash) {
