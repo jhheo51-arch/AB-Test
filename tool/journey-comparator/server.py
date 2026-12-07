@@ -17,6 +17,7 @@ STATIC = {
     '/style.css': ('style.css', 'text/css'),
     '/PretendardVariable.woff2': ('PretendardVariable.woff2', 'font/woff2'),
     '/Pretendard-LICENSE.txt': ('Pretendard-LICENSE.txt', 'text/plain'),
+    '/favicon.png': ('favicon.png', 'image/png'),
     '/fox.webp': ('fox.webp', 'image/webp'),
     '/app.js': ('app.js', 'text/javascript'),
 }

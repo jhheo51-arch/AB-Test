@@ -194,19 +194,20 @@ function showStudio() {
   if (!new URLSearchParams(location.search).has('case')) history.replaceState(null, '', '#studio');
 }
 
-function decideComparison(lower, upper, ready, isEbook = false) {
+function decideComparison({lower, upper, diff}, ready, metric) {
   let decision;
   let reason;
   decision = '판단 보류';
   if (!ready) {
     reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
   } else if (lower <= 0 && upper >= 0) {
-    reason = isEbook
-      ? '시승 완료율 차이의 95% 신뢰구간에 0이 포함됩니다. 이 집계로 B안의 완료율 우위를 확정하기 어렵습니다.'
-      : '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
+    const gap = (Math.abs(diff) * 100).toLocaleString('ko-KR', {maximumSignificantDigits: 3});
+    const observed = diff === 0 ? '두 안의 ' + metric + '이 같고' :
+      (diff > 0 ? 'B안' : 'A안') + '의 ' + metric + '이 ' + gap + '%p 높지만';
+    reason = observed + ', 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.';
   } else {
     decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
-    reason = isEbook
+    reason = metric === '시승 완료율'
       ? '시승 완료율 차이의 95% 신뢰구간 전체가 0보다 ' + (lower > 0 ? '높습니다. 이 가상 집계에서는 B안 완료율이 더 높습니다.' : '낮습니다. 이 가상 집계에서는 A안 완료율이 더 높습니다.')
       : '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
   }
@@ -228,8 +229,8 @@ function summarizeRecord(record) {
   } else if (!hasGroupCounts(record)) {
     verdict = {decision:'결과 대기', reason:'두 안의 배정 인원과 목표 달성 인원을 확인해 주세요.'};
   } else {
-    const {lower, upper} = compareRates(...countNames.map(name => Number(values[name])));
-    verdict = decideComparison(lower, upper, counts.complete === true);
+    const comparison = compareRates(...countNames.map(name => Number(values[name])));
+    verdict = decideComparison(comparison, counts.complete === true, record.demo ? '예약률' : '전환율');
   }
   return {rates, ...verdict};
 }
@@ -516,7 +517,7 @@ function renderVerdict(save = false) {
     const rate = value => (100 * value).toFixed(2) + '%';
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
       ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
-    ({decision, reason} = decideComparison(lower, upper, complete.checked || ebookCaseActive, ebookCaseActive));
+    ({decision, reason} = decideComparison({lower, upper, diff}, complete.checked || ebookCaseActive, ebookCaseActive ? '시승 완료율' : demo ? '예약률' : '전환율'));
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
   }

@@ -261,3 +261,6 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #dash-list button span,#dash-list button small {grid-column:1/-1}
 #dash-list button span {color:#243b54;font-variant-numeric:tabular-nums;font-weight:650}
 #dash-list button small {font-size:.94rem;color:#39495b;line-height:1.65;word-break:keep-all}
+.dash-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-actions a {display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #b8cadb;border-radius:12px;color:#004587;text-decoration:none;font-weight:650}
+#verdict-reason,#dash-list small {white-space:pre-line}
