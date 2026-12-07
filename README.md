@@ -5,7 +5,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 | 작업 | 진입점 |
 | --- | --- |
 | 전자책 최신본 | [안내](e-book/README.md), [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/), [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [원고](e-book/ebook.md) |
-| JH Motors 시승 실험 실습팩 | [ZIP 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/jh-motors-test-drive-v4.zip) · 전자책 35쪽의 합성 고객 6,555명으로 배정 후 28일 시승 완료율, 예약률과 수신 철회율을 검산합니다. 고객별 CSV, SQLite, 열 설명서, 검산표와 SQL을 담았습니다. 압축을 풀고 `python verify_stats.py`를 실행하면 세 지표의 B−A 차이, 95% 신뢰구간과 양측 p값을 전자책 35쪽과 대조합니다. `python practice_boundary.py`로 B안 완료 364명에서 철회 19명과 20명의 확대 판정을 비교할 수 있습니다. |
+| JH Motors 시승 실험 실습팩 | [ZIP 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/jh-motors-test-drive-v5.zip) · 전자책 35쪽의 합성 고객 6,555명으로 배정 후 28일 시승 완료율, 예약률과 수신 철회율을 검산합니다. 고객별 CSV, SQLite, 열 설명서, 검산표와 SQL을 담았습니다. 압축을 풀고 `python verify_stats.py`를 실행하면 세 지표의 B−A 차이, 95% 신뢰구간과 양측 p값을 전자책 35쪽과 대조합니다. `python practice_boundary.py`로 B안 완료 364명에서 철회 19명과 20명의 확대 판정을 비교할 수 있습니다. `python practice_boundary.py --completed 347 363 364 --withdrawals 19`를 실행하면 철회 19명을 고정하고 완료 인원에 따른 B안 우세와 확대 판정을 확인합니다. |
 | 판단 기록 | [웹 양식](e-book/record.html), [작성 예시](e-book/record-example.md) |
 | A/B Journey Lab | [실험 대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |

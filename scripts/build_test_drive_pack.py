@@ -9,7 +9,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / "practice/jh-motors-test-drive-v4.zip"
+PACK = ROOT / "practice/jh-motors-test-drive-v5.zip"
 SQL = """WITH customer_flags AS (
     SELECT a.arm, a.customer_id,
            MAX(CASE WHEN e.event_type = 'test_drive_completed' THEN 1 ELSE 0 END) AS completed,
@@ -27,7 +27,7 @@ SELECT arm, COUNT(*) AS assigned,
        SUM(opted_out) AS opted_out, ROUND(100.0 * AVG(opted_out), 2) AS opt_out_percent
 FROM customer_flags GROUP BY arm ORDER BY arm;
 """
-GUIDE = """# JH Motors 시승 실험 실습팩 v4
+GUIDE = """# JH Motors 시승 실험 실습팩 v5
 
 전자책 35쪽의 기본 시승 사례입니다. 모든 행은 교육용 합성 자료입니다.
 생성기는 scripts/build_db.py이며 난수 시드는 20261116입니다. 모집단 12,000명 중
@@ -48,6 +48,8 @@ GUIDE = """# JH Motors 시승 실험 실습팩 v4
 ## B안 가상 인원으로 확대 조건 실습
 
 압축을 푼 폴더에서 `python practice_boundary.py`를 실행하면 B안 완료 364명에서 철회 19명과 20명을 차례로 비교합니다. 직접 바꾸려면 `python practice_boundary.py --completed 364 --withdrawals 19 20`에서 인원을 수정하세요. A안과 두 군의 분모는 원자료 값을 사용합니다. 가상 인원은 실행 중에만 적용합니다.
+
+철회를 19명으로 고정하는 실습은 `python practice_boundary.py --completed 347 363 364 --withdrawals 19`로 실행합니다. 각 행에서 B−A 완료율 차이의 95% 하한이 0보다 크면 B안 우세입니다.
 
 두 조건을 모두 충족하면 확대 검토입니다. B−A 완료율 차이의 개별 95% 신뢰구간 하한은 +0.500%p를 넘어야 하고, 철회율 차이의 개별 95% 신뢰구간 상한은 +0.200%p 이하여야 합니다. 판정에는 반올림 전 값을 사용합니다.
 
