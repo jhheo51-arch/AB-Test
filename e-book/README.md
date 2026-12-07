@@ -8,7 +8,7 @@
 | 판단 기록 양식 | [웹 양식](record.html), [PDF](record.pdf), [원고](record.md) |
 | 작성 예시 | [완성 기록](record-example.md) |
 
-첫 독자용 본책은 96쪽입니다. 1~12장은 각각 새 쪽에서 시작합니다. [인쇄용 편집 원본](print.html)에서 본책의 쪽 나누기를 확인할 수 있습니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서도 날짜별로 학습할 수 있습니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
+첫 독자용 본책은 96쪽입니다. 1~12장은 각각 새 쪽에서 시작합니다. [인쇄용 편집 원본](print.html)에서 본책의 쪽 나누기를 확인할 수 있습니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 날짜별로 답을 입력하고 채점합니다. 틀린 단어의 시승 사례와 해설을 다시 읽고 오답만 재도전할 수 있습니다. 진행 상태는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
 
 ## 시각 편집
 
