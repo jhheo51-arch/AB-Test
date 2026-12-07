@@ -13,25 +13,37 @@ DEFAULT_WITHDRAWALS = (19, 20)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare", action="store_true", help="기본 기준과 각 폭을 하나씩 또는 함께 바꾼 네 기준을 비교합니다.")
+    modes.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
     parser.add_argument("--withdrawals", type=int, nargs="+", help="비교할 B안 수신 철회 고객 수")
-    parser.add_argument("--min-improvement-pp", type=float, default=100 * MIN_IMPROVEMENT,
-                        help="완료율 차이의 최소 개선폭(퍼센트포인트, 기본 0.5)")
-    parser.add_argument("--max-withdrawal-pp", type=float, default=100 * MAX_WITHDRAWAL_INCREASE,
-                        help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2)")
+    parser.add_argument("--min-improvement-pp", type=float, default=None,
+                        help="완료율 차이의 최소 개선폭(퍼센트포인트, 기본 0.5, --compare의 변경값 1.0)")
+    parser.add_argument("--max-withdrawal-pp", type=float, default=None,
+                        help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2, --compare의 변경값 0.1)")
     args = parser.parse_args()
+    if args.min_improvement_pp is None:
+        args.min_improvement_pp = 1.0 if args.compare else 100 * MIN_IMPROVEMENT
+    if args.max_withdrawal_pp is None:
+        args.max_withdrawal_pp = 0.1 if args.compare else 100 * MAX_WITHDRAWAL_INCREASE
     if not (0 <= args.min_improvement_pp <= 100 and 0 <= args.max_withdrawal_pp <= 100):
         parser.error("두 폭은 각각 0 이상 100 이하의 유한한 퍼센트포인트로 입력하세요.")
     minimum = args.min_improvement_pp / 100
     maximum = args.max_withdrawal_pp / 100
     counts = customer_counts(Path(__file__).resolve().parent)
     a, b = counts["A"], counts["B"]
-    if args.find:
+    if args.find or args.compare:
         if args.completed or args.withdrawals:
-            parser.error("--find는 완료 및 철회 인원을 지정하지 않고 사용합니다.")
+            parser.error("경계 비교는 완료 및 철회 인원을 지정하지 않고 사용합니다.")
         scenarios = [("전자책 기본", MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE)]
-        if (minimum, maximum) != (MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE):
+        if args.compare:
+            scenarios.extend([
+                ("최소 개선폭만 변경", minimum, MAX_WITHDRAWAL_INCREASE),
+                ("철회 허용폭만 변경", MIN_IMPROVEMENT, maximum),
+                ("두 기준 모두 변경", minimum, maximum),
+            ])
+        elif (minimum, maximum) != (MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE):
             scenarios.append(("입력 기준", minimum, maximum))
         print("| 기준 | 최소 개선폭(%p) | 철회 허용폭(%p) | B안 우세 최소 완료 | 확대 검토 최소 완료 | 최대 철회 |")
         print("| --- | ---: | ---: | ---: | ---: | ---: |")
