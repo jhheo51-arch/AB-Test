@@ -253,47 +253,54 @@ function filterExperiments() {
   const search = el('experiment-search');
   const normalize = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, '');
   const query = normalize(search.value);
-  const decision = el('decision-filter').value;
+  const decision = decisionSelect.value;
+  const rollout = rolloutSelect.value;
   const rows = el('dash-list').children;
   let matches = 0;
   for (const row of rows) {
     const name = row.querySelector('strong').textContent;
     const period = row.querySelector('.record-metadata dd').textContent;
     const matchesText = normalize(name).includes(query) || normalize(period).includes(query);
-    const matched = matchesText && (!decision || row.dataset.decision === decision);
+    const matched = matchesText && (!decision || row.dataset.decision === decision) && (!rollout || row.dataset.rollout === rollout);
     if (!matched && row.contains(document.activeElement)) search.focus();
     row.hidden = !matched;
     if (matched) matches++;
   }
-  el('search-result').textContent = (!query && !decision) || !rows.length ? '' :
-    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 검색어나 판정 결과를 바꿔 보세요.';
+  el('search-result').textContent = (!query && !decision && !rollout) || !rows.length ? '' :
+    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 검색어나 판정 필터를 바꿔 보세요.';
 }
 
 const dashboardFilterKey = HISTORY_KEY + '.dashboard-filter';
 const searchInput = el('experiment-search');
 const decisionSelect = el('decision-filter');
+const rolloutSelect = el('rollout-filter');
 try {
   const saved = JSON.parse(localStorage.getItem(dashboardFilterKey));
   if (typeof saved?.query === 'string') searchInput.value = saved.query;
   if (Array.from(decisionSelect.options).some(option => option.value === saved?.decision)) {
     decisionSelect.value = saved.decision;
   }
+  if (Array.from(rolloutSelect.options).some(option => option.value === saved?.rollout)) {
+    rolloutSelect.value = saved.rollout;
+  }
 } catch { /* Use the default controls if browser storage is unavailable. */ }
 
 function updateDashboardFilter() {
   filterExperiments();
   try {
-    localStorage.setItem(dashboardFilterKey, JSON.stringify({query: searchInput.value, decision: decisionSelect.value}));
+    localStorage.setItem(dashboardFilterKey, JSON.stringify({query: searchInput.value, decision: decisionSelect.value, rollout: rolloutSelect.value}));
   } catch {
     el('search-result').textContent += ' 이 브라우저에 검색 조건을 저장할 수 없습니다.';
   }
 }
 searchInput.addEventListener('input', updateDashboardFilter);
 decisionSelect.addEventListener('change', updateDashboardFilter);
+rolloutSelect.addEventListener('change', updateDashboardFilter);
 
 el('filter-reset').addEventListener('click', () => {
   searchInput.value = '';
   decisionSelect.value = '';
+  rolloutSelect.value = '';
   updateDashboardFilter();
   searchInput.focus();
 });
@@ -341,6 +348,7 @@ function renderDashboard() {
     const verdict = document.createElement('b');
     verdict.textContent = '승자 판정: ' + summary.decision;
     row.dataset.decision = summary.decision;
+    row.dataset.rollout = summary.rollout[0];
     const reason = document.createElement('small');
     reason.textContent = summary.reason;
     const rollout = document.createElement('span');

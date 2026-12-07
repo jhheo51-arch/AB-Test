@@ -375,4 +375,4 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  .decision-visual {flex-direction:column;gap:12px}
  #decision-breakdown {width:100%}
 }
-@media(max-width:480px){.history-tools {flex-wrap:wrap}.history-tools label:first-child {flex-basis:44%}}
+@media(max-width:480px){.history-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}.history-tools label:first-child {grid-column:1;grid-row:1}.history-tools #filter-reset {grid-column:2;grid-row:1;justify-self:end}.history-tools select {width:100%}}
