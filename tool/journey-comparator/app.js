@@ -294,24 +294,16 @@ function updateDashboardFilter() {
   }
 }
 const entryUrl = new URL(location.href);
-const requestedRollout = entryUrl.searchParams.get('rollout');
-const requestedDecision = entryUrl.searchParams.get('decision');
-if (entryUrl.searchParams.get('view') === 'history' && requestedRollout &&
-    Array.from(rolloutSelect.options).some(option => option.value === requestedRollout)) {
+const entryFilters = [['decision', decisionSelect], ['rollout', rolloutSelect]];
+const requestedFilters = entryFilters.filter(([key, select]) =>
+  Array.from(select.options).some(option => option.value && option.value === entryUrl.searchParams.get(key)));
+if (entryUrl.searchParams.get('view') === 'history' && requestedFilters.length) {
   searchInput.value = '';
   decisionSelect.value = '';
-  rolloutSelect.value = requestedRollout;
-  updateDashboardFilter();
-  entryUrl.searchParams.delete('rollout');
-  history.replaceState(null, '', entryUrl);
-}
-if (entryUrl.searchParams.get('view') === 'history' && requestedDecision &&
-    Array.from(decisionSelect.options).some(option => option.value === requestedDecision)) {
-  searchInput.value = '';
   rolloutSelect.value = '';
-  decisionSelect.value = requestedDecision;
+  for (const [key, select] of requestedFilters) select.value = entryUrl.searchParams.get(key);
   updateDashboardFilter();
-  entryUrl.searchParams.delete('decision');
+  for (const [key] of entryFilters) entryUrl.searchParams.delete(key);
   history.replaceState(null, '', entryUrl);
 }
 window.addEventListener('pageshow', event => {
@@ -348,10 +340,13 @@ function renderDecisionOverview() {
     link.append(count);
     return link;
   }));
-  el('home-winners').replaceChildren(...['A안 승자','B안 승자','판단 보류','결과 대기'].map(decision => {
+  const decisions = Array.from(decisionSelect.options, option => option.value).filter(Boolean);
+  el('decision-breakdown').replaceChildren(...decisions.map(name => {
     const link = document.createElement('a');
-    link.href = '?view=history&decision=' + encodeURIComponent(decision);
-    link.textContent = decision + ' ' + rows.filter(row => row.dataset.decision === decision).length + '건';
+    link.href = '?' + new URLSearchParams({view:'history', decision:name});
+    const count = document.createElement('b');
+    count.textContent = rows.filter(row => row.dataset.decision === name).length + '건';
+    link.append(name, count);
     return link;
   }));
   if (!recent) return;

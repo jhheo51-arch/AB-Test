@@ -360,10 +360,10 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 .decision-visual {flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,80px)}
 .decision-ring {display:grid;place-items:center;width:clamp(84px,min(20vw,22vh),190px);aspect-ratio:1;border-radius:50%}
 .decision-ring strong {display:grid;place-items:center;background:#f6f8fb;border-radius:50%;width:72%;height:72%;font-size:1.5rem}
-#decision-breakdown {width:min(55%,380px);margin:0}
-#decision-breakdown div {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
-#decision-breakdown dt::before {content:'';display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--series);margin-right:.55em}
-#decision-breakdown dd {font-weight:700}
+#winner-heading {margin:12px 0 4px;font-size:1rem}
+#decision-breakdown {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;width:100%;margin:0}
+#decision-breakdown a {min-height:44px;color:#164c85;text-decoration:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+#decision-breakdown a:hover,#decision-breakdown a:focus-visible {text-decoration:underline}
 @media(min-width:791px) and (min-height:600px){
  #dashboard:not(.history-view):not([hidden]) {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px;padding:16px 0}
  #dashboard .dash-heading {grid-column:1/-1}
@@ -403,8 +403,6 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  #dashboard:not(.history-view):not([hidden]) {padding:10px 0 16px}
 }
 
-#home-winners {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
-#home-winners a {display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px;background:#e6edf5;color:#17456a;text-decoration:none;font-size:.85rem}
 @media(max-width:790px) and (min-height:600px){
  #dashboard:not(.history-view):not([hidden]) {gap:6px}
  #dashboard:not(.history-view) #decision-overview {padding:8px 12px}
