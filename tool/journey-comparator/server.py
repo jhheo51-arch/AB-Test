@@ -15,6 +15,8 @@ MODEL = 'gemini-3.1-flash-lite'
 STATIC = {
     '/': ('index.html', 'text/html'),
     '/style.css': ('style.css', 'text/css'),
+    '/PretendardVariable.woff2': ('PretendardVariable.woff2', 'font/woff2'),
+    '/Pretendard-LICENSE.txt': ('Pretendard-LICENSE.txt', 'text/plain'),
     '/fox.webp': ('fox.webp', 'image/webp'),
     '/app.js': ('app.js', 'text/javascript'),
 }

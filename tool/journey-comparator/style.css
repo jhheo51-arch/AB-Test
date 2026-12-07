@@ -1,8 +1,9 @@
+@font-face {font-family:Pretendard;src:url(PretendardVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root {
   color-scheme: light;
   --ink:#20243a; --muted:#505974; --accent:#444f9f;
   --paper:#fbfcff; --line:#dbe0ef; --soft:#ecedfc; --white:#fff;
-  font:16px/1.55 system-ui,"Malgun Gothic",sans-serif;
+  font:16px/1.55 Pretendard,system-ui,"Malgun Gothic",sans-serif;
 }
 * {box-sizing:border-box}
 body {margin:0;color:var(--ink);background:var(--paper)}
@@ -259,4 +260,4 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #dash-list button b {align-self:start;padding:3px 8px;background:#e8f0fa;color:#004587;border-radius:6px;font-size:.8rem}
 #dash-list button span,#dash-list button small {grid-column:1/-1}
 #dash-list button span {color:#243b54;font-variant-numeric:tabular-nums;font-weight:650}
-#dash-list button small {font-size:.83rem;color:#475465;line-height:1.55}
+#dash-list button small {font-size:.94rem;color:#39495b;line-height:1.65;word-break:keep-all}
