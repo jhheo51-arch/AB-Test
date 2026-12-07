@@ -409,3 +409,8 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  #home-statuses a {min-height:44px;padding-block:4px}
  #home-reasons div {padding-block:5px}
 }
+
+.filter-summary, #active-filters {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.filter-summary {margin:6px 0 10px}
+.filter-summary strong {font-variant-numeric:tabular-nums}
+#active-filters button {padding:6px 12px;min-height:44px;max-width:100%;overflow-wrap:anywhere;background:#edf4fc;border:1px solid #b6c9df;color:#17456a;border-radius:18px}

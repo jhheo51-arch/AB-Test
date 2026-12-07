@@ -266,8 +266,24 @@ function filterExperiments() {
     row.hidden = !matched;
     if (matched) matches++;
   }
-  el('search-result').textContent = (!query && !decision && !rollout) || !rows.length ? '' :
-    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 검색어나 판정 필터를 바꿔 보세요.';
+  el('search-result').textContent = '실험 ' + matches + '건';
+  const chips = [];
+  for (const control of [search, decisionSelect, rolloutSelect]) {
+    const value = control.value.trim();
+    if (!value) continue;
+    const label = control === search ? '검색어 ' + value : value;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label + ' ×';
+    button.setAttribute('aria-label', label + ' 해제');
+    button.addEventListener('click', () => {
+      control.value = '';
+      updateDashboardFilter();
+      control.focus();
+    });
+    chips.push(button);
+  }
+  el('active-filters').replaceChildren(...chips);
 }
 
 const dashboardFilterKey = HISTORY_KEY + '.dashboard-filter';
