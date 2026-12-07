@@ -83,8 +83,10 @@ function setEbookCase(active) {
     : 'A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.';
 }
 
+const allCountNames = [...countNames, "withdrawA", "withdrawB"];
+
 function fillCounts(values, source) {
-  for (const name of countNames) countsForm.elements[name].value = values[name];
+  for (const name of allCountNames) countsForm.elements[name].value = values[name] ?? '';
   complete.checked = source === 'sample';
   countSource = source;
   renderVerdict(source === 'sample');
@@ -509,6 +511,7 @@ criteriaForm.addEventListener('submit', event => {
     el('criteria-status').textContent = '저장하지 못했습니다. 다시 시도해 주세요.';
     return;
   }
+  renderVerdict();
   el('criteria-status').textContent = '이 실험의 기준을 저장했습니다.';
 });
 
@@ -567,7 +570,7 @@ function drawPlan(focus = false) {
 
 function restoreCounts() {
   const saved = activeRecord?.counts;
-  for (const name of countNames) countsForm.elements[name].value = saved?.values?.[name] ?? '';
+  for (const name of allCountNames) countsForm.elements[name].value = saved?.values?.[name] ?? '';
   complete.checked = saved?.complete === true;
   countSource = ['sample', 'sampleEdited'].includes(saved?.source) ? saved.source : 'manual';
   renderVerdict();
@@ -698,12 +701,46 @@ function evaluateCounts(values, countSource, demo, ready, ebookCaseActive = fals
   return {audit, decision, reason, evidence, expansionLower, legacySample};
 }
 
+function assessRollout(values, criteria, ready, comparison) {
+  const pending = reason => ['최종 판단 대기', reason];
+  if (comparison.expansionLower === null) return pending('두 안의 유효한 배정 인원과 달성 인원이 필요합니다.');
+  if ([criteria?.sampleSize, criteria?.minLift, criteria?.maxOptOut].some(v => !Number.isFinite(v))) {
+    return pending('실험 전 기준에서 목표 표본 수, 최소 개선폭, 수신 철회율 증가 허용 상한을 모두 저장해 주세요.');
+  }
+  const a = Number(values.totalA), b = Number(values.totalB);
+  const sample = '배정 A안 ' + a + '명, B안 ' + b + '명 / 목표 각 ' + criteria.sampleSize + '명';
+  if (Math.min(a,b) < criteria.sampleSize) return ['최종 확대 보류', sample + '으로 목표 표본 수에 도달하지 못했습니다.'];
+  if (!ready) return pending(sample + '. 무작위 배정 및 관측 완료 여부를 확인해 주세요.');
+  const withdrawals = ['withdrawA','withdrawB'].map(k => values[k]);
+  if (withdrawals.some(v => v == null || String(v).trim() === '')) return pending('각 안의 수신 철회 인원을 입력해 주세요. 철회가 없으면 0을 입력하세요.');
+  const [wa, wb] = withdrawals.map(Number);
+  if (![wa,wb].every(n => Number.isSafeInteger(n) && n >= 0) || wa > a || wb > b) {
+    return pending('철회 인원은 0명부터 각 안의 배정 인원까지 정수로 입력해 주세요.');
+  }
+  const upper = compareRates(a, wa, b, wb).upper;
+  const benefit = comparison.expansionLower > criteria.minLift / 100;
+  const safe = upper <= criteria.maxOptOut / 100;
+  const status = benefit && safe && comparison.decision === 'B안 승자' ? '확대 검토 가능' : '최종 확대 보류';
+  return [status, [sample + ' 충족.',
+    '전환율 차이의 95% 신뢰구간 하한 ' + signedPoints(comparison.expansionLower) + ' / 최소 개선폭 ' + criteria.minLift + '%p: ' + (benefit ? '통과.' : '미달.'),
+    '수신 철회 A안 ' + wa + '명, B안 ' + wb + '명. 철회율 차이의 95% 신뢰구간 상한 ' + signedPoints(upper) + ' / 허용 상한 ' + criteria.maxOptOut + '%p: ' + (safe ? '허용 범위 이내.' : '허용 범위 초과.')
+  ].join('\n')];
+}
+
 function renderVerdict(save = false) {
-  const values = Object.fromEntries(countNames.map(name => [name, countsForm.elements[name].value]));
+  const values = Object.fromEntries(allCountNames.map(name => [name, countsForm.elements[name].value]));
   const badInput = countNames.some(name => !countsForm.elements[name].validity.valid);
-  const {audit, decision, reason, evidence, expansionLower, legacySample} =
+  const comparison =
     evaluateCounts(values, countSource, demo, complete.checked, ebookCaseActive, badInput, ebookCaseActive && !ebookHits.validity.valid);
-  for (const name of countNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
+  const {audit, decision, reason, evidence, expansionLower, legacySample} = comparison;
+  for (const field of document.querySelectorAll('.withdrawal-input')) field.hidden = ebookCaseActive;
+  el('general-rollout').hidden = ebookCaseActive;
+  if (!ebookCaseActive) {
+    const [status, explanation] = assessRollout(values, activeRecord?.criteria, complete.checked, comparison);
+    el('general-rollout-status').textContent = status;
+    el('general-rollout-reason').textContent = explanation;
+  }
+  for (const name of allCountNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
   complete.disabled = legacySample;
   el('audit-input').textContent = audit;
   el('verdict').textContent = decision;
@@ -922,11 +959,13 @@ function previewExperimentPlan(record) {
   const text = id => el(id).textContent.trim();
   const plan = record ? (record.demo ? samplePlan(record.customer) : record.plan) : currentPlan;
   const isEbook = !record && ebookCaseActive;
-  let results;
+  let results, generalRollout;
   if (record) {
     const counts = record.counts || {};
-    const values = Object.fromEntries(countNames.map(name => [name, String(counts.values?.[name] ?? '')]));
-    const {audit, decision, reason, evidence} = evaluateCounts(values, counts.source, record.demo, counts.complete === true);
+    const values = Object.fromEntries(allCountNames.map(name => [name, String(counts.values?.[name] ?? '')]));
+    const comparison = evaluateCounts(values, counts.source, record.demo, counts.complete === true);
+    const {audit, decision, reason, evidence} = comparison;
+    generalRollout = assessRollout(values, record.criteria, counts.complete === true, comparison);
     results = [audit, decision, reason, evidence];
   } else {
     results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);
@@ -938,9 +977,7 @@ function previewExperimentPlan(record) {
   const policies = isEbook ? ebookCase : record.inputs;
   const rule = isEbook ? '시승 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.'
     : criteriaSummary(record?.criteria);
-  const next = isEbook ? text('ebook-rollout-status') : results[1].endsWith('승자')
-    ? '전체 확대 전 최소 개선폭과 보호 지표를 확인합니다.'
-    : '전체 전환을 보류하고 원본 집계와 관측 완료 여부를 확인합니다.';
+  const next = isEbook ? text('ebook-rollout-status') : generalRollout.join('\n');
   const rows = [
     ['실험 전', '결정할 질문', plan.hypothesis],
     ['실험 전', '대상과 배정', plan.assignment],

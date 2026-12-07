@@ -165,10 +165,12 @@
         <fieldset><legend>A안</legend>
           <label for="total-a">배정 인원</label><input id="total-a" name="totalA" type="number" inputmode="numeric" min="1" step="1" placeholder="1,000">
           <label for="hits-a"><span id="hits-a-label">목표 달성 인원</span></label><input id="hits-a" name="hitsA" type="number" inputmode="numeric" min="0" step="1" placeholder="120">
+          <div class="withdrawal-input"><label for="withdraw-a">수신 철회 인원</label><input id="withdraw-a" name="withdrawA" type="number" inputmode="numeric" min="0" step="1" placeholder="명"></div>
         </fieldset>
         <fieldset><legend>B안</legend>
           <label for="total-b">배정 인원</label><input id="total-b" name="totalB" type="number" inputmode="numeric" min="1" step="1" placeholder="1,000">
           <label for="hits-b"><span id="hits-b-label">목표 달성 인원</span></label><input id="hits-b" name="hitsB" type="number" inputmode="numeric" min="0" step="1" placeholder="175">
+          <div class="withdrawal-input"><label for="withdraw-b">수신 철회 인원</label><input id="withdraw-b" name="withdrawB" type="number" inputmode="numeric" min="0" step="1" placeholder="명"></div>
         </fieldset>
       </div>
       <div class="count-controls">
@@ -188,6 +190,10 @@
       <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
       <p id="verdict-evidence"></p>
+      <section id="general-rollout" class="ebook-expansion" hidden>
+        <h3 class="verdict-label">B안 최종 확대 판단</h3>
+        <strong id="general-rollout-status"></strong><p id="general-rollout-reason"></p>
+      </section>
       <section class="ebook-expansion" id="ebook-expansion" aria-labelledby="ebook-expansion-label" hidden>
         <h3 id="ebook-expansion-label" class="verdict-label">개선폭 기준 · 최소 +0.5%p</h3>
         <strong id="ebook-expansion-status"></strong>
