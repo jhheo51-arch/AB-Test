@@ -286,7 +286,46 @@ function renderDashboard() {
     const locationText = document.createElement('p');
     locationText.textContent = source.location?.trim() || '미입력';
     details.append(toggle, locationText);
-    row.append(button, metadata, details);
+    const editor = document.createElement('details');
+    const editToggle = document.createElement('summary');
+    editToggle.textContent = '출처 수정';
+    const form = document.createElement('form');
+    const fields = el('provenance').cloneNode(true);
+    fields.removeAttribute('id');
+    fields.className = 'source-fields';
+    const inputs = Array.from(fields.querySelectorAll('input'));
+    const save = document.createElement('input');
+    save.type = 'submit';
+    save.value = '출처 저장';
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    editor.addEventListener('toggle', () => {
+      if (editor.open) {
+        for (const input of inputs) input.value = record.provenance?.[input.name] || '';
+        message.textContent = '';
+      }
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const previous = record.provenance;
+      const updated = Object.fromEntries(inputs.map(input => [input.name, input.value.trim()]));
+      record.provenance = updated;
+      if (!persistHistory()) {
+        record.provenance = previous;
+        message.textContent = '저장하지 못했습니다. 다시 시도해 주세요.';
+        return;
+      }
+      const [period, owner] = metadata.querySelectorAll('dd');
+      period.textContent = updated.period || '미입력';
+      owner.textContent = updated.owner || '미입력';
+      locationText.textContent = updated.location || '미입력';
+      editor.open = false;
+      editToggle.focus();
+      message.textContent = '출처를 저장했습니다.';
+    });
+    form.append(fields, save);
+    editor.append(editToggle, form);
+    row.append(button, metadata, details, editor, message);
     return row;
   }));
 }
