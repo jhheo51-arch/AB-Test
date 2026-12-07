@@ -9,7 +9,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / "practice/jh-motors-test-drive-v3.zip"
+PACK = ROOT / "practice/jh-motors-test-drive-v4.zip"
 SQL = """WITH customer_flags AS (
     SELECT a.arm, a.customer_id,
            MAX(CASE WHEN e.event_type = 'test_drive_completed' THEN 1 ELSE 0 END) AS completed,
@@ -27,7 +27,7 @@ SELECT arm, COUNT(*) AS assigned,
        SUM(opted_out) AS opted_out, ROUND(100.0 * AVG(opted_out), 2) AS opt_out_percent
 FROM customer_flags GROUP BY arm ORDER BY arm;
 """
-GUIDE = """# JH Motors 시승 실험 실습팩 v3
+GUIDE = """# JH Motors 시승 실험 실습팩 v4
 
 전자책 35쪽의 기본 시승 사례입니다. 모든 행은 교육용 합성 자료입니다.
 생성기는 scripts/build_db.py이며 난수 시드는 20261116입니다. 모집단 12,000명 중
@@ -44,6 +44,12 @@ GUIDE = """# JH Motors 시승 실험 실습팩 v3
 5. Python 3.8 이상에서 압축을 푼 뒤 `python verify_stats.py`를 실행합니다. CSV와 SQLite의 군별 고객 수를 대조한 후 반올림 전 비율로 B−A, 개별 95% 신뢰구간과 양측 p값을 계산해 전자책 35쪽 기준표 ebook_check.csv와 비교합니다.
 
 차이와 구간의 단위는 퍼센트포인트(%p)입니다. 신뢰구간은 두 군의 Wilson 구간을 결합하는 Newcombe 방식이며, p값은 두 군의 합동 비율을 사용하는 양측 z검정으로 구합니다. 세 지표를 함께 검정하는 데 따른 다중비교 보정은 적용하지 않았습니다.
+
+## B안 가상 인원으로 확대 조건 실습
+
+압축을 푼 폴더에서 `python practice_boundary.py`를 실행하면 B안 완료 364명에서 철회 19명과 20명을 차례로 비교합니다. 직접 바꾸려면 `python practice_boundary.py --completed 364 --withdrawals 19 20`에서 인원을 수정하세요. A안과 두 군의 분모는 원자료 값을 사용합니다. 가상 인원은 실행 중에만 적용합니다.
+
+두 조건을 모두 충족하면 확대 검토입니다. B−A 완료율 차이의 개별 95% 신뢰구간 하한은 +0.500%p를 넘어야 하고, 철회율 차이의 개별 95% 신뢰구간 상한은 +0.200%p 이하여야 합니다. 판정에는 반올림 전 값을 사용합니다.
 
 ## 고객 단위 CSV 열 설명
 
@@ -94,6 +100,7 @@ def build():
             archive.write(db, "jh_motors.sqlite")
             archive.write(base / "check.csv", "check.csv")
             archive.writestr("verify.sql", SQL)
+            archive.write(ROOT / "scripts/practice_boundary.py", "practice_boundary.py")
             archive.write(ROOT / "scripts/verify_stats.py", "verify_stats.py")
             archive.writestr("ebook_check.csv", (
                 "지표,B−A(%p),95% 하한(%p),95% 상한(%p),양측 p값\n"

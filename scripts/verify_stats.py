@@ -19,20 +19,25 @@ def wilson(events, total):
     return center - half, center + half
 
 
-def compare(a, b, total_a, total_b):
+def difference_interval(a, b, total_a, total_b):
     rate_a, rate_b = a / total_a, b / total_b
     diff = rate_b - rate_a
     low_a, high_a = wilson(a, total_a)
     low_b, high_b = wilson(b, total_b)
     lower = diff - math.hypot(rate_b - low_b, high_a - rate_a)
     upper = diff + math.hypot(high_b - rate_b, rate_a - low_a)
+    return diff, lower, upper
+
+
+def compare(a, b, total_a, total_b):
+    diff, lower, upper = difference_interval(a, b, total_a, total_b)
     pooled = (a + b) / (total_a + total_b)
     error = math.sqrt(pooled * (1 - pooled) * (1 / total_a + 1 / total_b))
     p = math.erfc(abs(diff) / (math.sqrt(2) * error))
     return [f"{100 * x:+.2f}" for x in (diff, lower, upper)] + [f"{p:.4f}"]
 
 
-def verify(folder):
+def customer_counts(folder):
     counts = {"A": Counter(), "B": Counter()}
     with (folder / "customers_28d.csv").open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
@@ -49,6 +54,11 @@ def verify(folder):
         for key in ("assigned", *METRICS):
             if group[key] != sql[arm][key]:
                 raise ValueError(f"{arm}안 {key}: CSV와 SQLite의 고객 수가 다릅니다.")
+    return counts
+
+
+def verify(folder):
+    counts = customer_counts(folder)
     with (folder / "ebook_check.csv").open(encoding="utf-8-sig", newline="") as source:
         expected = list(csv.reader(source))[1:]
     rows = []
