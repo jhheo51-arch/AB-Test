@@ -378,7 +378,7 @@ function renderDecisionOverview() {
   el('home-verdict').textContent = decision + ' · ' + rollout[0];
   const reasons = el('home-reasons');
   reasons.hidden = false;
-  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guard.split('철회율 차이의 ')[1] : rollout[1]]].map(([label, text]) => {
+  reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guard.slice('수신 철회 '.length) : rollout[1]]].map(([label, text]) => {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     term.textContent = label;
