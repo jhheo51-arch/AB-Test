@@ -402,3 +402,6 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  .shell:has(#dashboard:not(.history-view):not([hidden])) {height:auto;margin:clamp(10px,4vh,36px) auto}
  #dashboard:not(.history-view):not([hidden]) {padding:10px 0 16px}
 }
+
+#home-winners {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+#home-winners a {display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px;background:#e6edf5;color:#17456a;text-decoration:none;font-size:.85rem}

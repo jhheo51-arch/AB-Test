@@ -295,6 +295,7 @@ function updateDashboardFilter() {
 }
 const entryUrl = new URL(location.href);
 const requestedRollout = entryUrl.searchParams.get('rollout');
+const requestedDecision = entryUrl.searchParams.get('decision');
 if (entryUrl.searchParams.get('view') === 'history' && requestedRollout &&
     Array.from(rolloutSelect.options).some(option => option.value === requestedRollout)) {
   searchInput.value = '';
@@ -302,6 +303,15 @@ if (entryUrl.searchParams.get('view') === 'history' && requestedRollout &&
   rolloutSelect.value = requestedRollout;
   updateDashboardFilter();
   entryUrl.searchParams.delete('rollout');
+  history.replaceState(null, '', entryUrl);
+}
+if (entryUrl.searchParams.get('view') === 'history' && requestedDecision &&
+    Array.from(decisionSelect.options).some(option => option.value === requestedDecision)) {
+  searchInput.value = '';
+  rolloutSelect.value = '';
+  decisionSelect.value = requestedDecision;
+  updateDashboardFilter();
+  entryUrl.searchParams.delete('decision');
   history.replaceState(null, '', entryUrl);
 }
 window.addEventListener('pageshow', event => {
@@ -336,6 +346,12 @@ function renderDecisionOverview() {
     const count = document.createElement('strong');
     count.textContent = rows.filter(row => row.dataset.rollout === status).length + '개';
     link.append(count);
+    return link;
+  }));
+  el('home-winners').replaceChildren(...['A안 승자','B안 승자','판단 보류','결과 대기'].map(decision => {
+    const link = document.createElement('a');
+    link.href = '?view=history&decision=' + encodeURIComponent(decision);
+    link.textContent = decision + ' ' + rows.filter(row => row.dataset.decision === decision).length + '건';
     return link;
   }));
   if (!recent) return;
