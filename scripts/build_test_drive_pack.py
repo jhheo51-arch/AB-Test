@@ -1,0 +1,86 @@
+"""전자책 35쪽 시승 사례 실습팩을 표준 라이브러리만으로 재생성한다."""
+import csv
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+PACK = ROOT / "practice/jh-motors-test-drive-v1.zip"
+SQL = """SELECT a.arm, COUNT(DISTINCT a.customer_id) AS assigned,
+       COUNT(DISTINCT e.assignment_id) AS completed,
+       ROUND(100.0 * COUNT(DISTINCT e.assignment_id) /
+             COUNT(DISTINCT a.customer_id), 2) AS completion_percent
+FROM assignments AS a
+LEFT JOIN journey_events AS e ON e.assignment_id = a.assignment_id
+ AND e.event_type = 'test_drive_completed'
+ AND julianday(e.event_at) BETWEEN julianday(a.assigned_at) AND julianday(a.assigned_at) + 28
+WHERE a.experiment_id = 'EXP_TD_001'
+GROUP BY a.arm ORDER BY a.arm;
+"""
+GUIDE = """# JH Motors 시승 실험 실습팩 v1
+
+전자책 35쪽의 기본 시승 사례입니다. 모든 행은 교육용 합성 자료입니다.
+생성기는 scripts/build_db.py이며 난수 시드는 20261116입니다. 모집단 12,000명 중
+문자 수신에 동의하고 이전 시승이 없는 잠재 고객 6,555명이 배정됐습니다.
+2026년 9월 1일부터 28일까지 배정했고 전체 고객의 28일 관측을 마쳤습니다.
+
+## 실습 순서
+
+1. customers_28d.csv에서 arm으로 묶고 고객 수와 completed 합계를 구합니다.
+2. 완료 고객 수를 배정 고객 수로 나누어 백분율로 표시합니다. 전달 실패 고객도 분모에 포함합니다.
+3. SQLite 도구에서 jh_motors.sqlite를 열고 verify.sql을 실행하면 배정 명부와 사건 원장에서 같은 값을 계산합니다.
+4. check.csv에서 군별 결과와 대조합니다. B와 A의 차이는 반올림 전 비율로 계산합니다.
+
+## 고객 단위 CSV 열 설명
+
+| 열 | 뜻 |
+| --- | --- |
+| assignment_id | 배정 번호. 이 실험에서 고객당 하나 |
+| experiment_id | 실험 식별자 EXP_TD_001 |
+| customer_id | 가상 고객 식별자. CSV에서 한 행에 한 고객 |
+| arm | A는 차량 가치 안내, B는 예약 편의 안내 |
+| assigned_at | 한국 시간 배정 시각. 28일 관측 시작점 |
+| dealer_id | 가상 판매점 식별자 |
+| model_id | 관심 차종 식별자 |
+| lead_source | 고객 유입 경로 |
+| booked | 배정 시각부터 28일 뒤 같은 시각까지 예약 기록이 있으면 1, 없으면 0 |
+| completed | 같은 기간 시승 완료 기록이 있으면 1, 없으면 0 |
+| opted_out | 같은 기간 수신 철회 기록이 있으면 1, 없으면 0 |
+
+SQLite의 experiment_outcomes가 CSV의 원본입니다. assignments는 배정 명부,
+journey_events는 사건 시각과 유형, messages는 전달 상태를 담습니다.
+검산표의 assigned는 배정 고객 수, completed는 완료 고객 수, completion_percent는
+완료율(%)입니다. 실제 자동차 회사의 고객이나 캠페인 성과로 해석할 수 없습니다.
+"""
+
+def build():
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        subprocess.run([sys.executable, str(ROOT / "scripts/build_db.py")],
+                       env={**os.environ, "OEM_OUTPUT_ROOT": tmp}, check=True)
+        data = base / "data"
+        db = data / "oem_crm.sqlite"
+        with sqlite3.connect(db) as connection:
+            results = connection.execute(SQL).fetchall()
+        connection.close()
+        if results != [("A", 3269, 298, 9.12), ("B", 3286, 332, 10.10)]:
+            raise ValueError(f"전자책 기본 사례와 집계 불일치: {results}")
+        with (base / "check.csv").open("w", encoding="utf-8-sig", newline="") as out:
+            writer = csv.writer(out)
+            writer.writerow(["arm", "assigned", "completed", "completion_percent"])
+            for arm, assigned, completed, rate in results:
+                writer.writerow([arm, assigned, completed, f"{rate:.2f}"])
+        PACK.parent.mkdir(exist_ok=True)
+        with ZipFile(PACK, "w", ZIP_DEFLATED) as archive:
+            archive.write(data / "csv/experiment_outcomes.csv", "customers_28d.csv")
+            archive.write(db, "jh_motors.sqlite")
+            archive.write(base / "check.csv", "check.csv")
+            archive.writestr("verify.sql", SQL)
+            archive.writestr("열 설명서.md", GUIDE)
+
+if __name__ == "__main__":
+    build()
