@@ -270,7 +270,23 @@ function renderDashboard() {
     reason.textContent = summary.reason;
     button.append(title, verdict, rates, reason);
     button.addEventListener('click', () => openRecord(record));
-    row.append(button);
+    const source = record.provenance || {};
+    const metadata = document.createElement('dl');
+    metadata.className = 'record-metadata';
+    for (const [label, value] of [['집계 기간', source.period], ['추출 담당자', source.owner]]) {
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = value?.trim() || '미입력';
+      metadata.append(term, description);
+    }
+    const details = document.createElement('details');
+    const toggle = document.createElement('summary');
+    toggle.textContent = '원본 자료 위치';
+    const locationText = document.createElement('p');
+    locationText.textContent = source.location?.trim() || '미입력';
+    details.append(toggle, locationText);
+    row.append(button, metadata, details);
     return row;
   }));
 }

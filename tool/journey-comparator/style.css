@@ -275,3 +275,12 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #provenance {min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
 #provenance label {display:grid;gap:4px;margin:8px 0;font-weight:650}
 #provenance input {width:100%;min-height:44px;font:inherit;padding:8px;border:1px solid #aebdca;border-radius:6px}
+
+#dash-list li {border-bottom:1px solid var(--line);padding-bottom:8px}
+#dash-list button {border-bottom:0;margin:0}
+.record-metadata {display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 4px;font-size:.88rem}
+.record-metadata dt {color:var(--muted)}
+.record-metadata dd {margin:0;overflow-wrap:anywhere}
+#dash-list details {margin:0 4px;font-size:.88rem}
+#dash-list summary {cursor:pointer;padding:12px 0;color:var(--accent);font-weight:650}
+#dash-list details p {margin:0 0 8px;overflow-wrap:anywhere}
