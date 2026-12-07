@@ -23,6 +23,7 @@ const HISTORY_KEY = 'journey-comparator.history.v1';
 const HISTORY_LIMIT = 30;
 const sidebar = el('history-panel');
 const historyStatus = el('history-status');
+let historyReadFailed = false;
 let records = loadHistory();
 const provenanceFields = Array.from(el('provenance').querySelectorAll('input'));
 const caseSourceKey = HISTORY_KEY + '.test-drive.source';
@@ -173,22 +174,28 @@ function samplePlan(customerState = customer.value) {
 function loadHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-    if (Array.isArray(saved)) return saved.filter((record) =>
+    if (!Array.isArray(saved)) throw new Error('Invalid stored history');
+    const valid = saved.filter(record =>
       typeof record?.id === 'string' && typeof record.inputs?.situation === 'string' &&
       Array.isArray(record.plan?.a) && Array.isArray(record.plan?.b) && Array.isArray(record.plan?.data)
-    ).slice(0, HISTORY_LIMIT);
+    );
+    if (valid.length !== saved.length) throw new Error('Invalid stored experiment');
+    return valid.slice(0, HISTORY_LIMIT);
   } catch {
-    historyStatus.textContent = '저장된 실험을 읽지 못했습니다.';
+    historyReadFailed = true;
+    historyStatus.textContent = '저장된 실험을 읽지 못했습니다. 기존 기록을 보호하기 위해 새 내용은 저장하지 않습니다. 현재 작업은 실험 계획서로 내려받아 보관하세요.';
+    return [];
   }
-  return [];
 }
 
 function persistHistory() {
+  if (historyReadFailed) return false;
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+    historyStatus.textContent = '';
     return true;
   } catch {
-    historyStatus.textContent = '브라우저에 기록을 저장하지 못했습니다.';
+    historyStatus.textContent = '브라우저에 기록을 저장하지 못했습니다. 새로고침하면 현재 변경 내용을 잃을 수 있으니 실험 계획서를 내려받아 보관하세요.';
     return false;
   }
 }
@@ -570,9 +577,9 @@ function renderDashboard() {
     });
     const rename = el('record-name-editor').content.firstElementChild.cloneNode(true);
     const nameInput = rename.querySelector('[name=experimentName]');
+    nameInput.value = experimentName(record);
     rename.addEventListener('toggle', () => {
       if (rename.open) {
-        nameInput.value = experimentName(record);
         nameInput.setCustomValidity('');
         nameInput.focus();
         nameInput.select();
@@ -1150,15 +1157,21 @@ el('rail-design').addEventListener('click', event => {
 });
 el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
-else if (location.hash) {
+else if (location.hash) restoreStudioLocation();
+
+function restoreStudioLocation() {
   const saved = records.find(record => location.hash === '#studio/' + encodeURIComponent(record.id));
   if (saved) {
     const target = new URLSearchParams(location.search).get('focus');
     openRecord(saved);
     if (target) focusRecordSection(target);
   }
-  else showStudio();
+  else startNewExperiment();
 }
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#studio')) restoreStudioLocation();
+  else if (!location.hash) location.reload();
+});
 
 fetch('/api/status').then((response) => {
   if (!response.ok) throw Error();

@@ -117,10 +117,14 @@ export default {
         })
       });
       if (upstream.status === 429) return error(429, 'Gemini 사용 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.');
+      if (upstream.status >= 500) return error(503, 'Gemini 서비스가 일시적으로 응답하지 못했습니다. 잠시 후 다시 시도하거나 정기점검 예시를 이용해 주세요.');
+      if (upstream.status === 404) return error(502, '설정된 Gemini 모델을 찾지 못했습니다. 운영자가 모델 설정을 확인해야 합니다.');
       if (!upstream.ok) return error(502, 'Gemini 모델 설정 또는 키 권한을 확인해 주세요.');
       return json(200, { plan:readPlan(await limitedJson(upstream.body, 65536)) });
-    } catch {
-      return error(502, 'Gemini의 설계 응답을 확인하지 못했습니다. 다시 시도해 주세요.');
+    } catch (cause) {
+      if (cause.name === 'TimeoutError' || cause.name === 'AbortError') return error(504, 'Gemini 응답 시간이 초과됐습니다. 잠시 후 다시 시도하거나 정기점검 예시를 이용해 주세요.');
+      if (cause.message === 'Incomplete response') return error(502, 'Gemini 설계가 끝까지 생성되지 않았습니다. 다시 시도해 주세요.');
+      return error(502, 'Gemini의 설계 형식을 확인하지 못했습니다. 다시 시도해 주세요.');
     }
   }
 };

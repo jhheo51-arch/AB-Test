@@ -388,7 +388,7 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #home-reasons {margin:0}
 #home-reasons div {display:grid;grid-template-columns:6em 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #c5d9ec}
 #home-reasons dt {font-weight:650}
-#home-reasons dd {margin:0;overflow-wrap:anywhere}
+#home-reasons dd {margin:0;word-break:keep-all;overflow-wrap:anywhere}
 #home-context {overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #home-statuses a {display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:8px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
 #home-statuses strong {color:var(--accent)}
@@ -662,3 +662,6 @@ body:has(#dashboard:not([hidden])) {background:white}
  #dashboard #home-next {margin-top:4px}
  #dashboard .home-panel h2,#dashboard #winner-heading,#dashboard #decision-heading {padding-bottom:4px;margin-bottom:4px}
 }
+
+#history-status:empty {display:none}
+body > #history-status {margin:8px clamp(16px,4vw,64px);padding:12px 16px;background:#fff3dc;border:1px solid #d5a14b;border-radius:8px;color:#6f4515}
