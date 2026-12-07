@@ -1,5 +1,5 @@
 const MODEL = 'gemini-3.1-flash-lite';
-const FILES = new Set(['/', '/app.js', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
+const FILES = new Set(['/', '/book.css', '/app.js', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
@@ -82,7 +82,7 @@ export default {
     const key = env.GEMINI_API_KEY?.trim();
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (url.pathname === '/api/status') return json(200, { configured:Boolean(key) });
-      if (!FILES.has(url.pathname)) return error(404, '페이지를 찾을 수 없습니다.');
+      if (!FILES.has(url.pathname) && !/^\/book\/[1-9]\d{0,2}(?:\.webp)?$/.test(url.pathname)) return error(404, '페이지를 찾을 수 없습니다.');
       const asset = await env.ASSETS.fetch(request);
       const headers = new Headers(asset.headers);
       for (const [name, value] of Object.entries(HEADERS)) headers.set(name, value);
