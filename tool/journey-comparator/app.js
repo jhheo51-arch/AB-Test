@@ -146,9 +146,9 @@ function resetEbookCounts() {
   fillCounts(ebookCase.counts, 'ebook');
 }
 
-function samplePlan() {
-  const booked = customer.value === 'booked';
-  const optedOut = customer.value === 'optout';
+function samplePlan(customerState = customer.value) {
+  const booked = customerState === 'booked';
+  const optedOut = customerState === 'optout';
   function lane(wait, alreadyBooked) {
     return [
       '정기점검 첫 안내를 받습니다.',
@@ -260,7 +260,7 @@ function renderDashboard() {
     const button = document.createElement('button');
     button.type = 'button';
     const title = document.createElement('strong');
-    title.textContent = record.demo ? '정기점검 예약 예시' : record.inputs.situation;
+    title.textContent = experimentName(record);
     const summary = summarizeRecord(record);
     const rates = document.createElement('span');
     rates.textContent = '전환율　' + summary.rates;
@@ -382,8 +382,8 @@ function renderHistory() {
 }
 
 function createRecord(inputs) {
-  const id = demo ? 'routine-service-demo' : crypto.randomUUID();
-  const previous = records.find(record => record.id === id);
+  const previous = demo && activeRecord?.demo ? activeRecord : null;
+  const id = previous?.id ?? crypto.randomUUID();
   activeRecord = {
     id, inputs, demo, plan: currentPlan, customer: customer.value, step, provenance: previous?.provenance, counts: previous?.counts
   };
@@ -803,10 +803,28 @@ el('provenance').addEventListener('input', () => {
   el('provenance-status').textContent = saved ? '이 브라우저에 저장했습니다.' : '브라우저에 저장하지 못했습니다.';
 });
 
+function experimentName(record) {
+  return record.demo ? '정기점검 예약 예시' : record.inputs.situation;
+}
+
+function filenamePart(value, fallback) {
+  const cleaned = (value || '').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim();
+  // Keep both fields within common filesystem byte limits, including Korean titles.
+  let result = '';
+  let bytes = 0;
+  const encoder = new TextEncoder();
+  for (const character of cleaned) {
+    bytes += encoder.encode(character).length;
+    if (bytes > 110) break;
+    result += character;
+  }
+  return result.replace(/[. ]+$/, '') || fallback;
+}
+
 function downloadVerificationDocument(kind, record) {
   const prd = kind === 'PRD';
   const text = id => el(id).textContent.trim();
-  const plan = record ? (record.demo ? samplePlan() : record.plan) : currentPlan;
+  const plan = record ? (record.demo ? samplePlan(record.customer) : record.plan) : currentPlan;
   const isEbook = !record && ebookCaseActive;
   let results;
   if (record) {
@@ -831,10 +849,13 @@ function downloadVerificationDocument(kind, record) {
   ];
   const title = prd ? '실험 요구사항서' : '검증 제안요청서';
   const body = '# ' + title + ' (' + kind + ')\n\n양식 1.0 / ' + new Date().toISOString() + '\n\n' +
+    (record ? '실험명: ' + experimentName(record) + '\n\n' : '') +
     sections.map(([heading, value], i) => '## ' + (i+1) + '. ' + heading + '\n\n' + value).join('\n\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}));
-  link.download = 'Journey-Lab-' + kind + '.md';
+  link.download = record
+    ? [filenamePart(experimentName(record), '실험명 미입력'), filenamePart(record.provenance?.period, '기간 미입력'), kind].join('_') + '.md'
+    : 'Journey-Lab-' + kind + '.md';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
