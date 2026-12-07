@@ -10,7 +10,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
 | A/B 실험노트 영상 | [제작 안내](video-production/README.md) |
 
-첫 독자용 본책은 96쪽입니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 날짜별로 답을 입력하고 채점합니다. 틀린 단어의 시승 사례와 해설을 다시 읽고 오답만 재도전할 수 있습니다. 첫 화면에서 6일의 완료 여부와 남은 오답 수를 확인하세요. 오답이 있는 날을 누르면 그 문제만 열립니다. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
+첫 독자용 본책은 96쪽입니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 날짜별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그날의 학습이 완료됩니다. 첫 화면에서 날짜별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
 
 ## 전자책 소개
 

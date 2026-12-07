@@ -32,7 +32,7 @@
       const variants = [answer, ...answer.split(/[()]/), ...(aliases[key] || [])];
       // Some cards teach two related concepts, while the question asks for only one.
       if (!['alpha','power','oec','effect','units','factorial'].includes(key)) variants.push(...card.querySelector('small').textContent.split(',').map(x=>x.trim()));
-      return {question: el.querySelector('span').textContent.replace(/^\d+\s*/, ''), answer, card, link,
+      return {question: el.querySelector('span').textContent.replace(/^\d+\s*/, ''), 
         accepted: new Set(variants.filter(x => x.trim()).map(normalize))};
     })};
   });
@@ -58,6 +58,7 @@
         !Array.isArray(s.solved) || s.solved.length!==6 || !s.solved.every(v=>typeof v==='boolean')) {
       s=states[i]=fresh();
     }
+    if (s.phase==='retry') { s.phase='input'; save(); }
     return s;
   }
   const app=element('main','wb'); app.setAttribute('aria-label','캠페인 실험 단어장');
@@ -81,32 +82,24 @@
     const hash='#'+(m==='quiz'?'quiz':'day')+(i+1);
     if (location.hash===hash) readRoute(); else location.hash=hash;
   }
-  function beginRetry(s) {
-    if(s.phase!=='result') return;
-    s.values=s.values.map((value,index)=>s.solved[index]?value:'');
-    s.phase='retry';
-    save();
-  }
   function showOverview() {
     const heading=element('h1','','6일 학습 현황');
-    const complete=days.filter((_,i)=>stateFor(i).solved.every(Boolean)).length;
+    const complete=days.filter((_,i)=>stateFor(i).phase==='result').length;
     const summary=element('p','wb-summary','완료 '+complete+' / 6일');
     const list=element('div','wb-days');
     days.forEach((lesson,i)=>{
       const s=stateFor(i);
-      const remaining=s.solved.filter(v=>!v).length;
       const filled=s.values.filter(v=>v.trim()).length;
       const graded=s.phase!=='input';
       let status='시작 전', kind='new';
       if(graded){
-        status=remaining?'오답 '+remaining+'개 이어풀기':'학습 완료';
-        kind=remaining?'missed':'complete';
+        status='학습 완료';
+        kind='complete';
       } else if(filled){
         status=filled+'/6 입력 · 이어풀기';
         kind='draft';
       }
       const card=button('',()=>{
-        if(graded && remaining) beginRetry(s);
         go(i,graded||filled?'quiz':'study');
       },'wb-day-card');
       card.dataset.status=kind;
@@ -142,31 +135,18 @@
       body.append(grid,button('학습한 단어 복습하기',()=>go(day,'quiz'),'wb-primary'));return;
     }
     const s=stateFor(day),items=days[day].items;
-    const missed=items.map((_,i)=>i).filter(i=>!s.solved[i]);
     if(s.phase==='result') {
       const score=element('div','wb-score');score.setAttribute('role','status');
-      score.append(element('h2','',missed.length?'6문제 중 '+(6-missed.length)+'개 정답':'6문제 모두 정답이에요'));
-      if(missed.length) score.append(element('p','','틀린 단어의 시승 사례를 읽고 다시 풀어 보세요.'));
+      score.append(element('h2','','6문제 중 '+s.solved.filter(Boolean).length+'개 정답'));
       body.append(score);
-      for(const i of missed) {
-        const item=items[i], c=element('article','wb-card wb-review');
-        c.append(element('small','','문제 '+(i+1)+' · 오답'),element('h3','',item.question),
-          element('p','','내 답　'+s.values[i]),element('strong','','정답　'+item.answer),
-          item.card.querySelector('.example').cloneNode(true));
-        const a=item.link.cloneNode(true);a.target='_blank';a.rel='noopener';c.append(a);body.append(c);
-      }
-      if(missed.length)body.append(button('틀린 '+missed.length+'문제 다시 풀기',()=>{beginRetry(s);afterAction();},'wb-primary'));
-      else {
-        if(day<5)body.append(button('다음 날 단어 학습',()=>go(day+1,'study'),'wb-primary'));
-        body.append(button('오늘 여섯 문제 다시 풀기',()=>{states[day]=fresh();afterAction();}));
-      }
+      if(day<5)body.append(button('다음 날 단어 학습',()=>go(day+1,'study'),'wb-primary'));
+      else body.append(button('학습 현황 보기',()=>{location.hash='progress';},'wb-primary'));
       return;
     }
-    const retry=s.phase==='retry';
     const form=element('form','wb-form');
-    form.append(element('h2','',retry?'오답 다시 풀기':'오늘의 여섯 문제'),
-      element('p','wb-help',retry?'맞힌 문제는 그대로 두고 남은 답만 입력하세요.':'시승 사례에서 떠오르는 용어를 입력하세요. 제시된 약어도 사용할 수 있습니다.'));
-    for(const i of (retry?missed:items.map((_,i)=>i))) {
+    form.append(element('h2','','오늘의 여섯 문제'),
+      element('p','wb-help','시승 사례에서 떠오르는 용어를 입력하세요. 제시된 약어도 사용할 수 있습니다.'));
+    for(const i of items.keys()) {
       const label=element('label','wb-question');
       label.append(element('small','','문제 '+String(i+1).padStart(2,'0')),element('span','',items[i].question));
       const input=element('input');input.type='text';input.required=true;input.maxLength=120;
@@ -178,7 +158,7 @@
     form.addEventListener('submit',ev=>{
       ev.preventDefault();
       for(const input of form.querySelectorAll('input'))if(!input.value.trim()){input.setCustomValidity('답을 입력하세요.');input.reportValidity();return;}
-      for(const i of missed)s.solved[i]=items[i].accepted.has(normalize(s.values[i]));
+      s.solved=items.map((item,i)=>item.accepted.has(normalize(s.values[i])));
       s.phase='result';afterAction();
     });
     body.append(form);

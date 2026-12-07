@@ -20,7 +20,7 @@
   .wb .example{background:#eff5fb;padding:12px 14px;border-radius:8px;font:16px/1.6 R;margin:14px 0 5px}.wb-card a,.wb-head a{display:inline-flex;align-items:center;min-height:44px}
   .wb .tag{color:#0c538b}.wb-question{display:block;padding:18px 0;border-top:1px solid #dae4ee}.wb-question span{display:block;font-weight:650;margin:4px 0 9px}
   .wb-question input{width:100%;min-height:48px;color:#102c48;background:white;border:1px solid #95abc0;border-radius:8px;padding:10px 12px;font:16px R}
-  .wb-form .wb-help{margin:5px 0 18px}.wb-review{margin:14px 0}.wb-score{background:#e9f3ff}.wb-review strong{display:block;color:#07548b}.wb-review p{overflow-wrap:anywhere}
+  .wb-form .wb-help{margin:5px 0 18px}.wb-score{background:#e9f3ff}
   .wb a:focus-visible,.wb button:focus-visible,.wb input:focus-visible,.wb select:focus-visible{outline:3px solid #0072c8;outline-offset:2px}
   .wb-body>.wb-secondary{margin:8px}
   @media(max-width:620px){.wb{padding:0 16px 40px}.wb-head{padding:7px 0}.wb-day{padding:18px 0 14px}.wb-grid{grid-template-columns:1fr}.wb-form,.wb-card,.wb-score{padding:16px}.wb-primary{width:100%}.wb-body>.wb-secondary{width:100%;margin:8px 0}}
@@ -32,7 +32,7 @@
   .wb .wb-day-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:16px;border:1px solid #c5d5e5;border-radius:12px;background:#fff;color:#173754}
   .wb-day-card small{font-size:12px}.wb-day-card strong{font-size:16px;line-height:1.4;word-break:keep-all}
   .wb-day-card .wb-day-status{margin-top:auto;padding-top:5px;font-size:13px;color:#465f78}
-  .wb-day-card[data-status=missed]{border-color:#ab6a17;background:#fffbf3}.wb-day-card[data-status=missed] .wb-day-status{color:#794507}
+  
   .wb-day-card[data-status=complete] .wb-day-status{color:#12624e}
   .wb-summary{color:#345b7a;font-weight:650}
   @media(max-width:620px){.wb-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wb .wb-day-card{padding:12px}}
