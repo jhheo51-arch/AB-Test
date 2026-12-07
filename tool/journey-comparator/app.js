@@ -821,6 +821,15 @@ function renderEbookRollout(improvementPassed) {
         improvementPassed ? '수신 철회율 증가를 허용 범위 안으로 확인하지 못했습니다.' :
           '완료율의 최소 개선폭과 수신 철회 기준을 모두 충족하지 못했습니다.';
   }
+  el('brief-hits').textContent = ebookHits.validity.valid ? 'B안 ' + ebookHits.value + '명' : '입력 확인';
+  el('brief-outs').textContent = ebookOptOuts.validity.valid ? 'B안 ' + ebookOptOuts.value + '명' : '입력 확인';
+  el('brief-winner').textContent = el('verdict').textContent;
+  el('brief-lift').textContent = el('ebook-expansion-status').textContent;
+  el('brief-final').textContent = status.textContent;
+  el('brief-final').dataset.passed = status.dataset.passed;
+  el('brief-reason').textContent = guardrailPassed === false && improvementPassed === true
+    ? protection.textContent : reason.textContent;
+
 }
 
 function evaluateCounts(values, countSource, demo, ready, ebookCaseActive = false, badInput = false, invalidScenario = false) {
@@ -943,8 +952,9 @@ addEbookStepper(ebookHits, 'ebook-hits', ebookCase.counts.hitsB, updateEbookCoun
 addEbookStepper(ebookOptOuts, 'ebook-opt-outs', ebookCase.optOutsB, updateEbookOptOuts);
 el('ebook-count-reset').addEventListener('click', resetEbookCounts);
 function showEbookVerdict() {
-  el('verdict').focus({preventScroll: true});
-  el('verdict-card').scrollIntoView({block: 'start'});
+  const target = matchMedia('(max-width: 959px)').matches ? el('case-brief') : el('verdict-card');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
 }
 el('ebook-verdict').addEventListener('click', showEbookVerdict);
 el('ebook-edit-counts').addEventListener('click', () => {

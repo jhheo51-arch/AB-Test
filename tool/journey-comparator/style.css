@@ -560,3 +560,18 @@ body:has(#dashboard:not([hidden])) {background:white}
 @media (max-width:600px) {
   #ebook-case dl {grid-template-columns:1fr;gap:6px}
 }
+
+#case-brief {display:none}
+@media(max-width:959px){
+ #case-brief {display:block;border:1px solid #c6d6e4;border-radius:14px;padding:18px;margin-bottom:16px;background:white;scroll-margin-top:12px}
+ #case-brief h2 {font-size:1.32rem;margin:0}
+ #case-brief h2+p {font-size:.84rem;color:#526679}
+ .brief-counts {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+ .brief-counts div {background:#edf4fa;border-radius:8px;padding:10px;color:#344f66;font-size:.85rem}
+ .brief-counts strong {display:block;color:#153654;font-size:1.16rem}
+ .brief-line {display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #dce4eb}
+ .brief-final {background:#f4f6f8;padding:12px;margin-top:8px;border-radius:8px}
+ .brief-final strong {color:#834314}
+ .brief-final strong[data-passed=true] {color:#18603e}
+ .brief-final p {margin-top:4px}
+}

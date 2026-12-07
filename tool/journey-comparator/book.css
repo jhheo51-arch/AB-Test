@@ -35,3 +35,8 @@ svg a:focus-visible rect { stroke: #0672be; stroke-width: 2; }
   main { margin-top: 0; }
   nav { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
 }
+
+main, nav {width:min(calc(100% - 24px), max(640px, calc((100dvh - 124px) * 1.4908)), 1760px)}
+main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white}
+main svg + svg {border-left:1px solid #d5dfe7}
+@media(max-width:600px){main,nav{width:100%}}
