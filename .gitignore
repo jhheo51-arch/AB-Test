@@ -32,6 +32,8 @@ e-book/review/cover_positioning_v19/POSITIONING_REVIEW.html
 /e-book/*
 !/e-book/README.md
 !/e-book/ebook.pdf
+!/e-book/vocabulary.pdf
+!/e-book/vocabulary.html
 !/e-book/ebook.html
 !/e-book/ebook.md
 !/e-book/record.pdf

@@ -2,26 +2,29 @@
   "policy": "single_latest_local_history",
   "book_title": "승자 다음의 결정",
   "author": "허재혁",
-  "pdf_pages": 122,
+  "pdf_pages": 96,
   "decision_page": 82,
-  "file_count": 36,
+  "file_count": 38,
   "sha256": {
-    "README.md": "1ca8a30b7d2497a8b9953d52b0fe910eaf7e7b4b9a1dcecfc69d62c9456d26dd",
+    "README.md": "3198501a335f7b87ba11582b4e10a85ad185ba998e5b5a52bb5ab335ccec1c08",
     "assets/LICENSE-pagedjs.md": "f49bdde202ca66880e2d7cb7fd8103f43a917a60b61681484a66cf370e7647e0",
     "assets/LICENSE-sans.txt": "e35ffdebb2225b49814c31889cbb3ce69cb3509e6a9f431edaba5e1a6de8cd15",
     "assets/LICENSE-serif.txt": "64538aaa923b7e75559725ecf64eff7b18f623857b8e6d31a7347743ab27e907",
     "assets/LICENSE-suit.txt": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9",
+    "assets/appointment.jpg": "3036ed5576f923f8c4416f7e1a130902c7caf2217bc4e85195862db63a460b2b",
     "assets/cover-suit.woff2": "aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23",
     "assets/editorial.css": "104cc6a127912675944df7d0c2dbddb626f6cf4c7d7f968f2407fc36391301a9",
+    "assets/fold.jpg": "2cb7bfb3b030faba62ce1be8f326f6e5640ee93d47360abe9c2c5ca7e6b6110f",
     "assets/ioniq-5.jpg": "8a6d8803536bfd4fa98fbd4cf8930c13bf82f07030474f763c46c16ae8ad48f6",
     "assets/ioniq-6.jpg": "91e522f895941d5f2aae5eb2a215c9afcc58846f901628368335b72af32a61a6",
+    "assets/observation.jpg": "533b15ab2c1914b50b5426bfc9c43d0b3d009defee6e0cb3cc71212005aa8fcb",
     "assets/reader-sans.woff2": "afa90a36e56072e7545dce530d841c8b966064a5bc0b49ff770e3992476d6799",
     "assets/reader-serif.woff2": "c1c3562015b415f650345dd11ea1867cc848358adcc8285d5c42d9a976a08448",
     "assets/reader-tools.css": "a7146062ccaec67b5d3b10434b3416955e69788f1214597739aad41c714dcddd",
     "assets/reader-tools.js": "62a0f13e84435cb4b3b8d8b5af0f1fa0a6141644414188e8f0c12f2a49d0830f",
-    "ebook.html": "3e861f0607630ab2add71579844665e24b5fd77709d5feebc982904131579c21",
-    "ebook.md": "62578b2b02e1b4cb2dd0be9e847ba637a7d62bebd5f87f9f6b2d80c03aa92db6",
-    "ebook.pdf": "c39ce2959e9ade7a75f33f4609be878f19f60a0f92f486227f35941fb8581f54",
+    "ebook.html": "536ace3867c3399acdc730e4dace443b572c056252b9ad48e12bf0ec0d35d6c9",
+    "ebook.md": "ed8ac70427e25aa35e5a5eb662426d05428c0b63d0637247eb230f475555a829",
+    "ebook.pdf": "e9f33e39b15cc35aaba68bbe3e522eaf2f6bfce153ca6bbc00ea30f48c11a588",
     "figures/campaign_path.svg": "f25df2d3e1fd520dcbde8c5e1a3093b23e4238a36e556b2fc5fb685424b88e2c",
     "figures/capacity.svg": "04b17a101e9fe97f2c3f92c56415c16235d1d49074aa676bd165de78ab14be26",
     "figures/decision_record.svg": "12d1ce7e5771ad87eca16c95b4c4e54a462f7278504713f9b0206eea7bc79296",
@@ -39,13 +42,13 @@
     "record.html": "c98d103c9f31462bd66abdedbba98f2f2bc3dba3df2fe5ac3d4a79d63db04e3e",
     "record.md": "a1db48a1422d4e95e52a6494000c4736b2a50bec03866b3a80fb4bbf2a4b355f",
     "record.pdf": "65219a5c54b74f32087b39957eda77c5ec8c414f0da5ec30d3ee895142f2d7aa",
-    "assets/fold.jpg": "2cb7bfb3b030faba62ce1be8f326f6e5640ee93d47360abe9c2c5ca7e6b6110f",
-    "assets/observation.jpg": "533b15ab2c1914b50b5426bfc9c43d0b3d009defee6e0cb3cc71212005aa8fcb",
-    "assets/appointment.jpg": "3036ed5576f923f8c4416f7e1a130902c7caf2217bc4e85195862db63a460b2b"
+    "vocabulary.html": "81de78572d6c23ac2e6f36bdb1c26b541a7008e440ca903c781ad9be00bd1abe",
+    "vocabulary.pdf": "165ac3e55949a9cc16700f869adb5d3e75250bcc947eb3037e123239ec3315cd"
   },
   "limits": [
     "Current file integrity, not a new statistical or human review",
     "Historical versions, data and audit files are preserved locally",
     "Existing Git commit history is not rewritten"
-  ]
+  ],
+  "vocabulary_pages": 20
 }
