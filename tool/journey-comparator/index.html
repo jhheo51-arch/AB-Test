@@ -43,6 +43,14 @@
   <div class="dash-bottom"><section class="dash-history"><h2 id="my-experiments" tabindex="-1">내 실험</h2><p>이 브라우저에 저장된 실험을 이어서 열 수 있습니다.</p>
     <label for="experiment-search">실험명 또는 집계 기간 검색</label>
     <input id="experiment-search" type="search" placeholder="예: 강북 또는 2026-11" aria-controls="dash-list">
+    <fieldset id="decision-filter">
+      <legend>판정 결과</legend>
+      <label><input type="radio" name="dashboard-decision" value="" checked>전체</label>
+      <label><input type="radio" name="dashboard-decision" value="판단 보류">판단 보류</label>
+      <label><input type="radio" name="dashboard-decision" value="B안 승자">B안 승자</label>
+      <label><input type="radio" name="dashboard-decision" value="A안 승자">A안 승자</label>
+      <label><input type="radio" name="dashboard-decision" value="결과 대기">결과 대기</label>
+    </fieldset>
     <p id="search-result" role="status"></p>
     <ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section></div>
 </section>

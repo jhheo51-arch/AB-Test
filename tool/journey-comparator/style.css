@@ -307,3 +307,9 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 #plan-preview footer {position:sticky;bottom:0;background:white;padding:10px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #plan-preview button {min-height:44px}
 #plan-pdf {background:#184d78;color:white}
+
+#decision-filter {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;border:0;min-width:0}
+#decision-filter legend {padding:0;margin-bottom:6px;font-weight:650}
+#decision-filter label {display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:.9rem}
+#decision-filter input {margin:0;accent-color:var(--accent)}
+#decision-filter label:has(:checked) {border-color:var(--accent);background:#e8f0fa;color:#004587;font-weight:650}

@@ -253,21 +253,24 @@ function filterExperiments() {
   const search = el('experiment-search');
   const normalize = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, '');
   const query = normalize(search.value);
+  const decision = el('decision-filter').querySelector(':checked').value;
   const rows = el('dash-list').children;
   let matches = 0;
   for (const row of rows) {
     const name = row.querySelector('strong').textContent;
     const period = row.querySelector('.record-metadata dd').textContent;
-    const matched = normalize(name).includes(query) || normalize(period).includes(query);
+    const matchesText = normalize(name).includes(query) || normalize(period).includes(query);
+    const matched = matchesText && (!decision || row.dataset.decision === decision);
     if (!matched && row.contains(document.activeElement)) search.focus();
     row.hidden = !matched;
     if (matched) matches++;
   }
-  el('search-result').textContent = !query || !rows.length ? '' :
-    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 실험명이나 집계 기간을 확인해 주세요.';
+  el('search-result').textContent = (!query && !decision) || !rows.length ? '' :
+    matches ? '검색 결과 ' + matches + '개' : '일치하는 실험이 없습니다. 검색어나 판정 결과를 바꿔 보세요.';
 }
 
 el('experiment-search').addEventListener('input', filterExperiments);
+el('decision-filter').addEventListener('change', filterExperiments);
 
 function renderDashboard() {
   const ready = records.filter(hasGroupCounts).length;
@@ -286,6 +289,7 @@ function renderDashboard() {
     rates.textContent = '전환율　' + summary.rates;
     const verdict = document.createElement('b');
     verdict.textContent = summary.decision;
+    row.dataset.decision = summary.decision;
     const reason = document.createElement('small');
     reason.textContent = summary.reason;
     button.append(title, verdict, rates, reason);
