@@ -1,0 +1,2 @@
+ebook/** -text whitespace=cr-at-eol
+snapshots/** -text whitespace=cr-at-eol

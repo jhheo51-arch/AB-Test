@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A/B 고객 여정 비교기</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="rail" aria-label="실험 탐색">
+  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><span class="brand">A/B</span> 여정 비교기</a>
+  <button id="new-experiment" type="button">새 실험</button>
+  <details id="history-panel" open>
+    <summary>실험 기록</summary>
+    <p class="history-note">이 브라우저에 저장됩니다.</p>
+    <p id="history-empty">저장된 실험이 없습니다.</p>
+    <ul id="history-list"></ul>
+  </details>
+  <p id="history-status" role="status"></p>
+</aside>
+<div class="content">
+<header class="bar"><span id="connection" class="connection" role="status">연결 확인 중</span></header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <h1 id="title">어떤 고객 여정을 비교할까요?</h1>
+  <p>두 안을 입력하면 실험 계획과 각 안에서 고객이 거치는 단계를 볼 수 있습니다.</p>
+  <form id="design" class="composer">
+    <label for="situation">상황</label>
+    <p id="situation-help" class="composer-help">어떤 고객에게 어떤 행동을 유도하고 싶은지 적으세요.</p>
+    <textarea id="situation" name="situation" rows="2" required maxlength="1800" aria-describedby="situation-help situation-feedback" data-required-message="대상 고객과 목표를 적어 주세요."></textarea>
+    <p id="situation-feedback" class="composer-feedback" role="status"></p>
+    <p id="variant-help" class="composer-help variant-help">A안과 B안에 각각 무엇을 할지 적고, 발송 시점처럼 비교할 조건 하나만 다르게 두세요.</p>
+    <div class="composer-variants">
+      <div>
+        <label for="variant-a">A안</label>
+        <textarea id="variant-a" name="a" rows="2" required maxlength="500" aria-describedby="variant-help variant-a-feedback" data-required-message="A안에서 무엇을 할지 적어 주세요."></textarea>
+        <p id="variant-a-feedback" class="composer-feedback" role="status"></p>
+      </div>
+      <div>
+        <label for="variant-b">B안</label>
+        <textarea id="variant-b" name="b" rows="2" required maxlength="500" aria-describedby="variant-help variant-b-feedback" data-required-message="B안에서 무엇을 할지 적어 주세요."></textarea>
+        <p id="variant-b-feedback" class="composer-feedback" role="status"></p>
+      </div>
+    </div>
+    <fieldset class="composer-stopping" aria-describedby="stopping-help">
+      <legend>종료 기준 (선택)</legend>
+      <p id="stopping-help" class="composer-help">비워 둔 항목은 ‘사전 확정 필요’로 표시됩니다.</p>
+      <div class="composer-variants">
+        <div>
+          <label for="target-sample-size">목표 표본 수</label>
+          <input id="target-sample-size" name="targetSampleSize" type="text" maxlength="120" placeholder="예. A안과 B안 각각 640명">
+        </div>
+        <div>
+          <label for="observation-window">관측 기간</label>
+          <input id="observation-window" name="observationWindow" type="text" maxlength="120" placeholder="예. 고객 배정 후 9일">
+        </div>
+      </div>
+    </fieldset>
+    <div class="composer-actions">
+      <label class="consent"><input id="consent" type="checkbox">공개 또는 가상 입력을 Gemini에 보내는 데 동의합니다.</label>
+      <button id="generate" class="primary" disabled>설계하기</button>
+    </div>
+  </form>
+  <div class="demo-line"><button id="example" type="button">정기점검 예시로 시작</button></div>
+  <p id="request-status" role="status" aria-live="polite"></p>
+</section>
+<section id="workspace" aria-labelledby="workspace-title" hidden>
+  <div class="workspace-header"><h2 id="workspace-title" tabindex="-1">두 여정 비교</h2><span id="source"></span></div>
+  <nav class="workspace-nav" aria-label="실험 화면 이동">
+    <a href="#demo-controls">여정 비교</a>
+    <a href="#plan-title">실험 준비표</a>
+    <a href="#outcome-heading">집계와 판정</a>
+  </nav>
+  <p id="hypothesis" class="summary"></p>
+  <div id="demo-controls" class="demo-controls" tabindex="-1" hidden>
+    <label for="customer">가상 고객</label>
+    <select id="customer">
+      <option value="booked">두 발송 시점 사이에 예약</option>
+      <option value="none">계속 미예약</option>
+      <option value="optout">재안내 전에 수신 거부</option>
+    </select>
+    <button id="previous" type="button">이전 단계</button>
+    <button id="next" type="button">다음 단계</button>
+    <label class="journey-filter"><input id="differences-only" type="checkbox" aria-controls="journey-stages journey-empty">차이만 보기</label>
+  </div>
+  <div class="journey-status">
+    <p id="step-status" role="status" aria-live="polite"></p>
+    <p id="journey-movement-hint" hidden></p>
+  </div>
+  <div class="journey-comparison">
+    <table aria-label="단계별 A안과 B안 비교">
+      <thead><tr><th scope="col">단계</th><th scope="col">A안</th><th scope="col">B안</th></tr></thead>
+      <tbody id="journey-stages"></tbody>
+      <tbody id="journey-empty" hidden>
+        <tr tabindex="-1">
+          <td colspan="3">
+            <p>A안과 B안의 차이 단계가 없어요</p>
+            <button id="show-all-stages" type="button">전체 단계 보기</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <section class="plan" aria-labelledby="plan-title">
+    <h3 id="plan-title" tabindex="-1">실험에 필요한 준비</h3>
+    <dl><dt>배정</dt><dd id="assignment"></dd><dt>비교 지표</dt><dd id="metric"></dd><dt>종료 기준</dt><dd id="stopping"></dd></dl>
+    <details id="stopping-editor" class="stopping-editor" hidden>
+      <summary>종료 기준 입력 및 수정</summary>
+      <form id="edit-stopping">
+        <p class="composer-help">값을 지우고 저장하면 해당 항목만 ‘사전 확정 필요’로 표시됩니다.</p>
+        <div class="composer-variants">
+          <div>
+            <div class="stopping-edit-label">
+              <label for="edit-target-sample-size">목표 표본 수</label>
+              <button type="button" data-clear-stopping="targetSampleSize" aria-label="목표 표본 수 지우기">지우기</button>
+            </div>
+            <input id="edit-target-sample-size" name="targetSampleSize" type="text" maxlength="120" placeholder="예. A안과 B안 각각 640명">
+          </div>
+          <div>
+            <div class="stopping-edit-label">
+              <label for="edit-observation-window">관측 기간</label>
+              <button type="button" data-clear-stopping="observationWindow" aria-label="관측 기간 지우기">지우기</button>
+            </div>
+            <input id="edit-observation-window" name="observationWindow" type="text" maxlength="120" placeholder="예. 고객 배정 후 9일">
+          </div>
+        </div>
+        <label class="stopping-reason-label" for="stopping-change-reason">변경 이유 (선택)</label>
+        <input id="stopping-change-reason" type="text" maxlength="240" placeholder="예. 지점 휴무일을 고려해 관측 기간을 늘립니다.">
+        <div class="stopping-editor-actions">
+          <button type="submit">종료 기준 저장</button>
+          <p id="stopping-save-status" role="status"></p>
+        </div>
+      </form>
+    </details>
+    <section id="stopping-history" class="stopping-history" aria-labelledby="stopping-history-title" hidden>
+      <h4 id="stopping-history-title" tabindex="-1">종료 기준 변경 이력</h4>
+      <p id="stopping-history-status" role="status"></p>
+      <ul id="stopping-history-list"></ul>
+    </section>
+    <h4>어떤 데이터를 가져오나요?</h4><ul id="data-list"></ul>
+    <details id="share-preview" class="share-preview">
+      <summary id="share-preview-title">실험 준비표 미리보기</summary>
+      <pre id="share-preview-text" tabindex="0" aria-labelledby="share-preview-title"></pre>
+    </details>
+    <button id="copy" type="button">실험 준비표 복사</button><span id="copy-status" role="status"></span>
+  </section>
+  <section class="outcome" id="outcome" aria-labelledby="outcome-heading">
+    <div class="outcome-intro">
+      <div><h3 id="outcome-heading" tabindex="-1">A/B 결과 비교</h3><p>A안과 B안의 배정 인원과 목표를 달성한 인원을 넣으세요.</p></div>
+      <div class="count-examples" role="group" aria-label="가상 집계 예시">
+        <button id="load-counts" type="button">가상 우세 집계 넣기</button>
+        <button id="load-close-counts" type="button">가상 보류 집계 넣기</button>
+      </div>
+    </div>
+    <details class="data-guide">
+      <summary>어디서 어떤 데이터를 가져오나요?</summary>
+      <dl>
+        <dt>배정 인원은 캠페인 배정 기록에서</dt>
+        <dd>A/B 그룹과 배정 시각을 확인하고, 그룹별 고유 고객 수를 셉니다. 수신하지 않은 배정 고객도 포함합니다. 예시로 A안에 배정한 고객이 1,000명이라면 배정 인원에는 1,000을 넣습니다.</dd>
+        <dt>목표 달성 인원은 예약 또는 전환 기록에서</dt>
+        <dd>같은 고객 식별자로 배정 기록과 연결하고, 배정 후 미리 정한 관측 기간 안에 목표를 달성한 고객을 한 명당 한 번 셉니다. 예시로 A안에서 예약을 완료한 고객이 120명이면 120을 넣습니다.</dd>
+        <dt>발송과 수신 거부는 발송 이력과 동의 기록에서</dt>
+        <dd>실제로 재안내가 나간 시점과 수신 거부 여부를 확인합니다. 캠페인 확대를 검토할 때 함께 살펴볼 항목입니다.</dd>
+      </dl>
+    </details>
+    <p id="count-source" class="count-source"></p>
+    <form id="counts" novalidate>
+      <div class="count-grid">
+        <fieldset><legend>A안</legend>
+          <label for="total-a">배정 인원</label><input id="total-a" name="totalA" type="number" inputmode="numeric" min="1" step="1" aria-describedby="total-a-feedback">
+          <p id="total-a-feedback" class="count-feedback"></p>
+          <label for="hits-a">목표 달성 인원</label><input id="hits-a" name="hitsA" type="number" inputmode="numeric" min="0" step="1" aria-describedby="hits-a-feedback">
+          <p id="hits-a-feedback" class="count-feedback"></p>
+        </fieldset>
+        <fieldset><legend>B안</legend>
+          <label for="total-b">배정 인원</label><input id="total-b" name="totalB" type="number" inputmode="numeric" min="1" step="1" aria-describedby="total-b-feedback">
+          <p id="total-b-feedback" class="count-feedback"></p>
+          <label for="hits-b">목표 달성 인원</label><input id="hits-b" name="hitsB" type="number" inputmode="numeric" min="0" step="1" aria-describedby="hits-b-feedback">
+          <p id="hits-b-feedback" class="count-feedback"></p>
+        </fieldset>
+      </div>
+      <div class="count-controls">
+        <label><input id="counts-ready" type="checkbox" aria-describedby="counts-ready-help">고객 중복 없는 무작위 배정, 사전 표본 수 도달, 관측 완료를 확인했습니다.</label>
+        <button id="reset-counts" type="button">집계 비우기</button>
+      </div>
+      <p id="counts-ready-help" class="count-feedback"></p>
+    </form>
+    <div class="verdict" role="status" aria-live="polite">
+      <strong id="verdict">결과 대기</strong>
+      <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
+      <p id="verdict-evidence"></p>
+    </div>
+    <p id="rollout-note" class="outcome-note">캠페인 확대 여부는 팀의 최소 개선폭과 수신 철회율 같은 보호 지표까지 확인한 뒤 결정합니다.</p>
+  </section>
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>
