@@ -227,3 +227,5 @@ tbody td:first-child,.book-figure figcaption,.journey-evidence li span,.contents
 .editorial-photo small{display:block;font-size:.7em;font-weight:400;margin-top:.6em}
 @media print{.edition-cover h1{font-size:62pt}.edition-cover{height:254.8mm;width:190mm}.edition-cover img{height:128mm}.reading h1.chapter{padding:3mm 4mm}.decision-table{break-inside:avoid}}
 @media screen and (max-width:600px){.edition-cover{aspect-ratio:auto}.edition-cover header{padding-bottom:1.3em}.edition-cover img{height:auto}.edition-cover footer{padding-block:1em}}
+
+@media print { .reading h1.chapter, .reading h1[id="_2"], .reading h1.appendix-start, .reading h1.references-start { break-before: page; page-break-before: always; margin-top: 0; } }
