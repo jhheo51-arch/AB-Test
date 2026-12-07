@@ -1,5 +1,5 @@
 const MODEL = 'gemini-3.1-flash-lite';
-const FILES = new Set(['/', '/app.js', '/style.css']);
+const FILES = new Set(['/', '/app.js', '/style.css', '/fox.webp']);
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',

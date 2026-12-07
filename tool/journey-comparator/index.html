@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A/B 고객 여정 비교기</title>
+<title>A/B Journey Lab | A/B 고객 여정 비교기</title>
+<link rel="icon" href="fox.webp" type="image/webp">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside class="rail" aria-label="실험 탐색">
-  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><span class="brand">A/B</span> 여정 비교기</a>
+  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp" alt="" width="44" height="44"><span>A/B Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
   <button id="new-experiment" type="button">새 실험</button>
   <details id="history-panel" open>
     <summary>실험 기록</summary>
@@ -21,8 +22,18 @@
   <p id="history-status" role="status"></p>
 </aside>
 <div class="content">
-<header class="bar"><a class="ebook-case-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion">전자책 7장 사례로 돌아가기</a><span id="connection" class="connection" role="status">연결 확인 중</span></header>
+<header class="bar"><a id="dashboard-back" href="./" hidden>대시보드</a><a class="ebook-case-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion">전자책 7장 사례로 돌아가기</a><span id="connection" class="connection" role="status">연결 확인 중</span></header>
 <main>
+<section id="dashboard" aria-labelledby="dashboard-title">
+  <div class="dash-heading"><div><h1 id="dashboard-title">A/B Test Dashboard</h1><p>두 여정을 A/B 테스트하고, 승자와 확대 여부를 확인하세요.</p></div>
+    <button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button>
+  </div>
+  <dl class="dash-stats"><div><dt>저장한 실험</dt><dd id="dash-total">0</dd></div><div><dt>집계 입력 중</dt><dd id="dash-pending">0</dd></div><div><dt>A/B 집계 입력 완료</dt><dd id="dash-ready">0</dd></div></dl>
+  <article class="case-feature"><div><p class="case-kicker">전자책 7장 / 가상 사례</p><h2>시승 완료가 늘면,<br>안내를 확대해도 될까요?</h2><p>시승 완료와 수신 철회를 함께 보며 확대 여부를 판단해 보세요.</p><a href="?case=test-drive-ebook-7">시승 사례 열기 <span aria-hidden="true">↗</span></a></div>
+  <figure class="dash-chart"><figcaption>배정 후 28일 시승 완료율</figcaption><div id="dash-bars"></div><small>전자책 원래 집계 기준</small></figure></article>
+  <section class="dash-history"><h2>내 실험</h2><p>이 브라우저에 저장된 실험을 이어서 열 수 있습니다.</p><ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section>
+</section>
+<div id="studio" hidden>
 <section id="ebook-case" class="ebook-case" aria-labelledby="ebook-case-title" hidden>
   <h1 id="ebook-case-title">시승 안내 A/B 테스트</h1>
   <p>전자책 7장 사례 1 / 배정 후 28일 가상 집계</p>
@@ -168,6 +179,7 @@
     <p class="outcome-note">목표 달성률 차이의 95% 신뢰구간을 사용합니다. 확대 결정에는 팀의 최소 개선폭과 수신 철회 같은 보호 지표도 함께 검토하세요.</p>
   </section>
 </section>
+</div>
 </main>
 </div>
 </div>

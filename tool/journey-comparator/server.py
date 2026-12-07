@@ -15,6 +15,7 @@ MODEL = 'gemini-3.1-flash-lite'
 STATIC = {
     '/': ('index.html', 'text/html'),
     '/style.css': ('style.css', 'text/css'),
+    '/fox.webp': ('fox.webp', 'image/webp'),
     '/app.js': ('app.js', 'text/javascript'),
 }
 TEXT = {'type': 'string'}
@@ -97,9 +98,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {'message': '로컬 주소를 확인해 주세요.'})
         if self.path == '/api/status':
             return self.send(200, {'configured': bool(self.key)})
-        if self.path not in STATIC:
+        asset_path = self.path.partition('?')[0]
+        if asset_path not in STATIC:
             return self.send(404, {'message': '페이지를 찾을 수 없습니다.'})
-        name, mime = STATIC[self.path]
+        name, mime = STATIC[asset_path]
         self.send(200, (ROOT / name).read_bytes(), mime)
 
     def do_POST(self):

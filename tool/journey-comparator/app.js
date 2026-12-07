@@ -89,6 +89,7 @@ function fillCounts(values, source) {
 }
 
 function openEbookCase() {
+  showStudio();
   setEbookCase(true);
   activeRecord = null;
   demo = false;
@@ -186,7 +187,67 @@ function persistHistory() {
   }
 }
 
+function showStudio() {
+  el('studio').hidden = false;
+  el('dashboard-back').hidden = false;
+  el('dashboard').hidden = true;
+  if (!new URLSearchParams(location.search).has('case')) history.replaceState(null, '', '#studio');
+}
+
+function hasGroupCounts(record) {
+  const values = record.counts?.values;
+  return ['A', 'B'].every(lane => {
+    const total = values?.['total' + lane];
+    const hits = values?.['hits' + lane];
+    return [total, hits].every(n => n != null && String(n).trim() !== '' && Number.isSafeInteger(Number(n))) &&
+      Number(total) > 0 && Number(hits) >= 0 && Number(hits) <= Number(total);
+  });
+}
+
+function renderDashboard() {
+  const ready = records.filter(hasGroupCounts).length;
+  el('dash-total').textContent = records.length;
+  el('dash-ready').textContent = ready;
+  el('dash-pending').textContent = records.length - ready;
+  el('dash-empty').hidden = records.length > 0;
+  el('dash-list').replaceChildren(...records.map(record => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const title = document.createElement('strong');
+    title.textContent = record.demo ? '정기점검 예약 예시' : record.inputs.situation;
+    const detail = document.createElement('span');
+    detail.textContent = hasGroupCounts(record) ? '집계 입력 완료' : '집계 입력 중';
+    button.append(title, detail);
+    button.addEventListener('click', () => openRecord(record));
+    row.append(button);
+    return row;
+  }));
+}
+
+function renderCaseChart() {
+  for (const lane of ['A', 'B']) {
+    const total = ebookCase.counts['total' + lane];
+    const hits = ebookCase.counts['hits' + lane];
+    const percent = 100 * hits / total;
+    const row = document.createElement('div');
+    const label = document.createElement('p');
+    label.textContent = lane + '안　' + ebookCase[lane.toLowerCase()];
+    const number = document.createElement('strong');
+    number.textContent = percent.toFixed(2) + '%';
+    label.append(number);
+    const bar = document.createElement('meter');
+    bar.min = 0;
+    bar.max = 100;
+    bar.value = percent;
+    bar.setAttribute('aria-label', lane + '안 시승 완료율');
+    row.append(label, bar);
+    el('dash-bars').append(row);
+  }
+}
+
 function renderHistory() {
+  renderDashboard();
   el('history-empty').hidden = records.length > 0;
   const rows = records.map(record => {
     const row = document.createElement('li');
@@ -220,6 +281,7 @@ function createRecord(inputs) {
 
 function openRecord(record) {
   setEbookCase(false);
+  showStudio();
   activeRecord = record;
   el('situation').value = asPrompt(record.inputs);
   consent.checked = false;
@@ -504,6 +566,7 @@ el('example').addEventListener('click', () => {
 });
 function startNewExperiment() {
   setEbookCase(false);
+  showStudio();
   activeRecord = null;
   currentPlan = null;
   form.reset();
@@ -582,7 +645,10 @@ form.addEventListener('submit', async (event) => {
 
 if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
+renderCaseChart();
+el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
+else if (location.hash) showStudio();
 
 fetch('/api/status').then((response) => {
   if (!response.ok) throw Error();
