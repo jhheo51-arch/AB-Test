@@ -347,6 +347,9 @@ function renderEbookRollout(improvementPassed) {
   const protection = el('ebook-guardrail-reason');
   const status = el('ebook-rollout-status');
   const reason = el('ebook-rollout-reason');
+  const holdExample = ebookCase.presets.hold;
+  el('ebook-boundary-note').hidden = ebookHits.valueAsNumber !== holdExample.completions ||
+    ebookOptOuts.valueAsNumber !== holdExample.withdrawals;
   let guardrailPassed = null;
   rates.textContent = '';
   if (ebookOptOuts.validity.valid) {
@@ -463,7 +466,7 @@ addEbookStepper(ebookOptOuts, 'ebook-opt-outs', ebookCase.optOutsB, updateEbookO
 el('ebook-count-reset').addEventListener('click', resetEbookCounts);
 function showEbookVerdict() {
   el('verdict').focus({preventScroll: true});
-  el('verdict-card').scrollIntoView({block: 'center'});
+  el('verdict-card').scrollIntoView({block: 'start'});
 }
 el('ebook-verdict').addEventListener('click', showEbookVerdict);
 el('ebook-edit-counts').addEventListener('click', () => {

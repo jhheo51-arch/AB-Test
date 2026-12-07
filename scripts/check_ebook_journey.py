@@ -48,6 +48,7 @@ def verify_case(browser, width, live):
     expect(completion).to_have_value("364")
     expect(withdrawal).to_have_value("19")
     expect(rollout).to_have_text("확대 검토 가능")
+    expect(page.locator("#ebook-boundary-note")).to_be_hidden()
     expect(page.locator("#ebook-guardrail-reason")).to_contain_text("+0.166%p")
     page.get_by_role("button", name="집계 다시 조절").tap()
     expect(completion).to_be_focused()
@@ -61,10 +62,13 @@ def verify_case(browser, width, live):
     for selector in ("#verdict", "#ebook-expansion-status", "#ebook-rollout-status"):
         expect(page.locator(selector)).to_be_in_viewport()
     expect(page.locator("#ebook-guardrail-reason")).to_contain_text("+0.201%p")
+    expect(page.locator("#ebook-boundary-note")).to_be_visible()
+    expect(page.locator("#ebook-boundary-note")).to_contain_text("이 사례의 집계에서만 나온 경계")
     assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
     page.get_by_role("button", name="원래 집계로 되돌리기").tap()
     expect(completion).to_have_value("332")
     expect(withdrawal).to_have_value("41")
+    expect(page.locator("#ebook-boundary-note")).to_be_hidden()
     if live:
         page.locator("#ebook-result-return").tap()
         expect(page).to_have_url(EBOOK)
