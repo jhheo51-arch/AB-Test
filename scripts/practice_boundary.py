@@ -16,13 +16,29 @@ def main():
     parser.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
     parser.add_argument("--withdrawals", type=int, nargs="+", help="비교할 B안 수신 철회 고객 수")
+    parser.add_argument("--min-improvement-pp", type=float, default=100 * MIN_IMPROVEMENT,
+                        help="완료율 차이의 최소 개선폭(퍼센트포인트, 기본 0.5)")
+    parser.add_argument("--max-withdrawal-pp", type=float, default=100 * MAX_WITHDRAWAL_INCREASE,
+                        help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2)")
     args = parser.parse_args()
+    if not (0 <= args.min_improvement_pp <= 100 and 0 <= args.max_withdrawal_pp <= 100):
+        parser.error("두 폭은 각각 0 이상 100 이하의 유한한 퍼센트포인트로 입력하세요.")
+    minimum = args.min_improvement_pp / 100
+    maximum = args.max_withdrawal_pp / 100
     counts = customer_counts(Path(__file__).resolve().parent)
     a, b = counts["A"], counts["B"]
     if args.find:
         if args.completed or args.withdrawals:
             parser.error("--find는 완료 및 철회 인원을 지정하지 않고 사용합니다.")
-        print(find_boundaries(a, b))
+        scenarios = [("전자책 기본", MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE)]
+        if (minimum, maximum) != (MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE):
+            scenarios.append(("입력 기준", minimum, maximum))
+        print("| 기준 | 최소 개선폭(%p) | 철회 허용폭(%p) | B안 우세 최소 완료 | 확대 검토 최소 완료 | 최대 철회 |")
+        print("| --- | ---: | ---: | ---: | ---: | ---: |")
+        for label, improvement, withdrawal in scenarios:
+            limits = find_boundaries(a, b, improvement, withdrawal)
+            cells = [f"{n}명" if n is not None else "조건 충족 인원 없음" for n in limits]
+            print(f"| {label} | {100*improvement:g} | {100*withdrawal:g} | " + " | ".join(cells) + " |")
         return
     args.completed = args.completed or DEFAULT_COMPLETIONS
     args.withdrawals = args.withdrawals or DEFAULT_WITHDRAWALS
@@ -32,37 +48,33 @@ def main():
         parser.error(f"철회 인원은 0명에서 배정 고객 {b['assigned']}명 사이여야 합니다.")
 
     print(f"합성 원자료의 B안은 완료 {b['completed']}명, 철회 {b['opted_out']}명입니다.")
-    print("가상 실습 기준: 완료율 차이 하한 > +0.500%p, 철회율 차이 상한 ≤ +0.200%p")
-    print(boundary_table(a, b, args.completed, args.withdrawals))
+    print(f"가상 실습 기준: 완료율 차이 하한 > +{args.min_improvement_pp:g}%p, 철회율 차이 상한 ≤ +{args.max_withdrawal_pp:g}%p")
+    print(boundary_table(a, b, args.completed, args.withdrawals, minimum, maximum))
 
 
-def find_boundaries(a, b):
+def find_boundaries(a, b, minimum, maximum):
     first_win = None
     first_improvement = None
     for n in range(b["booked"] + 1):
         _, lower, _ = difference_interval(a["completed"], n, a["assigned"], b["assigned"])
         if first_win is None and lower > 0:
             first_win = n
-        if lower > MIN_IMPROVEMENT:
+        if lower > minimum:
             first_improvement = n
             break
 
     max_withdrawals = None
     for n in range(b["assigned"], -1, -1):
         _, _, upper = difference_interval(a["opted_out"], n, a["assigned"], b["assigned"])
-        if upper <= MAX_WITHDRAWAL_INCREASE:
+        if upper <= maximum:
             max_withdrawals = n
             break
 
     can_expand = first_improvement is not None and max_withdrawals is not None
-    rows = [("B안 우세 최소 완료", first_win),
-            ("확대 검토 최소 완료", first_improvement if can_expand else None),
-            ("그때 허용되는 최대 철회", max_withdrawals if can_expand else None)]
-    return "\n".join(f"{label}: {str(n) + '명' if n is not None else '조건 충족 인원 없음'}"
-                     for label, n in rows)
+    return (first_win, first_improvement if can_expand else None, max_withdrawals if can_expand else None)
 
 
-def boundary_table(a, b, completions, withdrawals):
+def boundary_table(a, b, completions, withdrawals, minimum=MIN_IMPROVEMENT, maximum=MAX_WITHDRAWAL_INCREASE):
     guardrails = []
     headers = ["B안 완료", "완료율 차이 95% 하한", "완료율 우세 판정"]
     for n in withdrawals:
@@ -80,7 +92,7 @@ def boundary_table(a, b, completions, withdrawals):
             comparison = "우세 판단 보류"
         row = [f"{completed}명", f"{100*lower:+.3f}%p", comparison]
         for upper in guardrails:
-            row.append("확대 검토" if lower > MIN_IMPROVEMENT and upper <= MAX_WITHDRAWAL_INCREASE else "확대 보류")
+            row.append("확대 검토" if lower > minimum and upper <= maximum else "확대 보류")
         rows.append(row)
     return "\n".join("| " + " | ".join(row) + " |" for row in rows)
 
