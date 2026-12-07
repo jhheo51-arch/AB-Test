@@ -272,3 +272,6 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
 .doc-actions {display:flex;gap:8px;flex-wrap:wrap}
 .result-origin {color:#425971}
 @media(max-width:420px){.shell:has(#dashboard:not([hidden])) .rail-brand {font-size:1rem}.compact-nav :is(a,button){width:40px}}
+#provenance {min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
+#provenance label {display:grid;gap:4px;margin:8px 0;font-weight:650}
+#provenance input {width:100%;min-height:44px;font:inherit;padding:8px;border:1px solid #aebdca;border-radius:6px}

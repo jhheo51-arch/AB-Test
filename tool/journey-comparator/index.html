@@ -176,7 +176,12 @@
         <a href="https://github.com/jhheo51-arch/AB-Test/blob/main/tool/journey-comparator/app.js">판정 계산 코드 보기</a>
       </details>
       <details class="audit-panel"><summary>직접 검증할 문서 받기</summary>
-        <p>현재 설계, 집계와 판정을 같은 순서로 담습니다. 내려받은 문서에 원본 자료와 담당자를 기록하세요.</p>
+        <p>출처 정보는 이 브라우저에 저장되고 두 문서에 함께 들어갑니다.</p>
+        <fieldset id="provenance"><legend>집계 출처 기록</legend>
+          <label>원본 자료 위치<input name="location" maxlength="500" placeholder="예: 정기점검 캠페인 / 예약 집계표"></label>
+          <label>집계 기간<input name="period" maxlength="160" placeholder="예: 2026-11-01 ~ 2026-11-28"></label>
+          <label>추출 담당자<input name="owner" maxlength="120" placeholder="예: CRM 운영팀"></label>
+        </fieldset><p id="provenance-status" role="status"></p>
         <div class="doc-actions"><button type="button" data-report="PRD">실험 요구사항서 (PRD)</button><button type="button" data-report="RFP">검증 제안요청서 (RFP)</button></div>
       </details>
     </div>

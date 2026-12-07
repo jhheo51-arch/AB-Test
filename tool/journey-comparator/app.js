@@ -24,6 +24,8 @@ const HISTORY_LIMIT = 30;
 const sidebar = el('history-panel');
 const historyStatus = el('history-status');
 let records = loadHistory();
+const provenanceFields = Array.from(el('provenance').querySelectorAll('input'));
+const caseSourceKey = HISTORY_KEY + '.test-drive.source';
 
 const sample = {
   situation: '정기점검 안내를 받은 고객의 예약을 늘리고 싶어요.',
@@ -182,8 +184,10 @@ function loadHistory() {
 function persistHistory() {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+    return true;
   } catch {
     historyStatus.textContent = '브라우저에 기록을 저장하지 못했습니다.';
+    return false;
   }
 }
 
@@ -317,7 +321,7 @@ function createRecord(inputs) {
   const id = demo ? 'routine-service-demo' : crypto.randomUUID();
   const previous = records.find(record => record.id === id);
   activeRecord = {
-    id, inputs, demo, plan: currentPlan, customer: customer.value, step, counts: previous?.counts
+    id, inputs, demo, plan: currentPlan, customer: customer.value, step, provenance: previous?.provenance, counts: previous?.counts
   };
   records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
   persistHistory();
@@ -355,6 +359,14 @@ function item(text) {
   return element;
 }
 function drawPlan(focus = false) {
+  if (activeRecord) history.replaceState(null, '', '#studio/' + encodeURIComponent(activeRecord.id));
+  let source = activeRecord?.provenance;
+  el('provenance-status').textContent = '';
+  if (ebookCaseActive) {
+    try { source = JSON.parse(localStorage.getItem(caseSourceKey)); }
+    catch { el('provenance-status').textContent = '저장된 출처를 읽지 못했습니다.'; }
+  }
+  for (const field of provenanceFields) field.value = source?.[field.name] ?? '';
   for (const field of ['hypothesis', 'assignment', 'metric', 'stopping']) {
     el(field).textContent = currentPlan[field];
   }
@@ -688,7 +700,11 @@ renderCaseChart();
 el('rail-records').addEventListener('click', () => el('my-experiments').focus());
 el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
-else if (location.hash) showStudio();
+else if (location.hash) {
+  const saved = records.find(record => location.hash === '#studio/' + encodeURIComponent(record.id));
+  if (saved) openRecord(saved);
+  else showStudio();
+}
 
 fetch('/api/status').then((response) => {
   if (!response.ok) throw Error();
@@ -703,6 +719,19 @@ fetch('/api/status').then((response) => {
   status.textContent = '설계 서버에 연결하지 못했습니다. 정기점검 예시는 열 수 있습니다.';
 });
 
+el('provenance').addEventListener('input', () => {
+  const source = Object.fromEntries(provenanceFields.map(field => [field.name, field.value]));
+  let saved = false;
+  if (activeRecord) {
+    activeRecord.provenance = source;
+    saved = persistHistory();
+  } else if (ebookCaseActive) {
+    try { localStorage.setItem(caseSourceKey, JSON.stringify(source)); saved = true; }
+    catch { saved = false; }
+  }
+  el('provenance-status').textContent = saved ? '이 브라우저에 저장했습니다.' : '브라우저에 저장하지 못했습니다.';
+});
+
 function downloadVerificationDocument(kind) {
   const prd = kind === 'PRD';
   const text = id => el(id).textContent.trim();
@@ -710,7 +739,7 @@ function downloadVerificationDocument(kind) {
     ['목적과 범위', currentPlan.hypothesis],
     ['비교할 여정', ['a','b'].map(lane => lane.toUpperCase() + '안: ' + currentPlan[lane].join(' / ')).join('\n')],
     ['배정과 관측', currentPlan.assignment + '\n' + currentPlan.stopping],
-    ['필요 자료와 출처', currentPlan.data.join('\n') + '\n원본 위치, 집계 기간, 추출 담당자: [작성]'],
+    ['필요 자료와 출처', currentPlan.data.concat(provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + (field.value.trim() || '[미입력]'))).join('\n')],
     ['지표와 판정 규칙', currentPlan.metric + '\n전환율 = 달성 인원 / 배정 인원. B−A의 95% Newcombe-Wilson 구간을 사용합니다.' +
       (ebookCaseActive ? '\n시승 사례의 확대 조건: 완료율 차이 하한 > +0.5%p, 철회율 차이 상한 ≤ +0.2%p.' : '\n최소 개선폭과 보호 지표 허용 기준: [실험 전 작성]')],
     ['현재 집계와 계산 결과', [text('audit-input'), text('verdict'), text('verdict-reason'), text('verdict-evidence'),
