@@ -5,7 +5,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 | 작업 | 진입점 |
 | --- | --- |
 | 전자책 최신본 | [안내](e-book/README.md), [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/), [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [원고](e-book/ebook.md) |
-| JH Motors 시승 실험 실습팩 | [ZIP 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/jh-motors-test-drive-v1.zip) · 전자책 35쪽의 합성 고객 6,555명으로 28일 시승 완료율을 계산합니다. 고객별 CSV, SQLite, 열 설명서, 검산표와 SQL을 담았습니다. |
+| JH Motors 시승 실험 실습팩 | [ZIP 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/jh-motors-test-drive-v2.zip) · 전자책 35쪽의 합성 고객 6,555명으로 배정 후 28일 시승 완료율, 예약률과 수신 철회율을 검산합니다. 고객별 CSV, SQLite, 열 설명서, 검산표와 SQL을 담았습니다. |
 | 판단 기록 | [웹 양식](e-book/record.html), [작성 예시](e-book/record-example.md) |
 | A/B Journey Lab | [실험 대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
