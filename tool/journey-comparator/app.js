@@ -238,7 +238,7 @@ function renderCaseChart() {
     label.append(number);
     const bar = document.createElement('meter');
     bar.min = 0;
-    bar.max = 100;
+    bar.max = 12;
     bar.value = percent;
     bar.setAttribute('aria-label', lane + '안 시승 완료율');
     row.append(label, bar);
@@ -646,6 +646,7 @@ form.addEventListener('submit', async (event) => {
 if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
 renderCaseChart();
+el('rail-records').addEventListener('click', () => el('my-experiments').focus());
 el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
 else if (location.hash) showStudio();

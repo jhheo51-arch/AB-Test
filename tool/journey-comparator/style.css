@@ -203,3 +203,55 @@ input[type=checkbox] {width:19px;height:19px;flex:none}
   .case-feature {grid-template-columns:1fr;gap:18px}
   .dash-chart {padding:15px}
 }
+/* Overview workspace, using the blues from AutoEver's Q3 results presentation. */
+:root {--accent:#004587;--ink:#142636;--soft:#edf3fc;--paper:#fff}
+.compact-nav {display:none}
+body:has(#dashboard:not([hidden])) {background:#e5f0fa}
+.shell:has(#dashboard:not([hidden])) {max-width:1536px;margin:clamp(10px,3vw,48px) auto;padding:8px;grid-template-columns:76px minmax(0,1fr);background:#162739;border-radius:28px;min-height:0;box-shadow:0 18px 54px #1b446422;width:94%}
+.shell:has(#dashboard:not([hidden])) .content {background:white;border-radius:21px;min-height:min(80vh,850px)}
+.shell:has(#dashboard:not([hidden])) .rail {position:static;background:transparent;border:0;min-height:0;padding:14px 4px;text-align:center}
+.shell:has(#dashboard:not([hidden])) .rail-brand {justify-content:center;padding:0}
+.shell:has(#dashboard:not([hidden])) .rail-brand img {width:49px;height:49px;border-radius:13px}
+.shell:has(#dashboard:not([hidden])) .rail-brand span,.shell:has(#dashboard:not([hidden])) .rail :is(#new-experiment,#history-panel) {display:none}
+.shell:has(#dashboard:not([hidden])) .compact-nav {display:grid;justify-content:center;gap:13px;margin-top:30px}
+.compact-nav :is(a,button) {display:grid;place-items:center;min-height:44px;width:44px;border:0;border-radius:12px;background:transparent;color:#fff;font-weight:750;text-decoration:none}
+.compact-nav a:first-child,.compact-nav :is(a,button):hover {background:#324b65}
+.shell:has(#dashboard:not([hidden])) .bar {justify-content:flex-end}
+#dashboard {padding-top:8px}
+.dash-heading h1 {font-size:clamp(1.8rem,3vw,2.85rem)}
+.dash-primary {background:#004587}
+.dash-overview,.dash-bottom {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;margin-top:26px}
+.dash-chart {background:#e5f2fc;color:#142636;padding:21px;border-radius:17px}
+.dash-chart strong,.dash-chart p {color:#003c72}
+.dash-chart small {color:#465b6e}
+.dash-chart meter::-webkit-meter-bar {background:#c7daec}
+.dash-chart meter::-webkit-meter-optimum-value {background:#6684ac}
+#dash-bars>div:last-child meter::-webkit-meter-optimum-value {background:#004587}
+.dash-summary {display:flex;flex-direction:column}
+.dash-summary h2,.dash-history h2 {font-size:1.24rem}
+.dash-stats {flex:1;margin:10px 0 0;gap:8px}
+.dash-stats div {display:flex;flex-direction:column;justify-content:space-between;border:0;background:#e7eafb;padding:clamp(12px,1.65vw,24px);border-radius:15px}
+.dash-stats div:nth-child(2) {background:#dbefed}
+.dash-stats div:nth-child(3) {background:#edf0f5}
+.dash-stats dt {color:#293b50}
+.dash-stats dd {color:#004587}
+.dash-bottom {grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
+.dash-history {padding:9px 0}
+#dash-list button {border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px}
+#dash-empty {border:0;border-block:1px solid var(--line);border-radius:0;padding:18px 0}
+.case-feature {display:block;background:#152c45;border-radius:18px;padding:24px}
+.case-feature h2 {font-size:clamp(1.35rem,2.2vw,2rem)}
+.case-feature .case-kicker {color:#bbdfff}
+.case-feature a {background:#cce7ff;color:#00376b}
+@media(max-width:790px){
+ .shell:has(#dashboard:not([hidden])) {width:100%;margin:0;padding:0;border-radius:0}
+ .shell:has(#dashboard:not([hidden])) .rail {display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+ .shell:has(#dashboard:not([hidden])) .rail-brand span {display:block;text-align:left;color:white}
+ .shell:has(#dashboard:not([hidden])) .rail-brand small {color:#d0dfeb}
+ .shell:has(#dashboard:not([hidden])) .compact-nav {display:flex;margin:0;gap:0}
+ .shell:has(#dashboard:not([hidden])) .rail #history-status:empty {display:none}
+ .shell:has(#dashboard:not([hidden])) .content {border-radius:16px 16px 0 0}
+ .dash-overview,.dash-bottom {grid-template-columns:1fr;gap:14px;margin-top:16px}
+ .dash-stats {margin:8px 0 0}
+}
+@media(max-width:380px){.compact-nav a:first-child {display:none}}
