@@ -14,7 +14,7 @@ DEFAULT_WITHDRAWALS = (19, 20)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--intervals", action="store_true", help="완료 374/375명과 철회 18/19명의 전체 95% 구간과 판정 이유를 표시합니다.")
+    modes.add_argument("--intervals", action="store_true", help="입력 기준에서 확대 경계를 찾아 인접 인원의 전체 95% 구간과 판정 이유를 표시합니다.")
     modes.add_argument("--compare", action="store_true", help="기본 기준과 각 폭을 하나씩 또는 함께 바꾼 네 기준을 비교합니다.")
     modes.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
@@ -25,8 +25,6 @@ def main():
                         help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2, --compare의 변경값 0.1)")
     args = parser.parse_args()
     if args.intervals:
-        args.completed = args.completed or (374, 375)
-        args.withdrawals = args.withdrawals or (18, 19)
         if args.min_improvement_pp is None:
             args.min_improvement_pp = 0.8
         if args.max_withdrawal_pp is None:
@@ -60,6 +58,15 @@ def main():
             cells = [f"{n}명" if n is not None else "조건 충족 인원 없음" for n in limits]
             print(f"| {label} | {100*improvement:g} | {100*withdrawal:g} | " + " | ".join(cells) + " |")
         return
+    if args.intervals and (args.completed is None or args.withdrawals is None):
+        _, first_completion, last_withdrawal = find_boundaries(a, b, minimum, maximum)
+        if first_completion is None or last_withdrawal is None:
+            print("입력한 두 기준을 만족하는 확대 검토 경계가 없습니다.")
+            return
+        if args.completed is None:
+            args.completed = range(max(0, first_completion - 1), first_completion + 1)
+        if args.withdrawals is None:
+            args.withdrawals = range(last_withdrawal, min(b["assigned"], last_withdrawal + 1) + 1)
     args.completed = args.completed or DEFAULT_COMPLETIONS
     args.withdrawals = args.withdrawals or DEFAULT_WITHDRAWALS
     if any(not 0 <= n <= b["booked"] for n in args.completed):
