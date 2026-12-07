@@ -14,7 +14,7 @@ DEFAULT_WITHDRAWALS = (19, 20)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    parser.add_argument("--intervals", action="store_true", help="입력 기준에서 확대 경계를 찾아 인접 인원의 전체 95% 구간과 판정 이유를 표시합니다.")
+    parser.add_argument("--intervals", action="store_true", help="입력 기준에서 확대 경계를 찾아 인접 인원의 전체 95%% 구간과 판정 이유를 표시합니다.")
     modes.add_argument("--compare", action="store_true", help="기본 기준과 각 폭을 하나씩 또는 함께 바꾼 네 기준을 비교합니다.")
     modes.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
