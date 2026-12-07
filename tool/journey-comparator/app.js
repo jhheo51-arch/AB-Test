@@ -387,6 +387,8 @@ function renderDecisionOverview() {
     : '집계와 사전 기준을 확인하세요.';
   const guard = rollout[1].split('\n').find(line => line.startsWith('수신 철회 A안'));
   el('home-example').hidden = true;
+  el('case-intro').hidden = true;
+  el('evidence-heading').textContent = '최근 실험의 판정 근거';
   el('home-context').textContent = '최근 실험 | ' + experimentName(recent);
   el('home-verdict').textContent = decision + ' · ' + rollout[0];
   const reasons = el('home-reasons');
@@ -1053,7 +1055,7 @@ renderCaseChart();
 const historyView = new URLSearchParams(location.search).get('view') === 'history';
 el(historyView ? 'rail-records' : 'rail-home').setAttribute('aria-current', 'page');
 el('dashboard').classList.toggle('history-view', historyView);
-for (const panel of document.querySelectorAll('.dash-heading,.dash-overview,#decision-overview')) panel.hidden = historyView;
+for (const panel of document.querySelectorAll('.dash-heading,.dash-overview,.home-panel')) panel.hidden = historyView;
 document.querySelector('.dash-bottom').hidden = !historyView;
 if (historyView) el('dashboard').setAttribute('aria-labelledby', 'my-experiments');
 el('dash-start').addEventListener('click', startNewExperiment);

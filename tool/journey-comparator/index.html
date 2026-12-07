@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A/B Journey Lab | A/B 고객 여정 비교기</title>
+<title>AB Journey Lab | A/B 고객 여정 비교기</title>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
@@ -21,7 +21,7 @@
 
 <div class="shell">
 <aside class="rail" aria-label="실험 탐색">
-  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp?ab-monogram" alt="" width="44" height="44"><span>A/B Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
+  <a class="rail-brand" href="/" aria-label="A/B 고객 여정 비교기 홈"><img src="fox.webp?ab-monogram" alt="" width="44" height="44"><span>AB Journey Lab<small>A/B 고객 여정 비교기</small></span></a>
   <nav class="compact-nav" aria-label="대시보드 메뉴"><a href="./" id="rail-home" aria-label="대시보드 홈" title="대시보드 홈">▦</a><a href="?case=test-drive-ebook-7" aria-label="시승 사례 열기" title="시승 사례 열기">A/B</a><a id="rail-records" href="?view=history" aria-label="실험 기록" title="실험 기록"><span aria-hidden="true">☷</span><small>기록</small></a><a href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/" aria-label="전자책 열기" title="전자책 열기"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1Z"/><path d="M12 6v14"/></svg></a></nav>
   <button id="new-experiment" type="button">새 실험</button>
   <details id="history-panel" open>
@@ -36,20 +36,26 @@
 <header class="bar"><a id="dashboard-back" href="./" hidden>대시보드</a><span id="connection" class="connection" role="status">연결 확인 중</span></header>
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
-  <div class="dash-heading"><div><h1 id="dashboard-title">A/B Test Dashboard</h1><p>두 여정을 A/B 테스트하고, 승자와 확대 여부를 확인하세요.</p></div>
+  <div class="dash-heading"><div><h1 id="dashboard-title" class="lab-wordmark">AB Journey Lab</h1></div>
     <div class="dash-actions"><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
   <article class="dash-overview decision-card">
     <p id="home-context">가상 시승 사례 · 배정 후 28일</p>
     <h2 id="home-verdict">어떤 안내가 시승 완료로 이어질까요?</h2>
-    <div id="home-example"><p>차량 가치를 소개한 A안과 시승 편의를 안내한 B안을 비교해 보세요.</p><div id="dash-bars"></div></div>
-    <dl id="home-reasons" hidden></dl>
+    <p id="case-intro">차량 가치를 소개한 A안과 시승 편의를 안내한 B안을 비교해 보세요.</p>
     <a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a>
   </article>
-  <section id="decision-overview" aria-labelledby="decision-heading">
-    <h2 id="decision-heading">확인할 실험</h2><p id="home-total"></p>
+  <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">시승 사례의 완료율</h2>
+    <div id="home-example"><div id="dash-bars"></div><small>배정 고객 기준 · 28일 관측 · 눈금 0~12%</small></div>
+    <dl id="home-reasons" hidden></dl>
+  </section>
+  <section id="decision-overview" class="home-panel" aria-labelledby="decision-heading">
+    <h2 id="decision-heading">B안 확대 판단</h2><p id="home-total"></p>
     <div id="home-statuses"></div>
-    <h3 id="winner-heading">저장한 실험의 승자 판정</h3><nav id="decision-breakdown" aria-labelledby="winner-heading"></nav>
+  </section>
+  <section class="home-panel winner-panel" aria-labelledby="winner-heading">
+    <h2 id="winner-heading">저장한 실험의 승자 판정</h2><nav id="decision-breakdown" aria-labelledby="winner-heading"></nav>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="history-tools">

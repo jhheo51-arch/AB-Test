@@ -423,3 +423,53 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  #home-statuses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  #home-statuses a {flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px;background:#eaf0f7;border:0;border-radius:8px;font-size:.84rem}
 }
+
+/* The home workspace fills the viewport; its four panels share one grid. */
+body:has(#dashboard:not([hidden])) {background:white}
+.shell:has(#dashboard:not([hidden])) {width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+.shell:has(#dashboard:not(.history-view):not([hidden])) {margin:0;min-height:100dvh;height:auto}
+.shell:has(#dashboard:not([hidden])) .content {border-radius:0}
+.content:has(#dashboard:not([hidden])) main,.content:has(#dashboard:not([hidden])) .bar {max-width:none;width:100%;padding-inline:clamp(12px,1.4vw,26px)}
+.lab-wordmark {width:clamp(126px,16vw,252px);aspect-ratio:4.05;background:white url(ab-journey-lab.png) center center / 150% auto no-repeat;overflow:hidden;text-indent:-9999px;white-space:nowrap;flex:none}
+#dashboard:not(.history-view):not([hidden]) {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(min-content,1fr));align-content:stretch;gap:10px;padding:4px 0 10px}
+#dashboard .dash-heading {grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+#dashboard .home-panel,#dashboard:not(.history-view) .decision-card {min-width:0;margin:0;padding:clamp(14px,1.7vw,30px);border:1px solid #d8e2ee;border-radius:12px;display:flex;flex-direction:column;justify-content:center}
+#dashboard .decision-card .home-action {align-self:start}
+.home-panel h2 {margin:0 0 8px;font-size:clamp(1.02rem,1.5vw,1.48rem)}
+.evidence-panel {background:#f5f9fc}
+.winner-panel {background:#fff}
+#dashboard #winner-heading,#dashboard #decision-heading {margin:0 0 6px;font-size:clamp(1.02rem,1.5vw,1.48rem)}
+#decision-breakdown a {min-height:50px}
+#dashboard #home-statuses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dashboard #home-statuses a {display:flex;flex-direction:column;align-items:start;justify-content:space-between;background:white;border:1px solid var(--line);border-radius:8px;padding:9px;gap:5px}
+#home-statuses strong,#decision-breakdown b {font-variant-numeric:tabular-nums}
+#home-example meter {display:block;height:14px;margin:4px 0 8px}
+#home-example small {color:var(--muted)}
+@media(min-width:791px){
+ #home-statuses strong,#decision-breakdown b {font-size:clamp(1.25rem,2vw,2rem)}
+ #dashboard:not(.history-view) .decision-card {background:#e8f2ff}
+ #decision-breakdown a {padding-block:10px}
+}
+@media(max-width:790px){
+ #dashboard:not(.history-view):not([hidden]) {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-content:start;gap:5px}
+ #dashboard .home-panel,#dashboard:not(.history-view) .decision-card {padding:8px 12px}
+ #dashboard .home-panel h2,#dashboard #winner-heading,#dashboard #decision-heading {margin-bottom:3px}
+ #home-context,#home-total {margin-bottom:2px}
+ #home-verdict {font-size:1.2rem;margin-bottom:4px}
+ #dashboard #home-next {margin-top:5px}
+ #home-reasons div {padding-block:3px}
+ #decision-breakdown a {min-height:44px}
+ #dashboard #home-statuses a {padding:4px 7px;gap:0}
+ #home-example #dash-bars {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #home-example #dash-bars p {display:block;font-size:.82rem}
+}
+@media(min-width:791px) and (min-height:600px){
+ .shell:has(#dashboard:not(.history-view):not([hidden])) {height:100dvh}
+ #dashboard:not(.history-view) .decision-card {gap:4px}
+}
+@media(min-width:791px) and (max-height:700px){
+ #dashboard:not(.history-view) .home-panel,#dashboard:not(.history-view) .decision-card {padding:12px 18px}
+ #home-reasons div {padding-block:4px}
+ #dashboard:not(.history-view) .lab-wordmark {width:164px}
+ #decision-breakdown a {padding-block:4px;min-height:44px}
+}
