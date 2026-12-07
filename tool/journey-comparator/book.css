@@ -40,3 +40,13 @@ main, nav {width:min(calc(100% - 24px), max(640px, calc((100dvh - 124px) * 1.490
 main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white}
 main svg + svg {border-left:1px solid #d5dfe7}
 @media(max-width:600px){main,nav{width:100%}}
+
+.single {display:none}
+@media(max-width:767px){
+  main,nav {width:100%}
+  main {display:block;margin-top:0}
+  .page-1 svg:nth-child(2), .page-2 svg:first-child, .spread {display:none}
+  main svg + svg {border:0}
+  nav.single {display:flex}
+  svg .single {display:inline}
+}
