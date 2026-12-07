@@ -255,3 +255,8 @@ body:has(#dashboard:not([hidden])) {background:#e5f0fa}
  .dash-stats {margin:8px 0 0}
 }
 @media(max-width:380px){.compact-nav a:first-child {display:none}}
+#dash-list button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
+#dash-list button b {align-self:start;padding:3px 8px;background:#e8f0fa;color:#004587;border-radius:6px;font-size:.8rem}
+#dash-list button span,#dash-list button small {grid-column:1/-1}
+#dash-list button span {color:#243b54;font-variant-numeric:tabular-nums;font-weight:650}
+#dash-list button small {font-size:.83rem;color:#475465;line-height:1.55}

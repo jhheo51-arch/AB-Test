@@ -194,6 +194,46 @@ function showStudio() {
   if (!new URLSearchParams(location.search).has('case')) history.replaceState(null, '', '#studio');
 }
 
+function decideComparison(lower, upper, ready, isEbook = false) {
+  let decision;
+  let reason;
+  decision = '판단 보류';
+  if (!ready) {
+    reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
+  } else if (lower <= 0 && upper >= 0) {
+    reason = isEbook
+      ? '시승 완료율 차이의 95% 신뢰구간에 0이 포함됩니다. 이 집계로 B안의 완료율 우위를 확정하기 어렵습니다.'
+      : '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
+  } else {
+    decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
+    reason = isEbook
+      ? '시승 완료율 차이의 95% 신뢰구간 전체가 0보다 ' + (lower > 0 ? '높습니다. 이 가상 집계에서는 B안 완료율이 더 높습니다.' : '낮습니다. 이 가상 집계에서는 A안 완료율이 더 높습니다.')
+      : '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
+  }
+  return {decision, reason};
+}
+
+function summarizeRecord(record) {
+  const counts = record.counts;
+  const values = counts?.values || {};
+  const rates = ['A', 'B'].map(lane => {
+    const total = values['total'+lane], hits = values['hits'+lane];
+    const valid = [total,hits].every(n => n != null && String(n).trim() && Number.isSafeInteger(Number(n))) &&
+      Number(total)>0 && Number(hits)>=0 && Number(hits)<=Number(total);
+    return lane+'안 '+(valid ? (100*Number(hits)/Number(total)).toFixed(2)+'%' : '—');
+  }).join('　/　');
+  let verdict;
+  if (!record.demo && ['sample','sampleEdited'].includes(counts?.source)) {
+    verdict = {decision:'결과 대기', reason:'이전 가상 집계입니다. 내 캠페인 집계를 입력해 주세요.'};
+  } else if (!hasGroupCounts(record)) {
+    verdict = {decision:'결과 대기', reason:'두 안의 배정 인원과 목표 달성 인원을 확인해 주세요.'};
+  } else {
+    const {lower, upper} = compareRates(...countNames.map(name => Number(values[name])));
+    verdict = decideComparison(lower, upper, counts.complete === true);
+  }
+  return {rates, ...verdict};
+}
+
 function hasGroupCounts(record) {
   const values = record.counts?.values;
   return ['A', 'B'].every(lane => {
@@ -216,9 +256,14 @@ function renderDashboard() {
     button.type = 'button';
     const title = document.createElement('strong');
     title.textContent = record.demo ? '정기점검 예약 예시' : record.inputs.situation;
-    const detail = document.createElement('span');
-    detail.textContent = hasGroupCounts(record) ? '집계 입력 완료' : '집계 입력 중';
-    button.append(title, detail);
+    const summary = summarizeRecord(record);
+    const rates = document.createElement('span');
+    rates.textContent = '전환율　' + summary.rates;
+    const verdict = document.createElement('b');
+    verdict.textContent = summary.decision;
+    const reason = document.createElement('small');
+    reason.textContent = summary.reason;
+    button.append(title, verdict, rates, reason);
     button.addEventListener('click', () => openRecord(record));
     row.append(button);
     return row;
@@ -471,19 +516,7 @@ function renderVerdict(save = false) {
     const rate = value => (100 * value).toFixed(2) + '%';
     evidence = 'A안 ' + rate(rateA) + ' · B안 ' + rate(rateB) +
       ' · 차이(B−A) ' + points(diff) + ' · 95% 신뢰구간 ' + points(lower) + ' ~ ' + points(upper);
-    decision = '판단 보류';
-    if (!complete.checked && countSource !== 'ebook' && countSource !== 'ebookScenario') {
-      reason = '무작위 배정, 사전 표본 수 도달, 관측 완료가 확인되면 승자를 판정할 수 있습니다.';
-    } else if (lower <= 0 && upper >= 0) {
-      reason = ebookCaseActive
-        ? '시승 완료율 차이의 95% 신뢰구간에 0이 포함됩니다. 이 집계로 B안의 완료율 우위를 확정하기 어렵습니다.'
-        : '차이의 신뢰구간에 0이 포함됩니다. 현재 집계로 어느 안이 더 높은지 확정하기 어렵습니다.';
-    } else {
-      decision = (lower > 0 ? 'B안' : 'A안') + ' 승자';
-      reason = ebookCaseActive
-        ? '시승 완료율 차이의 95% 신뢰구간 전체가 0보다 ' + (lower > 0 ? '높습니다. 이 가상 집계에서는 B안 완료율이 더 높습니다.' : '낮습니다. 이 가상 집계에서는 A안 완료율이 더 높습니다.')
-        : '목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.';
-    }
+    ({decision, reason} = decideComparison(lower, upper, complete.checked || ebookCaseActive, ebookCaseActive));
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
   }
