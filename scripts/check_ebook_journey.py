@@ -17,6 +17,7 @@ def open_case(page, live):
         page.goto(LOCAL + "?case=test-drive-ebook-7")
         return
     assert page.goto(GITHUB, wait_until="domcontentloaded").ok
+    expect(page.get_by_text("철회 20명은 이 시승 사례에서만 나온 경계입니다.", exact=True)).to_be_visible()
     page.get_by_role("link", name="전자책 7장 도표에서 시작", exact=True).tap()
     expect(page).to_have_url(EBOOK)
     expect(page.locator(".comparison-withdrawal")).to_contain_text("20명일 때 +0.201%p")
