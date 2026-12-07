@@ -14,7 +14,7 @@ DEFAULT_WITHDRAWALS = (19, 20)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--intervals", action="store_true", help="입력 기준에서 확대 경계를 찾아 인접 인원의 전체 95% 구간과 판정 이유를 표시합니다.")
+    parser.add_argument("--intervals", action="store_true", help="입력 기준에서 확대 경계를 찾아 인접 인원의 전체 95%% 구간과 판정 이유를 표시합니다.")
     modes.add_argument("--compare", action="store_true", help="기본 기준과 각 폭을 하나씩 또는 함께 바꾼 네 기준을 비교합니다.")
     modes.add_argument("--find", action="store_true", help="원자료의 가능 인원을 순회해 판정 경계를 찾습니다.")
     parser.add_argument("--completed", type=int, nargs="+", help="가정할 B안 시승 완료 고객 수")
@@ -24,7 +24,9 @@ def main():
     parser.add_argument("--max-withdrawal-pp", type=float, default=None,
                         help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2, --compare의 변경값 0.1)")
     args = parser.parse_args()
-    if args.intervals:
+    if args.find and args.intervals:
+        parser.error("--intervals와 함께 네 기준을 보려면 --compare를 사용하세요.")
+    if args.intervals and not args.compare:
         if args.min_improvement_pp is None:
             args.min_improvement_pp = 0.8
         if args.max_withdrawal_pp is None:
@@ -51,6 +53,11 @@ def main():
             ])
         elif (minimum, maximum) != (MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE):
             scenarios.append(("입력 기준", minimum, maximum))
+        if args.intervals:
+            for label, improvement, withdrawal in scenarios:
+                print(f"\n{label} (최소 개선폭 {100*improvement:g}%p, 철회 허용폭 {100*withdrawal:g}%p)")
+                print(neighbor_table(a, b, improvement, withdrawal))
+            return
         print("| 기준 | 최소 개선폭(%p) | 철회 허용폭(%p) | B안 우세 최소 완료 | 확대 검토 최소 완료 | 최대 철회 |")
         print("| --- | ---: | ---: | ---: | ---: | ---: |")
         for label, improvement, withdrawal in scenarios:
@@ -58,26 +65,30 @@ def main():
             cells = [f"{n}명" if n is not None else "조건 충족 인원 없음" for n in limits]
             print(f"| {label} | {100*improvement:g} | {100*withdrawal:g} | " + " | ".join(cells) + " |")
         return
-    if args.intervals and (args.completed is None or args.withdrawals is None):
-        _, first_completion, last_withdrawal = find_boundaries(a, b, minimum, maximum)
-        if first_completion is None or last_withdrawal is None:
-            print("입력한 두 기준을 만족하는 확대 검토 경계가 없습니다.")
-            return
-        if args.completed is None:
-            args.completed = range(max(0, first_completion - 1), first_completion + 1)
-        if args.withdrawals is None:
-            args.withdrawals = range(last_withdrawal, min(b["assigned"], last_withdrawal + 1) + 1)
-    args.completed = args.completed or DEFAULT_COMPLETIONS
-    args.withdrawals = args.withdrawals or DEFAULT_WITHDRAWALS
-    if any(not 0 <= n <= b["booked"] for n in args.completed):
+    if any(not 0 <= n <= b["booked"] for n in (args.completed or ())):
         parser.error(f"완료 인원은 0명에서 기존 예약 고객 {b['booked']}명 사이여야 합니다.")
-    if any(not 0 <= n <= b["assigned"] for n in args.withdrawals):
+    if any(not 0 <= n <= b["assigned"] for n in (args.withdrawals or ())):
         parser.error(f"철회 인원은 0명에서 배정 고객 {b['assigned']}명 사이여야 합니다.")
 
     print(f"합성 원자료의 B안은 완료 {b['completed']}명, 철회 {b['opted_out']}명입니다.")
     print(f"가상 실습 기준(B−A): 완료율 차이 하한 > +{args.min_improvement_pp:g}%p, 철회율 차이 상한 ≤ +{args.max_withdrawal_pp:g}%p")
-    table = interval_table if args.intervals else boundary_table
-    print(table(a, b, args.completed, args.withdrawals, minimum, maximum))
+    if args.intervals:
+        print(neighbor_table(a, b, minimum, maximum, args.completed, args.withdrawals))
+    else:
+        print(boundary_table(a, b, args.completed or DEFAULT_COMPLETIONS,
+                             args.withdrawals or DEFAULT_WITHDRAWALS, minimum, maximum))
+
+
+def neighbor_table(a, b, minimum, maximum, completed=None, withdrawals=None):
+    if completed is None or withdrawals is None:
+        _, first_completion, last_withdrawal = find_boundaries(a, b, minimum, maximum)
+        if first_completion is None or last_withdrawal is None:
+            return "입력한 두 기준을 만족하는 확대 검토 경계가 없습니다."
+        if completed is None:
+            completed = range(max(0, first_completion - 1), first_completion + 1)
+        if withdrawals is None:
+            withdrawals = range(last_withdrawal, min(b["assigned"], last_withdrawal + 1) + 1)
+    return interval_table(a, b, completed, withdrawals, minimum, maximum)
 
 
 def interval_table(a, b, completions, withdrawals, minimum, maximum):
