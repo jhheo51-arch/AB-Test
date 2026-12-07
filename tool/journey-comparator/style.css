@@ -518,3 +518,22 @@ body:has(#dashboard:not([hidden])) {background:white}
  #dashboard #dash-bars p {display:flex}
  #home-example #dash-bars {grid-template-columns:1fr}
 }
+
+/* Brand color and visibly grouped decision areas. */
+.brand-color-filter {position:absolute;pointer-events:none}
+.site-brand img {filter:url(#brand-blue)}
+#dashboard:not(.history-view):not([hidden]) {gap:20px}
+#dashboard .home-panel,#dashboard:not(.history-view) .decision-card {
+ padding:clamp(20px,2.2vw,32px);border:1px solid #d6e1ed;border-radius:14px;
+}
+#dashboard .home-panel {background:#f6f9fc}
+#dashboard:not(.history-view) .decision-card {background:#004587;border-color:#004587}
+#dashboard .winner-panel,#dashboard #decision-overview {border:1px solid #d6e1ed}
+#dashboard .home-panel h2 {padding-bottom:12px;border-bottom:1px solid #d6e1ed}
+#dashboard #decision-heading,#dashboard #winner-heading {margin-bottom:12px}
+#dashboard #home-statuses a {background:transparent}
+.rollout-ring #home-total {background:#f6f9fc}
+@media(max-width:790px){
+ #dashboard .home-panel,#dashboard:not(.history-view) .decision-card,#dashboard #decision-overview {padding:20px}
+ #dashboard:not(.history-view):not([hidden]) {gap:14px}
+}
