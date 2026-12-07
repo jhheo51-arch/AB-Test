@@ -1,5 +1,6 @@
 """전자책 35쪽의 가상 B안 인원으로 확대 조건을 실습합니다."""
 import argparse
+import csv
 from pathlib import Path
 
 from verify_stats import customer_counts, difference_interval
@@ -23,7 +24,10 @@ def main():
                         help="완료율 차이의 최소 개선폭(퍼센트포인트, 기본 0.5, --compare의 변경값 1.0)")
     parser.add_argument("--max-withdrawal-pp", type=float, default=None,
                         help="철회율 차이의 허용 상한(퍼센트포인트, 기본 0.2, --compare의 변경값 0.1)")
+    parser.add_argument("--csv", type=Path, metavar="FILE", help="네 기준의 구간 비교표를 새 CSV 파일에 저장합니다.")
     args = parser.parse_args()
+    if args.csv and not (args.intervals and args.compare):
+        parser.error("--csv는 --intervals --compare와 함께 사용하세요.")
     if args.find and args.intervals:
         parser.error("--intervals와 함께 네 기준을 보려면 --compare를 사용하세요.")
     if args.intervals and not args.compare:
@@ -54,9 +58,22 @@ def main():
         elif (minimum, maximum) != (MIN_IMPROVEMENT, MAX_WITHDRAWAL_INCREASE):
             scenarios.append(("입력 기준", minimum, maximum))
         if args.intervals:
+            export_rows = []
             for label, improvement, withdrawal in scenarios:
                 print(f"\n{label} (최소 개선폭 {100*improvement:g}%p, 철회 허용폭 {100*withdrawal:g}%p)")
-                print(neighbor_table(a, b, improvement, withdrawal))
+                rows = neighbor_rows(a, b, improvement, withdrawal)
+                print(render_intervals(rows))
+                for row in rows:
+                    export_rows.append((label, f"{100*improvement:g}", f"{100*withdrawal:g}", *row))
+            if args.csv:
+                try:
+                    with args.csv.open("x", encoding="utf-8-sig", newline="") as output:
+                        writer = csv.writer(output)
+                        writer.writerow(("기준", "최소 개선폭(%p)", "철회 허용폭(%p)", *INTERVAL_COLUMNS))
+                        writer.writerows(export_rows)
+                except OSError as error:
+                    parser.error(f"CSV 저장 실패: {error}")
+                print(f"CSV 저장 완료: {args.csv} ({len(export_rows)}행)")
             return
         print("| 기준 | 최소 개선폭(%p) | 철회 허용폭(%p) | B안 우세 최소 완료 | 확대 검토 최소 완료 | 최대 철회 |")
         print("| --- | ---: | ---: | ---: | ---: | ---: |")
@@ -73,27 +90,26 @@ def main():
     print(f"합성 원자료의 B안은 완료 {b['completed']}명, 철회 {b['opted_out']}명입니다.")
     print(f"가상 실습 기준(B−A): 완료율 차이 하한 > +{args.min_improvement_pp:g}%p, 철회율 차이 상한 ≤ +{args.max_withdrawal_pp:g}%p")
     if args.intervals:
-        print(neighbor_table(a, b, minimum, maximum, args.completed, args.withdrawals))
+        print(render_intervals(neighbor_rows(a, b, minimum, maximum, args.completed, args.withdrawals)))
     else:
         print(boundary_table(a, b, args.completed or DEFAULT_COMPLETIONS,
                              args.withdrawals or DEFAULT_WITHDRAWALS, minimum, maximum))
 
 
-def neighbor_table(a, b, minimum, maximum, completed=None, withdrawals=None):
+def neighbor_rows(a, b, minimum, maximum, completed=None, withdrawals=None):
     if completed is None or withdrawals is None:
         _, first_completion, last_withdrawal = find_boundaries(a, b, minimum, maximum)
         if first_completion is None or last_withdrawal is None:
-            return "입력한 두 기준을 만족하는 확대 검토 경계가 없습니다."
+            return []
         if completed is None:
             completed = range(max(0, first_completion - 1), first_completion + 1)
         if withdrawals is None:
             withdrawals = range(last_withdrawal, min(b["assigned"], last_withdrawal + 1) + 1)
-    return interval_table(a, b, completed, withdrawals, minimum, maximum)
+    return interval_rows(a, b, completed, withdrawals, minimum, maximum)
 
 
-def interval_table(a, b, completions, withdrawals, minimum, maximum):
-    rows = ["| B안 완료 | B안 철회 | 완료율 차이 95% 구간(%p) | 철회율 차이 95% 구간(%p) | 판정 | 이유 |",
-            "| ---: | ---: | --- | --- | --- | --- |"]
+def interval_rows(a, b, completions, withdrawals, minimum, maximum):
+    rows = []
     for completed in completions:
         _, low, high = difference_interval(a["completed"], completed, a["assigned"], b["assigned"])
         for withdrawn in withdrawals:
@@ -105,9 +121,19 @@ def interval_table(a, b, completions, withdrawals, minimum, maximum):
                 reasons.append("철회율 상한이 허용폭 초과")
             verdict = "확대 보류" if reasons else "확대 검토"
             reason = ", ".join(reasons) or "두 기준 충족"
-            rows.append(f"| {completed}명 | {withdrawn}명 | {100*low:+.3f} ~ {100*high:+.3f} | "
-                        f"{100*low_w:+.3f} ~ {100*high_w:+.3f} | {verdict} | {reason} |")
-    return "\n".join(rows)
+            rows.append((f"{completed}명", f"{withdrawn}명", f"{100*low:+.3f} ~ {100*high:+.3f}",
+                         f"{100*low_w:+.3f} ~ {100*high_w:+.3f}", verdict, reason))
+    return rows
+
+
+INTERVAL_COLUMNS = ("B안 완료", "B안 철회", "완료율 차이 95% 구간(%p)", "철회율 차이 95% 구간(%p)", "판정", "이유")
+
+
+def render_intervals(rows):
+    if not rows:
+        return "입력한 두 기준을 만족하는 확대 검토 경계가 없습니다."
+    table = [INTERVAL_COLUMNS, ("---:", "---:", "---", "---", "---", "---"), *rows]
+    return "\n".join("| " + " | ".join(row) + " |" for row in table)
 
 
 def find_boundaries(a, b, minimum, maximum):
