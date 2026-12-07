@@ -575,3 +575,22 @@ body:has(#dashboard:not([hidden])) {background:white}
  .brief-final strong[data-passed=true] {color:#18603e}
  .brief-final p {margin-top:4px}
 }
+
+/* One navigation model across home, design and saved experiments. */
+.shell {display:block;min-height:0;background:white}
+.shell > .rail {display:none}
+#dashboard-back {display:none}
+.content > .bar:empty {display:none}
+#home-reasons div {grid-template-columns: minmax(6.5em,auto) minmax(0,1fr)}
+#home-reasons dt {word-break:keep-all}
+#next-task-context {color:var(--muted);font-size:.9rem;margin:0 0 8px}
+#next-tasks {list-style:none;padding:0;margin:0}
+#next-tasks li {padding:10px 0;border-bottom:1px solid var(--line)}
+#next-tasks li:last-child {border:0}
+#next-tasks a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--accent);text-underline-offset:4px}
+#next-tasks p {font-size:.9rem;line-height:1.6;color:var(--muted)}
+@media(max-width:790px){
+ .site-nav {gap:8px;flex-wrap:wrap}
+ .site-nav a {font-size:.87rem}
+ #home-reasons div {grid-template-columns:1fr;gap:3px;padding-block:9px}
+}

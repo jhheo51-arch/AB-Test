@@ -93,8 +93,8 @@ function fillCounts(values, source) {
 }
 
 function openEbookCase() {
-  showStudio();
   setEbookCase(true);
+  showStudio();
   activeRecord = null;
   demo = false;
   step = 0;
@@ -197,7 +197,8 @@ function showStudio() {
   el('studio').hidden = false;
   el('dashboard-back').hidden = false;
   el('dashboard').hidden = true;
-  if (!new URLSearchParams(location.search).has('case')) history.replaceState(null, '', '#studio');
+  if (!ebookCaseActive) history.replaceState(null, '', './#studio');
+  setCurrentNavigation(ebookCaseActive ? 'rail-case' : 'rail-design');
 }
 
 function decideComparison({lower, upper, diff}, ready, metric) {
@@ -356,6 +357,60 @@ const rolloutStatuses = [
   ['확대 검토 가능', '확대 검토 가능']
 ];
 
+function setCurrentNavigation(id) {
+  for (const link of document.querySelectorAll('.site-nav a')) {
+    link.removeAttribute('aria-current');
+  }
+  el(id).setAttribute('aria-current', 'page');
+}
+
+function recordTasks(record, comparison, values) {
+  const tasks = [];
+  if (!Number.isFinite(comparison.expansionLower)) {
+    tasks.push({label:'집계 입력하기', detail:'캠페인 배정 기록과 예약 또는 전환 기록에서 A/B별 배정 인원과 달성 인원을 가져오세요.', target:'counts'});
+  }
+  if (['sampleSize','minLift','maxOptOut'].some(key => !Number.isFinite(record.criteria?.[key]))) {
+    tasks.push({label:'사전 기준 확인하기', detail:'실험 전에 정한 표본 수, 최소 개선폭과 철회율 허용 상한을 기록하세요.', target:'criteria'});
+  }
+  if (Number.isFinite(comparison.expansionLower)) {
+    if (record.counts?.complete !== true) {
+      tasks.push({label:'실험 완료 조건 확인하기', detail:'무작위 배정, 사전 표본 수 도달과 마지막 고객의 관측 완료를 확인하세요.', target:'ready'});
+    }
+    if (['withdrawA','withdrawB'].some(key => !String(values[key]).trim() || !Number.isSafeInteger(Number(values[key])) || Number(values[key]) < 0 || Number(values[key]) > Number(values[key === 'withdrawA' ? 'totalA' : 'totalB']))) {
+      tasks.push({label:'수신 철회 집계 확인하기', detail:'각 안의 수신 철회 인원을 입력하세요. 철회가 없으면 0을 입력합니다.', target:'withdrawal'});
+    }
+  }
+  if (provenanceFields.some(field => !record.provenance?.[field.name]?.trim())) {
+    tasks.push({label:'집계 출처 기록하기', detail:'원본 자료 위치, 집계 기간과 추출 담당자를 남기세요.', target:'source'});
+  }
+  if (!tasks.length) tasks.push({label:'판정 근거 검토하기', detail:'확대 판단과 입력값을 확인하고 실험 계획서를 내려받으세요.', target:'result'});
+  return tasks;
+}
+
+function focusRecordSection(target) {
+  const selectors = {counts:'#total-a', criteria:'#criteria-form input', ready:'#counts-ready', withdrawal:'#withdraw-a', source:'#provenance input', result:'#verdict'};
+  const field = document.querySelector(selectors[target]);
+  if (!field) return;
+  for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === 'DETAILS') parent.open = true;
+  }
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'center'});
+}
+
+function recordTaskLink(record, task) {
+  const link = document.createElement('a');
+  link.href = './?focus=' + task.target + '#studio/' + encodeURIComponent(record.id);
+  link.textContent = task.label;
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openRecord(record);
+    focusRecordSection(task.target);
+  };
+  return link;
+}
+
 function renderDecisionOverview() {
   const recent = records[0];
   el('home-total').textContent = '저장한 실험 ' + records.length + '개';
@@ -379,18 +434,29 @@ function renderDecisionOverview() {
     return link;
   }));
   el('home-total').parentElement.style.background = rows.length ? 'conic-gradient(' + segments.join(',') + ')' : '#e1e7ee';
-  const decisions = Array.from(decisionSelect.options, option => option.value).filter(Boolean);
-  el('decision-breakdown').replaceChildren(...decisions.map(name => {
+  const tasksElement = el('next-tasks');
+  tasksElement.replaceChildren();
+  if (!recent) {
+    el('next-task-context').textContent = '처음이라면 가상 시승 사례로 시작하세요.';
+    const row = document.createElement('li');
     const link = document.createElement('a');
-    link.href = '?' + new URLSearchParams({view:'history', decision:name});
-    const count = document.createElement('b');
-    count.textContent = rows.filter(row => row.dataset.decision === name).length + '건';
-    link.append(name, count);
-    return link;
-  }));
-  if (!recent) return;
+    link.href = '?case=test-drive-ebook-7';
+    link.textContent = '시승 사례로 체험하기';
+    row.append(link);
+    tasksElement.append(row);
+    return;
+  }
   const {rates, decision, rollout} = summarizeRecord(recent);
-  const {comparison} = evaluateRecord(recent);
+  const {comparison, values} = evaluateRecord(recent);
+  const tasks = recordTasks(recent, comparison, values);
+  el('next-task-context').textContent = '최근 실험에 필요한 작업입니다.';
+  for (const task of tasks) {
+    const row = document.createElement('li');
+    const description = document.createElement('p');
+    description.textContent = task.detail;
+    row.append(recordTaskLink(recent, task), description);
+    tasksElement.append(row);
+  }
   const minLift = recent.criteria?.minLift;
   const benefits = Number.isFinite(comparison.expansionLower) && Number.isFinite(minLift)
     ? '신뢰구간 하한 ' + signedPoints(comparison.expansionLower) + ' / 기준 ' + minLift + '%p'
@@ -400,7 +466,7 @@ function renderDecisionOverview() {
   el('case-intro').hidden = true;
   el('evidence-heading').textContent = '최근 실험의 판정 근거';
   el('home-context').textContent = '최근 실험 | ' + experimentName(recent);
-  el('home-verdict').textContent = decision + ' · ' + rollout[0];
+  el('home-verdict').textContent = Number.isFinite(comparison.expansionLower) ? decision + ' / ' + rollout[0] : '집계를 입력하면 판정할 수 있습니다.';
   const reasons = el('home-reasons');
   reasons.hidden = false;
   reasons.replaceChildren(...[['전환율', rates], ['최소 개선폭', benefits], [guard ? '수신 철회' : '확대 판단 근거', guard ? guard.slice('수신 철회 '.length) : rollout[1]]].map(([label, text]) => {
@@ -412,14 +478,12 @@ function renderDecisionOverview() {
     row.append(term, value);
     return row;
   }));
-  const next = el('home-next');
-  next.href = './#studio/' + encodeURIComponent(recent.id);
-  next.textContent = '이어서 보기';
-  next.onclick = event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    openRecord(recent);
-  };
+  const nextTask = !Number.isFinite(comparison.expansionLower) ? tasks[0] : {label:'결과 이어서 보기', target:'result'};
+  const next = recordTaskLink(recent, nextTask);
+  next.id = 'home-next';
+  next.className = 'home-action';
+  el('home-next').replaceWith(next);
+
 }
 
 function renderDashboard() {
@@ -1073,16 +1137,25 @@ if (matchMedia('(max-width: 790px)').matches) sidebar.open = false;
 renderHistory();
 renderCaseChart();
 const historyView = new URLSearchParams(location.search).get('view') === 'history';
-el(historyView ? 'rail-records' : 'rail-home').setAttribute('aria-current', 'page');
+setCurrentNavigation(historyView ? 'rail-records' : 'rail-home');
 el('dashboard').classList.toggle('history-view', historyView);
 for (const panel of document.querySelectorAll('.dash-heading,.dash-overview,.home-panel')) panel.hidden = historyView;
 document.querySelector('.dash-bottom').hidden = !historyView;
 if (historyView) el('dashboard').setAttribute('aria-labelledby', 'my-experiments');
+el('rail-design').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  startNewExperiment();
+});
 el('dash-start').addEventListener('click', startNewExperiment);
 if (new URLSearchParams(location.search).get('case') === ebookCase.id) openEbookCase();
 else if (location.hash) {
   const saved = records.find(record => location.hash === '#studio/' + encodeURIComponent(record.id));
-  if (saved) openRecord(saved);
+  if (saved) {
+    const target = new URLSearchParams(location.search).get('focus');
+    openRecord(saved);
+    if (target) focusRecordSection(target);
+  }
   else showStudio();
 }
 
