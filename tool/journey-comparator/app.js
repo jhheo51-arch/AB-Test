@@ -293,6 +293,20 @@ function updateDashboardFilter() {
     el('search-result').textContent += ' 이 브라우저에 검색 조건을 저장할 수 없습니다.';
   }
 }
+const entryUrl = new URL(location.href);
+const requestedRollout = entryUrl.searchParams.get('rollout');
+if (entryUrl.searchParams.get('view') === 'history' && requestedRollout &&
+    Array.from(rolloutSelect.options).some(option => option.value === requestedRollout)) {
+  searchInput.value = '';
+  decisionSelect.value = '';
+  rolloutSelect.value = requestedRollout;
+  updateDashboardFilter();
+  entryUrl.searchParams.delete('rollout');
+  history.replaceState(null, '', entryUrl);
+}
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !el('dashboard').hidden) location.reload();
+});
 searchInput.addEventListener('input', updateDashboardFilter);
 decisionSelect.addEventListener('change', updateDashboardFilter);
 rolloutSelect.addEventListener('change', updateDashboardFilter);
@@ -308,6 +322,15 @@ el('filter-reset').addEventListener('click', () => {
 function renderDecisionOverview() {
   const decisions = [['A안 승자', '#164c85'], ['B안 승자', '#528ad0'], ['판단 보류', '#e8b457'], ['결과 대기', '#b5c2d0']];
   const rows = Array.from(el('dash-list').children);
+  const rolloutLinks = ['확대 검토 가능', '최종 확대 보류', '최종 판단 대기'].map(status => {
+    const link = document.createElement('a');
+    link.href = '?' + new URLSearchParams({view:'history', rollout:status});
+    const count = document.createElement('b');
+    count.textContent = rows.filter(row => row.dataset.rollout === status).length + '건';
+    link.append(status, count);
+    return link;
+  });
+  el('rollout-counts').replaceChildren(...rolloutLinks);
   const segments = [];
   let angle = 0;
   el('decision-count').textContent = rows.length + '개';
