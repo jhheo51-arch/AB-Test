@@ -256,12 +256,21 @@ function filterExperiments() {
   const decision = decisionSelect.value;
   const rollout = rolloutSelect.value;
   const rows = el('dash-list').children;
+  const recoverable = new Map();
   let matches = 0;
   for (const row of rows) {
     const name = row.querySelector('strong').textContent;
     const period = row.querySelector('.record-metadata dd').textContent;
     const matchesText = normalize(name).includes(query) || normalize(period).includes(query);
-    const matched = matchesText && (!decision || row.dataset.decision === decision) && (!rollout || row.dataset.rollout === rollout);
+    const failed = [];
+    if (!matchesText) failed.push(search);
+    if (decision && row.dataset.decision !== decision) failed.push(decisionSelect);
+    if (rollout && row.dataset.rollout !== rollout) failed.push(rolloutSelect);
+    if (failed.length === 1) {
+      const control = failed[0];
+      recoverable.set(control, (recoverable.get(control) || 0) + 1);
+    }
+    const matched = failed.length === 0;
     if (!matched && row.contains(document.activeElement)) search.focus();
     row.hidden = !matched;
     if (matched) matches++;
@@ -274,14 +283,18 @@ function filterExperiments() {
     const label = control === search ? '검색어 ' + value : value;
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label + ' ×';
-    button.setAttribute('aria-label', label + ' 해제');
+    const count = !matches && recoverable.get(control);
+    button.textContent = count ? label + ' 해제하면 ' + count + '건' : label + ' ×';
+    button.setAttribute('aria-label', count ? button.textContent : label + ' 해제');
     button.addEventListener('click', () => {
       control.value = '';
       updateDashboardFilter();
       control.focus();
     });
     chips.push(button);
+  }
+  if (!matches && rows.length && !recoverable.size) {
+    el('search-result').textContent += ' — 조건 하나만 풀어도 결과가 없습니다. 필터 초기화를 눌러 전체 실험을 보세요.';
   }
   el('active-filters').replaceChildren(...chips);
 }
