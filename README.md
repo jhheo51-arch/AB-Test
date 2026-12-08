@@ -14,6 +14,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 | A/B Journey Lab | [실험 대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md), [30개 시나리오 검사](tool/journey-comparator/QA-30.md), [전체 실험 대시보드 검증](tool/journey-comparator/QA-PORTFOLIO-DASHBOARD.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
 | A/B 실험노트 영상 | [제작 안내](video-production/README.md) |
+| 구현 발표 최신본 | [12쪽 발표 PDF](presentation/final-implementation/implementation-talk.pdf), [영상 포함 PowerPoint](presentation/final-implementation/implementation-talk.pptx), [12분 7초 발표 대본](presentation/final-implementation/speaker-script.pdf), [1분 시연 영상](tool/journey-comparator/journey-demo.mp4) |
 
 첫 독자용 본책은 96쪽입니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6개 주제별로 뜻과 시승 사례로 익히고, 주제마다 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 주제별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그 주제의 학습이 완료됩니다. 첫 화면에서 주제별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
 
