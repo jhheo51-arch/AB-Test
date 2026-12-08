@@ -4,11 +4,11 @@
 
 | 자료 | 열기 |
 | --- | --- |
-| 본책 96쪽 | [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/), [PDF 다운로드](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [오프라인 HTML](ebook.html), [원고](ebook.md) |
+| 본책 96쪽 | [두 쪽 펼침 보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader), [PDF 다운로드](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [오프라인 HTML](ebook.html), [원고](ebook.md) |
 | 판단 기록 양식 | [웹 양식](record.html), [PDF](record.pdf), [원고](record.md) |
 | 작성 예시 | [완성 기록](record-example.md) |
 
-첫 독자용 본책은 96쪽입니다. 1~12장은 각각 새 쪽에서 시작합니다. [인쇄용 편집 원본](print.html)에서 본책의 쪽 나누기를 확인할 수 있습니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 날짜별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그날의 학습이 완료됩니다. 첫 화면에서 날짜별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
+첫 독자용 본책은 96쪽입니다. 1~12장은 각각 새 쪽에서 시작합니다. [인쇄용 편집 원본](print.html)에서 본책의 쪽 나누기를 확인할 수 있습니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6개 주제별로 뜻과 시승 사례로 익히고, 주제마다 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 주제별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그 주제의 학습이 완료됩니다. 첫 화면에서 주제별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
 
 ## 시각 편집
 
@@ -18,7 +18,13 @@
 
 **7장 35쪽**의 도표 아래에 통계적 승자, 개선폭 기준과 수신 철회 보호 기준을 각각 설명합니다. B안 완료 364명에서 철회 19명의 95% 신뢰구간 상한은 +0.166%p여서 확대를 검토할 수 있습니다. 철회 20명의 상한은 +0.201%p로 가상 허용 증가폭 +0.2%p를 넘어 최종 확대를 보류합니다. **A/B 고객 여정 비교기 열기** 버튼을 누르면 가상 시승 사례의 A안과 B안, 28일 완료 집계가 자동으로 채워집니다. **완료율 판정하기**로 보류 이유를 확인하고 **전자책 7장 사례로 돌아가기**를 눌러 웹 읽기본의 같은 도표로 돌아갈 수 있습니다.
 
+## 주제별 단어장
+
+대상과 배정, 성과 지표, 통계와 불확실성, 데이터 품질, 적용 범위, 사업 판단 중 필요한 주제를 선택합니다. 각 주제에는 여섯 용어와 여섯 복습 문제가 있습니다. 기존 답안과 채점 기록은 같은 브라우저에서 유지됩니다. 날짜에 따른 학습 순서는 없습니다.
+
 ## 독서 기능
+
+[두 쪽 펼침 보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader)는 최신 96쪽 PDF에서 만든 페이지를 사용합니다. 목차와 35쪽 비교기 링크를 유지하며, 한 쪽 보기와 확대도 선택할 수 있습니다. 텍스트로 읽기를 누르면 기존 웹 본문을 엽니다. 생성 명령은 `python scripts/build_ebook_reader.py <웹_배포_폴더>`입니다.
 
 웹 읽기본 상단에서 목차를 열거나 본문 글자를 크게 조절할 수 있습니다. 그림과 표는 원래 크기를 유지하며 그림 확대 기능으로 확인합니다. 각주는 본문의 주 번호를 눌러 읽고 닫기 또는 Escape로 돌아옵니다. 자바스크립트가 꺼진 환경에서는 기존 본문과 각주가 그대로 보입니다. 읽기 설정은 현재 페이지에서만 적용하며 서버로 전송하지 않습니다.
 

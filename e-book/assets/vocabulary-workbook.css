@@ -37,3 +37,5 @@
   .wb-summary{color:#345b7a;font-weight:650}
   @media(max-width:620px){.wb-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wb .wb-day-card{padding:12px}}
 }
+
+@media screen{.wb-download{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;font-weight:650}.wb-head{flex-wrap:wrap;gap:8px}.wb-head-links{flex-wrap:wrap}.wb-day-card{min-height:128px}}

@@ -6,14 +6,14 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 
 | 작업 | 진입점 |
 | --- | --- |
-| 전자책 최신본 | [안내](e-book/README.md), [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/), [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [원고](e-book/ebook.md) |
+| 전자책 최신본 | [안내](e-book/README.md), [두 쪽 펼침 보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader), [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf), [원고](e-book/ebook.md) |
 | JH Motors 시승 실험 실습팩 | [ZIP 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/jh-motors-test-drive-v13.zip) · [검증한 16행 CSV 바로 받기](https://raw.githubusercontent.com/jhheo51-arch/AB-Test/main/practice/JH-Motors-intervals-0.8-0.15-v13.csv) · 전자책 35쪽의 합성 고객 6,555명으로 배정 후 28일 시승 완료율, 예약률과 수신 철회율을 검산합니다. 고객별 CSV, SQLite, 열 설명서, 검산표와 SQL을 담았습니다. 압축을 풀고 `python verify_stats.py`를 실행하면 세 지표의 B−A 차이, 95% 신뢰구간과 양측 p값을 전자책 35쪽과 대조합니다. `python practice_boundary.py --intervals --compare`로 네 기준의 경계 전후 조합, 전체 95% 구간과 판정 이유를 한 번에 확인합니다. 같은 명령에 `--csv intervals.csv`를 추가하면 화면의 각 행을 기준과 함께 새 CSV 파일로 저장합니다. `python practice_boundary.py --intervals --min-improvement-pp 1 --max-withdrawal-pp 0.1`은 기준만으로 최소 완료 인원과 최대 철회 인원을 찾습니다. 최소 완료 직전과 최대 철회 직후도 조합해 B−A 전체 95% 신뢰구간과 확대 판정 이유를 보여줍니다. `--intervals`만 실행하면 0.8%p와 0.15%p를 적용합니다. `python practice_boundary.py --compare`를 실행하면 전자책 기본값(0.5%p, 0.2%p)과 최소 개선폭만 1%p, 철회 허용폭만 0.1%p, 둘 다 변경한 경우의 경계를 한 표로 확인합니다. 인원을 지정하지 않고 `python practice_boundary.py --find`를 실행하면 B안 예약 고객 수 범위에서 우세와 확대 검토에 필요한 최소 완료 인원을 찾고, 배정 고객 수 범위에서 허용되는 최대 철회 인원을 찾습니다. `python practice_boundary.py --find --min-improvement-pp 1 --max-withdrawal-pp 0.1`을 실행하면 기본 기준과 입력 기준을 한 표로 비교합니다. 두 숫자의 단위는 퍼센트포인트(%p)입니다. 압축 안의 **확대판정표.md**에서 완료 346·347·363·364명과 철회 19·20명의 여덟 조합을 확인하세요. `python practice_boundary.py`로 같은 표를 다시 계산할 수 있습니다. |
 | 판단 기록 | [웹 양식](e-book/record.html), [작성 예시](e-book/record-example.md) |
 | A/B Journey Lab | [실험 대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/), [사용법과 실제 검증](tool/journey-comparator/README.md), [30개 시나리오 검사](tool/journey-comparator/QA-30.md), [전체 실험 대시보드 검증](tool/journey-comparator/QA-PORTFOLIO-DASHBOARD.md) |
 | CRM A/B 테스트 도구 | [공유 보고서 예시](tool/app/examples/ROUTINE_SERVICE_ROLLOUT_REPORT.md), [현재 앱](tool/app/README.md), [최신 다운로드](tool/downloads/README.md), [시연 영상](tool/app/help/walkthrough.mp4), [제품 합의](tool/prd/README.md), [남은 과제](tool/ROADMAP.md) |
 | A/B 실험노트 영상 | [제작 안내](video-production/README.md) |
 
-첫 독자용 본책은 96쪽입니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6일 동안 뜻과 시승 사례로 익히고, 하루 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 날짜별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그날의 학습이 완료됩니다. 첫 화면에서 날짜별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
+첫 독자용 본책은 96쪽입니다. 35쪽의 시승 사례와 85~86쪽의 핵심 개념을 함께 읽으세요. [별책 《캠페인 실험 단어장》 PDF 받기](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/vocabulary.pdf)에서 36개 용어를 6개 주제별로 뜻과 시승 사례로 익히고, 주제마다 여섯 문제를 푼 뒤 20쪽에서 정답을 확인할 수 있습니다. [단어장 웹에서 읽기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/vocabulary.html)에서는 주제별로 답을 입력하고 채점합니다. 여섯 문제를 채점하면 그 주제의 학습이 완료됩니다. 첫 화면에서 주제별 진행 상태를 확인하세요. 입력 중인 답과 채점 결과는 같은 브라우저에 저장됩니다. [웹 전체 용어 해설](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#_10)에서는 용어별 상세 설명을 계속 제공합니다.
 
 ## 실험 선택 삭제와 삭제 전 백업
 
@@ -57,7 +57,7 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 
 TRI-V는 저자가 기존 통계 원칙과 실무 판단을 연결하기 위해 제안한 프레임워크이며, 새로운 통계 검정법이나 현장 성과가 입증된 이론이라는 뜻은 아닙니다. 판단 기록 양식과 작성 예시도 함께 제공합니다.
 
-[전자책 안내](e-book/README.md) · [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/) / [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
+[전자책 안내](e-book/README.md) · [두 쪽 펼침 보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader) / [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf) · [판단 기록 양식](e-book/record.html) · [작성 예시](e-book/record-example.md)
 
 #### 전자책 7장 시승 사례 체험
 
@@ -152,7 +152,7 @@ CSV나 표를 가지고 있지만 열 연결, 통계 결과 해석, 판단 기�
 
 ## 처음 방문하셨나요?
 
-- **책 읽기**는 [웹 미리보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/)에서 시작합니다. [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf)로 저장할 수 있습니다. 오프라인 HTML은 [읽기본 파일](e-book/ebook.html)과 e-book/assets 폴더를 같은 위치에 둡니다.
+- **책 읽기**는 [두 쪽 펼침 보기](https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader)에서 시작합니다. [PDF 다운로드 (96쪽)](https://github.com/jhheo51-arch/AB-Test/raw/refs/heads/main/e-book/ebook.pdf)로 저장할 수 있습니다. 오프라인 HTML은 [읽기본 파일](e-book/ebook.html)과 e-book/assets 폴더를 같은 위치에 둡니다.
 - **웹에서 고객 여정 비교하기:** [공개 미리보기](https://ab-journey-preview.jhheo5163.workers.dev/)를 열고 **새 실험 설계**에서 **정기점검 예시로 시작**을 누르세요.
 - **도구 사용하기:** [새 실행 ZIP](https://github.com/jhheo51-arch/AB-Test/releases/download/tool-ai-20261202-v3.1/AB_Test_Workspace.zip)을 내려받아 압축을 풀고 `launch.cmd`를 실행하세요. Windows와 Python 3가 필요합니다. 실행 창에 표시된 로컬 주소를 Chrome/Edge에서 엽니다. [실행 안내](tool/app/README.md)
 - **사용법 보기:** [시연 영상 MP4](tool/app/help/walkthrough.mp4)를 내려받거나, 실행한 앱의 **시연 영상 보기**를 누르세요. GitHub에서 바로 재생되지 않으면 파일 페이지의 다운로드 버튼을 이용하세요.

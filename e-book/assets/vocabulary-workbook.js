@@ -66,12 +66,12 @@
   document.documentElement.classList.add('workbook-enabled');
   const head=element('header','wb-head');
   const brand=element('strong','','캠페인 실험 단어장');
-  const home=element('a','','전자책');home.href='./';
-  const overviewLink=element('a','','학습 현황');overviewLink.href='#progress';
+  const home=element('a','','전자책');home.href='reader';
+  const overviewLink=element('a','','주제 목록');overviewLink.href='#progress';
   const headLinks=element('div','wb-head-links');headLinks.append(overviewLink,home);head.append(brand,headLinks);
   const box=element('div','wb-day');
-  const select=element('select');select.setAttribute('aria-label','학습할 날짜');
-  days.forEach((d,i)=>select.add(new Option('DAY '+String(i+1).padStart(2,'0')+ ' / 06',String(i))));
+  const select=element('select');select.setAttribute('aria-label','학습할 주제');
+  days.forEach((d,i)=>select.add(new Option(String(i+1).padStart(2,'0')+' '+d.title,String(i))));
   const title=element('h1');
   const nav=element('nav','wb-nav');nav.setAttribute('aria-label','학습 방식');
   const body=element('div','wb-body');body.tabIndex=-1;
@@ -83,9 +83,9 @@
     if (location.hash===hash) readRoute(); else location.hash=hash;
   }
   function showOverview() {
-    const heading=element('h1','','6일 학습 현황');
+    const heading=element('h1','','필요한 주제부터 읽어보세요');
     const complete=days.filter((_,i)=>stateFor(i).phase==='result').length;
-    const summary=element('p','wb-summary','완료 '+complete+' / 6일');
+    const summary=element('p','wb-summary','36개 용어 / 6개 주제 / 학습 완료 '+complete+'개');
     const list=element('div','wb-days');
     days.forEach((lesson,i)=>{
       const s=stateFor(i);
@@ -103,11 +103,13 @@
         go(i,graded||filled?'quiz':'study');
       },'wb-day-card');
       card.dataset.status=kind;
-      card.append(element('small','','DAY '+String(i+1).padStart(2,'0')),
+      card.append(element('small','','주제 '+String(i+1).padStart(2,'0')+' / 6개 용어'),
         element('strong','',lesson.title),element('span','wb-day-status',status));
       list.append(card);
     });
-    body.replaceChildren(heading,summary,list);
+    const intro=element('p','wb-help','정해진 날짜 없이 필요한 개념을 찾아보세요. 각 주제는 뜻, 시승 사례, 여섯 문제로 구성됩니다.');
+    const pdf=element('a','wb-download','20쪽 PDF 받기');pdf.href='/downloads/campaign-vocabulary.pdf';pdf.download='campaign-vocabulary.pdf';
+    body.replaceChildren(heading,intro,summary,list,pdf);
   }
   function readRoute() {
     const route=/^#(quiz|day)([1-6])b?$/.exec(location.hash);
@@ -139,12 +141,12 @@
       const score=element('div','wb-score');score.setAttribute('role','status');
       score.append(element('h2','','6문제 중 '+s.solved.filter(Boolean).length+'개 정답'));
       body.append(score);
-      if(day<5)body.append(button('다음 날 단어 학습',()=>go(day+1,'study'),'wb-primary'));
-      else body.append(button('학습 현황 보기',()=>{location.hash='progress';},'wb-primary'));
+      if(day<5)body.append(button('다음 주제 살펴보기',()=>go(day+1,'study'),'wb-primary'));
+      else body.append(button('주제 목록 보기',()=>{location.hash='progress';},'wb-primary'));
       return;
     }
     const form=element('form','wb-form');
-    form.append(element('h2','','오늘의 여섯 문제'),
+    form.append(element('h2','','이 주제의 여섯 문제'),
       element('p','wb-help','시승 사례에서 떠오르는 용어를 입력하세요. 제시된 약어도 사용할 수 있습니다.'));
     for(const i of items.keys()) {
       const label=element('label','wb-question');
