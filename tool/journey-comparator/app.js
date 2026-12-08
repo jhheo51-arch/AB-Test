@@ -458,12 +458,33 @@ function readiness(record) {
     {name:'자료 출처',ok:provenanceFields.every(field=>record.provenance?.[field.name]?.trim()),target:'source'}
   ];
 }
-function showDashboardDetail(title,nodes) {
+const readyViewKey=HISTORY_KEY+'.ready-view.v1';
+let readyView={status:'',reason:'',open:false};
+try {
+  const saved=JSON.parse(localStorage.getItem(readyViewKey));
+  if(saved&&['','확대 검토 가능','최종 확대 보류','최종 판단 대기'].includes(saved.status)&&['','benefit','withdrawal','both','other'].includes(saved.reason)){
+    readyView={status:saved.status,reason:saved.status==='최종 확대 보류'?saved.reason:'',open:saved.open===true};
+  }
+} catch { /* Invalid saved filters must not affect experiment records. */ }
+function saveReadyView(changes){
+  readyView={...readyView,...changes};
+  try {localStorage.setItem(readyViewKey,JSON.stringify(readyView));return true;}
+  catch {return false;}
+}
+function restoreReadyView(){
+  if(readyView.open&&!el('dashboard').hidden&&!historyView&&!location.hash&&!new URL(location.href).searchParams.has('case'))showReadyExperiments();
+}
+function showDashboardDetail(title,nodes,kind='') {
+  el('dashboard-detail').dataset.kind=kind;
+  el('dashboard-detail').returnValue='';
   el('dashboard-detail-title').textContent=title;
   el('dashboard-detail-body').replaceChildren(...nodes);
   el('dashboard-detail').showModal();
 }
 el('dashboard-detail-close').addEventListener('click',()=>el('dashboard-detail').close());
+el('dashboard-detail').addEventListener('close',()=>{
+  if(el('dashboard-detail').dataset.kind==='ready'&&el('dashboard-detail').returnValue!=='experiment')saveReadyView({open:false});
+});
 el('home-evidence-more').addEventListener('click',()=>showDashboardRecords('실험별 전환율과 판정',dashboardRecords()));
 el('readiness-score').addEventListener('click',showReadyExperiments);
 function readyRolloutReasons(record,summary){
@@ -496,12 +517,14 @@ function showReadyExperiments(){
   const options=[['','전체'],['확대 검토 가능','확대 검토 가능'],['최종 확대 보류','확대 보류']];
   if(entries.some(e=>e.summary.rollout[0]==='최종 판단 대기'))options.push(['최종 판단 대기','판단 대기']);
   function select(status,reason=''){
+    const stored=saveReadyView({status,reason,open:true});
     for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.status===status));
     reasonPanel.hidden=status!=='최종 확대 보류';
     for(const button of reasonFilters.children)button.setAttribute('aria-pressed',String(button.dataset.reason===reason));
     overlapButton.setAttribute('aria-pressed',String(reason==='both'));
     const shown=entries.filter(e=>(!status||e.summary.rollout[0]===status)&&(!reason||hasReason(e,reason)));
     count.textContent=reason==='both'?'두 사유 동시 해당 '+shown.length+'개 표시':(status==='최종 확대 보류'?'확대 보류 '+held.length:'준비 완료 '+entries.length)+'개 중 '+shown.length+'개 표시';
+    if(!stored)count.textContent+=' 이 브라우저에 필터를 저장할 수 없어 새로고침 후에는 유지되지 않을 수 있습니다.';
     list.replaceChildren(...shown.map(({record,summary,reasons:items})=>{
       const card=homeNode('article',null,'ready-experiment-card');card.dataset.recordId=record.id;card.dataset.rollout=summary.rollout[0];
       card.dataset.reasons=items.map(r=>r.key).join(' ');
@@ -511,7 +534,7 @@ function showReadyExperiments(){
       const detail=homeNode('details');detail.append(homeNode('summary','집계와 수치 근거'));
       detail.append(homeNode('p',summary.comparison.evidence),homeNode('p',summary.rollout[1]));
       detail.append(homeNode('p',(record.demo||record.synthetic||record.csvImport?.synthetic?'가상 집계':'사용자 입력 집계')+' / '+(record.provenance?.period||'기간 미입력')));
-      const open=homeNode('button','실험 열기');open.type='button';open.onclick=()=>{el('dashboard-detail').close();dashboardOpen(record,'result');};
+      const open=homeNode('button','실험 열기');open.type='button';open.onclick=()=>{el('dashboard-detail').close('experiment');dashboardOpen(record,'result');};
       card.append(detail,open);return card;
     }));
     if(!shown.length)list.append(homeNode('p',reason==='both'?'개선폭 부족과 수신 철회 기준 초과가 동시에 해당하는 실험이 없습니다.':'이 상태에 해당하는 준비 완료 실험이 없습니다.'));
@@ -524,7 +547,7 @@ function showReadyExperiments(){
   for(const [key,label] of reasonOptions){
     const button=homeNode('button',label+' '+held.filter(e=>!key||hasReason(e,key)).length+'개');button.type='button';button.dataset.reason=key;button.setAttribute('aria-controls',list.id);button.onclick=()=>select('최종 확대 보류',key);reasonFilters.append(button);
   }
-  select('');showDashboardDetail('준비 완료 실험',[intro,filters,reasonPanel,count,list]);
+  select(readyView.status,readyView.reason);showDashboardDetail('준비 완료 실험',[intro,filters,reasonPanel,count,list],'ready');
 }
 function renderVerificationChart(){
   el('winner-heading').textContent='확인할 항목';
@@ -583,8 +606,8 @@ Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{
     }
   }
   if(seeded!=='v1')localStorage.setItem(PORTFOLIO_SEEDED_KEY,'v1');
-  caseRunState='ready';renderHistory();
-}).catch(error=>{caseLibrary=[];caseRunState='error';caseSaveError=error.message||'실험을 불러오지 못했습니다.';renderDashboard();});
+  caseRunState='ready';renderHistory();restoreReadyView();
+}).catch(error=>{caseLibrary=[];caseRunState='error';caseSaveError=error.message||'실험을 불러오지 못했습니다.';renderDashboard();restoreReadyView();});
 function dashboardRecords(){
   if(portfolioScope==='mine')return records.filter(r=>r.origin!=='library');
   if(portfolioScope==='verified')return records.filter(r=>r.synthetic||r.demo);
