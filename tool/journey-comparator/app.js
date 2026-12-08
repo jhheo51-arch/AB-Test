@@ -784,19 +784,27 @@ function renderDashboard() {
     const summary = summarizeRecord(record);
     const rates = document.createElement('span');
     rates.textContent = '전환율　' + summary.rates;
-    const verdict = document.createElement('b');
-    verdict.textContent = '승자 판정: ' + summary.decision;
     row.dataset.decision = summary.decision;
     row.dataset.rollout = summary.rollout[0];
-    const reason = document.createElement('small');
-    reason.textContent = summary.reason;
+    const {values, comparison} = evaluateRecord(record);
+    const checks = campaignChecks(values, record.criteria, record.counts?.complete === true, comparison);
+    const checkList = homeNode('span', null, 'record-checks');
+    for (const {key, label, status, evidence, state} of campaignCheckEntries(checks)) {
+      const item = homeNode('span', null, 'record-check');
+      item.dataset.check = key;
+      const heading = homeNode('span', label, 'record-check-label');
+      const badge = homeNode('b', status, 'record-check-status');
+      badge.dataset.state = state;
+      item.append(heading, badge, homeNode('small', evidence, 'record-check-evidence'));
+      checkList.append(item);
+    }
     const rollout = document.createElement('span');
     rollout.className = 'record-rollout';
     rollout.textContent = 'B안 최종 확대 판단: ' + summary.rollout[0];
     const explanation = document.createElement('small');
     explanation.className = 'record-rollout-reason';
-    explanation.textContent = summary.rollout[1];
-    button.append(title, verdict, rates, reason, rollout, explanation);
+    explanation.textContent = campaignConclusion(checks, summary.rollout);
+    button.append(title, rates, checkList, rollout, explanation);
     if(record.csvImport)button.append(homeNode('small',csvTrace(record),'csv-record-note'));
     button.addEventListener('click', () => dashboardOpen(record));
     const source = record.provenance || {};
@@ -1278,6 +1286,11 @@ function campaignConclusion(checks, rollout) {
   return 'B안의 우위가 확인되지 않아 B안으로의 확대를 보류합니다.';
 }
 
+function campaignCheckEntries(checks) {
+  return [['winner','1. 목표 달성률 승자'],['lift','2. 최소 개선폭'],['guardrail','3. 수신 철회 기준']]
+    .map(([key,label]) => ({key,label,...checks[key]}));
+}
+
 function assessRollout(values, criteria, ready, comparison) {
   const pending = reason => ['최종 판단 대기', reason];
   if (comparison.expansionLower === null) return pending('두 안의 유효한 배정 인원과 달성 인원이 필요합니다.');
@@ -1612,11 +1625,9 @@ function previewExperimentPlan(record) {
     const {audit, decision, reason, evidence} = comparison;
     const checks = campaignChecks(values,record.criteria,record.counts?.complete === true,comparison);
     generalRollout = rollout;
-    results = [audit, decision, reason, evidence,
-      '1. 목표 달성률 승자: '+checks.winner.status+' / '+checks.winner.evidence,
-      '2. 최소 개선폭: '+checks.lift.status+' / '+checks.lift.evidence,
-      '3. 수신 철회 기준: '+checks.guardrail.status+' / '+checks.guardrail.evidence,
-      campaignConclusion(checks,rollout)];
+    results = [...campaignCheckEntries(checks).map(check => check.label+': '+check.status+'\n'+check.evidence),
+      'B안 최종 확대 판단: '+rollout[0], campaignConclusion(checks,rollout),
+      '상세 집계와 계산 근거', audit, reason, evidence];
   } else {
     results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);
   }
@@ -1678,10 +1689,7 @@ function previewExperimentPlan(record) {
         const checks = campaignChecks(values,record.criteria,record.counts?.complete === true,comparison);
         const lines = [
           ...['A','B'].map(lane => lane+'안 배정 '+count('total'+lane)+'명 / 달성 '+count('hits'+lane)+'명 / 철회 '+count('withdraw'+lane)+'명'),
-          '1. 목표 달성률 승자: '+checks.winner.status,
-          checks.winner.evidence,
-          '2. 최소 개선폭: '+checks.lift.status+' / '+checks.lift.evidence.replace('목표 달성률 차이 ',''),
-          '3. 수신 철회: '+checks.guardrail.status+' / '+checks.guardrail.evidence.replace('철회율 차이 ',''),
+          ...campaignCheckEntries(checks).map(check => check.label+': '+check.status+'\n'+check.evidence),
           'B안 최종 확대: '+rollout[0],
           rollout[0]==='최종 판단 대기' || !rollout[1].includes('\n') ? rollout[1] : '목표 표본 수 도달 / 관측과 배정 확인 완료'
         ];
