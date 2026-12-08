@@ -79,7 +79,11 @@ function readPlan(result) {
 
 function alignPlanWithInput(plan, inputs) {
   const request = [inputs.situation, inputs.a, inputs.b].join(' ');
-  if (!/예약/.test(request) || !/재안내/.test(request) || !/28일/.test(request)) return plan;
+  if (!/예약/.test(request) || !/재안내/.test(request)) return plan;
+  const observation = request.match(/(?:배정\s*후\s*|마지막\s*(?:배정\s*)?고객(?:까지|의)?\s*)?(\d{1,3})일(?:\s*동안)?\s*관측|관측\s*기간(?:은|:)?\s*(\d{1,3})일/);
+  const days = observation ? Number(observation[1] || observation[2]) : 28;
+  const duration = Number.isInteger(days) && days > 0 && days <= 365 ? days : 28;
+  const assumption = observation ? '' : ` ${duration}일은 예시 기본값이며 실험 전에 확정해야 합니다.`;
   const laneText = [inputs.a || request.match(/A안(?:은|:)?\s*([^]*?)(?=B안|$)/)?.[1] || '', inputs.b || request.match(/B안(?:은|:)?\s*([^]*?)(?=각 안|목표|$)/)?.[1] || ''];
   const dayLabels = ['다음 날', '이틀 뒤'];
   const dayPatterns = [/다음 날|익일|1일/, /이틀 뒤|2일/];
@@ -92,11 +96,11 @@ function alignPlanWithInput(plan, inputs) {
   }
   plan.data = [
     '배정 명부: A/B별 고유 고객 수와 고객별 배정 시각',
-    '예약 사건 기록: 고객별 배정 후 28일 안의 예약 완료 여부와 고유 달성 인원',
+    `예약 사건 기록: 고객별 배정 후 ${duration}일 안의 예약 완료 여부와 고유 달성 인원`,
     '수신 동의 이력: 같은 기간의 A/B별 고유 수신 철회 인원',
     '발송 기록: 첫 안내와 재안내 시각 및 실제 발송 여부'
   ];
-  plan.stopping = '사전에 정한 A/B별 표본 수에 도달하고 마지막 배정 고객의 배정 후 28일 관측이 끝나면 결과를 비교합니다.';
+  plan.stopping = `사전에 정한 A/B별 표본 수에 도달하고 마지막 배정 고객의 배정 후 ${duration}일 관측이 끝나면 결과를 비교합니다.${assumption}`;
   return plan;
 }
 
