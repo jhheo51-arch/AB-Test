@@ -9,7 +9,8 @@
 <script src="csv-import.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="portfolio.js" defer></script>
-<script src="app.js?v=csv-checks-20261208" defer></script>
+<script src="excel-export.js?v=20261208" defer></script>
+<script src="app.js?v=excel-export-20261208" defer></script>
 </head>
 <body>
 <svg class="brand-color-filter" aria-hidden="true" width="0" height="0">
@@ -349,15 +350,15 @@
 </dialog>
 <dialog id="plan-preview" aria-labelledby="plan-name">
   <header><p>실험 계획서 (PRD)</p><h2 id="plan-name"></h2><button type="button" id="plan-close" aria-label="미리보기 닫기">닫기</button></header>
-  <p class="plan-purpose">실행 담당자와 계획을 맞추는 문서입니다. PDF는 A4 1쪽 요약이며, 긴 설명의 전체 내용은 Markdown에 보존됩니다. 실제 발송과 추출은 사용 중인 CRM에서 진행하세요.</p>
+  <p class="plan-purpose">실행 담당자와 계획을 맞추는 문서입니다. PDF는 A4 1쪽 요약입니다. 엑셀 실행표에는 계획, 집계 입력, 판정 기록과 담당자 체크리스트가 들어갑니다. 전체 설명은 Markdown으로도 받을 수 있습니다. 실제 발송과 추출은 사용 중인 CRM에서 진행하세요.</p>
   <div id="plan-rows"></div>
-  <footer><button type="button" id="plan-pdf">PDF 받기</button><button type="button" id="plan-md">Markdown 받기</button><span id="plan-status" role="status"></span></footer>
+  <footer><button type="button" id="plan-pdf">PDF 받기</button><button type="button" id="plan-excel">엑셀 실행표 받기</button><button type="button" id="plan-md">Markdown 받기</button><span id="plan-status" role="status"></span></footer>
 </dialog>
 <dialog id="demo-player" aria-labelledby="demo-title">
-  <header><h2 id="demo-title">설계부터 판단까지, 2분 55초</h2><button id="demo-close" type="button" aria-label="시연영상 닫기">닫기</button></header>
+  <header><h2 id="demo-title">설계부터 실행 준비까지, 1분</h2><button id="demo-close" type="button" aria-label="시연영상 닫기">닫기</button></header>
   <video id="demo-video" controls playsinline preload="none"><source src="journey-demo.mp4" type="video/mp4"><track kind="captions" src="journey-demo.vtt" srclang="ko" label="한국어 자막"></video>
-  <p>2026-12-08 실제 Gemini 검증 화면입니다. 직접 설계와 한 페이지 PRD 활용도 포함합니다. 집계는 교육용 가상 데이터이며, 영상 속 대시보드는 이번 개편 전 화면입니다.</p>
-  <nav id="demo-chapters" aria-label="영상 주요 구간"><button data-time="25">Gemini로 설계</button><button data-time="83">직접 설계</button><button data-time="116">PRD 받기</button><button data-time="142">확대 보류 확인</button></nav>
+  <p>2026-12-08 실제 Gemini 설계와 교육용 가상 집계의 판정 화면입니다. PRD를 받은 뒤 Excel 실행표로 옮기는 과정은 수동 작성 예시입니다. 새로 추가된 엑셀 다운로드 기능의 녹화는 아닙니다.</p>
+  <nav id="demo-chapters" aria-label="영상 주요 구간"><button data-time="10">Gemini로 설계</button><button data-time="34">확대 보류 확인</button><button data-time="41">PRD 받기</button><button data-time="48">엑셀로 실행 준비</button></nav>
   <p id="demo-error" role="status"></p>
 </dialog>
 <dialog id="csv-dialog" aria-labelledby="csv-title">

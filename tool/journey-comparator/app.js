@@ -1667,6 +1667,22 @@ function previewExperimentPlan(record) {
     return section;
   }));
   el('plan-status').textContent = '';
+  el('plan-excel').hidden = !record;
+  el('plan-excel').onclick = async () => {
+    if (!record) return;
+    const button=el('plan-excel');button.disabled=true;
+    el('plan-status').textContent='엑셀 실행표 준비 중…';
+    try {
+      const {values,comparison,rollout}=evaluateRecord(record);
+      const checks=campaignChecks(values,record.criteria,record.counts?.complete===true,comparison);
+      const blob=await JourneyExcel.build({name,plan,rows,values,criteria:record.criteria,
+        source,synthetic:record.synthetic==null?record.demo===true:record.synthetic===true,checks:campaignCheckEntries(checks),rollout,
+        conclusion:campaignConclusion(checks,rollout),csvTrace:record.csvImport?csvTrace(record):''});
+      savePlanBlob(blob,basename.replace(/실험계획서$/,'실험실행표')+'.xlsx');
+      el('plan-status').textContent='엑셀을 준비했습니다. 수정한 집계입력 시트는 CSV UTF-8로 저장해 다시 올리세요. 판정기록은 다운로드 시점의 결과입니다.';
+    } catch { el('plan-status').textContent='엑셀을 준비하지 못했습니다. 다시 눌러 주세요.'; }
+    finally {button.disabled=false;}
+  };
   el('plan-md').onclick = () => savePlanBlob(new Blob(['\uFEFF', body], {type:'text/markdown;charset=utf-8'}), basename + '.md');
   el('plan-pdf').onclick = async () => {
     const button = el('plan-pdf');

@@ -1,6 +1,8 @@
 const MODEL = 'gemini-3.1-flash-lite';
 const FILES = new Set(['/', '/book.css', '/app.js', '/backup.js', '/csv-import.js', '/aggregate-template.csv', '/aggregate-routine-example.csv', '/verification.json', '/cases.json', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/favicon-ab.svg', '/case-runs.json', '/journey-demo.mp4', '/journey-demo.vtt', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
 FILES.add('/portfolio.js');
+FILES.add('/excel-export.js');
+FILES.add('/execution-template.json');
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',

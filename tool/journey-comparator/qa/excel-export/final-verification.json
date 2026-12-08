@@ -1,0 +1,18 @@
+{
+  "finalPublicWorkbook": true,
+  "fourSheets": [
+    "실행계획",
+    "집계입력",
+    "판정기록",
+    "실행체크"
+  ],
+  "countFormat": "0",
+  "judgment": "최종 확대 보류",
+  "assets": {
+    "app.js": "SHA-256 일치",
+    "excel-export.js": "SHA-256 일치",
+    "execution-template.json": "SHA-256 일치",
+    "implementation-talk.pdf": "공개 파일과 저장소 SHA-256 일치",
+    "implementation-talk.pptx": "공개 파일과 저장소 SHA-256 일치"
+  }
+}

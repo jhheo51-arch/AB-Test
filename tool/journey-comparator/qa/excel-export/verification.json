@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "file": "before.xlsx",
+      "B완료": 175,
+      "B철회": 5,
+      "확대": "확대 검토 가능"
+    },
+    {
+      "file": "updated.xlsx",
+      "B완료": 122,
+      "B철회": 31,
+      "확대": "최종 확대 보류"
+    },
+    {
+      "file": "restored.xlsx",
+      "B완료": 175,
+      "B철회": 5,
+      "확대": "확대 검토 가능"
+    },
+    {
+      "file": "public-updated.xlsx",
+      "B완료": 122,
+      "B철회": 31,
+      "확대": "최종 확대 보류"
+    }
+  ],
+  "blankPreserved": true,
+  "zeroPreserved": true,
+  "csvExcelRoundTrip": true,
+  "prdPages": 1
+}

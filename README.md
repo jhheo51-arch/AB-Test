@@ -1,5 +1,7 @@
 # A/B Test
 
+2026-12-08: **실험 계획서 미리보기 → 엑셀 실행표 받기**에서 같은 실험의 실행계획, 집계입력, 판정기록과 실행체크를 XLSX로 받습니다. 집계입력 시트만 CSV UTF-8로 저장해 다시 가져오면 Lab에서 재판정합니다. 엑셀 판정기록은 다운로드 시점의 기록입니다. [사용 방법](tool/journey-comparator/README.md#엑셀-실행표-받기), [전자책과 Lab, 발표 정합성 및 실제 Excel 검사](tool/journey-comparator/QA-ALIGNMENT-EXCEL.md).
+
 2026-12-08: 정기점검 재안내 설계의 대상은 예약 미완료이면서 수신에 동의한 고객으로 통일했습니다. 이미 예약했거나 수신을 철회한 고객은 제외하고, 결과는 각 고객의 배정 시각부터 정한 기간을 관측한 뒤 비교합니다. [Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)에서 상황과 A/B안을 자연어로 입력해 설계할 수 있습니다. 기간을 입력하지 않으면 28일을 **예시 기본값**으로 표시해 실험 전 확정을 요구합니다. Gemini의 초안에 이 규칙을 적용하며, 첫 안내 시각도 실행 전에 확인해야 합니다. [발표 시연용 계획서](presentation/final-implementation/routine-experiment-prd.pdf)는 배정 후 28일 기준입니다.
 
 [예약 조건과 관측 기간 재검증](tool/journey-comparator/QA-BOOKING-CONSISTENCY.md)에는 기간 미입력, 명시한 28일과 다른 기간을 입력한 실제 Gemini 결과, 시연 계획서와 영상의 일치 여부를 기록했습니다.
@@ -191,6 +193,6 @@ python scripts/refresh_project_status.py
 
 ### 50개 가상 캠페인으로 체험하기
 
-2026-12-08 실제 Gemini로 빈 화면에서 정기점검 여정을 설계하고 집계 판정과 복원을 다시 확인했습니다. 직접 작성과 한 페이지 PRD 과정을 유지한 2분 55초 시연영상도 갱신했습니다. [실제 응답과 검증 결과](tool/journey-comparator/QA-GEMINI-LIVE.md)를 확인하세요.
+2026-12-08 실제 Gemini로 빈 화면에서 정기점검 여정을 설계하고 집계 판정과 복원을 다시 확인했습니다. 당시에는 직접 작성과 한 페이지 PRD 과정을 유지한 2분 55초 영상을 검증했습니다. 현재 공개본은 [발표용 1분 영상](presentation/final-implementation/README.md)입니다. [실제 응답과 검증 결과](tool/journey-comparator/QA-GEMINI-LIVE.md)를 확인하세요.
 
 [AB Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)의 **실험 기록**에서 업무에 맞는 여정을 고르세요. 50개 모두 내 실험에 저장되며 집계와 판단을 수정하고 복원합니다. [50개 사례별 검사 결과](tool/journey-comparator/QA-CASES-50.md)에 검증 범위와 사용 제한을 기록했습니다. 30개 기능 검사 이력과 50개 가상 캠페인은 구분합니다.
