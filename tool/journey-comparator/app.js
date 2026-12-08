@@ -79,6 +79,9 @@ function setEbookCase(active) {
   el(active ? 'ebook-detail-slot' : 'outcome-verdict-slot').append(el('verdict-card'));
   verdictSlot.append(el('ebook-result-actions'));
   el('ebook-result-actions').hidden = !active;
+  el('general-brief').hidden = active;
+  el('ebook-result-detail').hidden = !active;
+  el('general-audit').hidden = active;
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
   el('ebook-guardrail').hidden = !active;
@@ -413,7 +416,7 @@ function recordTasks(record, comparison, values) {
 }
 
 function focusRecordSection(target) {
-  const selectors = {counts:'#total-a', criteria:'#criteria-form input', ready:'#counts-ready', withdrawal:'#withdraw-a', source:'#provenance input', result:'#verdict'};
+  const selectors = {counts:'#total-a', criteria:'#criteria-form input', ready:'#counts-ready', withdrawal:'#withdraw-a', source:'#provenance input', result:'#general-brief'};
   const field = document.querySelector(selectors[target]);
   if (!field) return;
   for (let parent = field.parentElement; parent; parent = parent.parentElement) {
@@ -1228,6 +1231,53 @@ function evaluateCounts(values, countSource, demo, ready, ebookCaseActive = fals
   return {audit, decision, reason, evidence, expansionLower, legacySample};
 }
 
+function campaignChecks(values, criteria, ready, comparison) {
+  const pending = (status, evidence) => ({status, evidence, state:'pending'});
+  const check = (passed, evidence) => ({status:passed?'통과':'미충족',evidence,state:passed?'pass':'hold'});
+  const checks = {
+    winner:pending(comparison.decision, comparison.reason),
+    lift:pending('판단 대기','유효한 배정 인원과 목표 달성 인원을 입력해 주세요.'),
+    guardrail:pending('판단 대기','유효한 배정 인원과 목표 달성 인원을 입력해 주세요.')
+  };
+  if (comparison.expansionLower === null) return checks;
+  const {totalA,totalB,hitsA,hitsB} = values;
+  const interval = compareRates(Number(totalA),Number(hitsA),Number(totalB),Number(hitsB));
+  if (ready) {
+    const bWins = comparison.decision === 'B안 승자', aWins = comparison.decision === 'A안 승자';
+    checks.winner = {status:comparison.decision,state:bWins||aWins?'pass':'hold',evidence:bWins
+      ? '목표 달성률 차이 하한 '+signedPoints(interval.lower)+' > 0%p'
+      : aWins ? '목표 달성률 차이 상한 '+signedPoints(interval.upper)+' < 0%p'
+      : '목표 달성률 차이 구간 '+signedPoints(interval.lower)+' ~ '+signedPoints(interval.upper)+'에 0 포함'};
+  }
+  if (Number.isFinite(criteria?.minLift)) {
+    const passed = interval.lower > criteria.minLift/100;
+    checks.lift = check(passed,'목표 달성률 차이 하한 '+signedPoints(interval.lower)+(passed?' > ':' ≤ ')+signedPoints(criteria.minLift/100));
+    if (!passed) checks.lift.status = '미달';
+  } else checks.lift = pending('기준 미설정','실험 전 기준에서 최소 개선폭을 저장해 주세요.');
+  const validWithdrawal = ['A','B'].every(lane => {
+    const raw = values['withdraw'+lane], count = Number(raw);
+    return raw != null && String(raw).trim() !== '' && Number.isSafeInteger(count) && count >= 0 && count <= Number(values['total'+lane]);
+  });
+  if (!validWithdrawal) checks.guardrail = pending('입력 확인','수신 철회 인원을 0명부터 각 안의 배정 인원까지 정수로 입력해 주세요.');
+  else if (!Number.isFinite(criteria?.maxOptOut)) checks.guardrail = pending('기준 미설정','실험 전 기준에서 수신 철회율 증가 허용 상한을 저장해 주세요.');
+  else {
+    const upper = compareRates(Number(totalA),Number(values.withdrawA),Number(totalB),Number(values.withdrawB)).upper;
+    const passed = upper <= criteria.maxOptOut/100;
+    checks.guardrail = check(passed,'철회율 차이 상한 '+signedPoints(upper)+(passed?' ≤ ':' > ')+signedPoints(criteria.maxOptOut/100));
+  }
+  return checks;
+}
+
+function campaignConclusion(checks, rollout) {
+  if (rollout[0] === '최종 판단 대기' || !rollout[1].includes('\n')) return rollout[1];
+  if (rollout[0] === '확대 검토 가능') return 'B안 승자이며 개선폭과 수신 철회 기준을 모두 통과했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.';
+  const liftFailed = checks.lift.state === 'hold', withdrawalFailed = checks.guardrail.state === 'hold';
+  if (liftFailed && withdrawalFailed) return '개선폭이 충분하다는 근거와 수신 철회 증가가 허용 범위 안이라는 근거가 모두 부족해 확대를 보류합니다.';
+  if (withdrawalFailed) return 'B안 승자와 개선폭 통과는 유지됩니다. 철회율 차이의 구간 상한이 허용 기준을 넘어 최종 확대만 보류합니다.';
+  if (liftFailed) return '수신 철회 기준은 통과했지만, 목표 달성률 차이의 구간 하한이 최소 개선폭을 넘지 못해 확대를 보류합니다.';
+  return 'B안의 우위가 확인되지 않아 B안으로의 확대를 보류합니다.';
+}
+
 function assessRollout(values, criteria, ready, comparison) {
   const pending = reason => ['최종 판단 대기', reason];
   if (comparison.expansionLower === null) return pending('두 안의 유효한 배정 인원과 달성 인원이 필요합니다.');
@@ -1263,9 +1313,19 @@ function renderVerdict(save = false) {
   for (const field of document.querySelectorAll('.withdrawal-input')) field.hidden = ebookCaseActive;
   el('general-rollout').hidden = ebookCaseActive;
   if (!ebookCaseActive) {
-    const [status, explanation] = assessRollout(values, activeRecord?.criteria, complete.checked, comparison);
+    const rollout = assessRollout(values, activeRecord?.criteria, complete.checked, comparison);
+    const checks = campaignChecks(values, activeRecord?.criteria, complete.checked, comparison);
+    for (const [key,check] of Object.entries(checks)) {
+      const badge = el('general-'+key);
+      badge.textContent = check.status;
+      badge.dataset.state = check.state;
+      el('general-'+key+'-evidence').textContent = check.evidence;
+    }
+    const [status] = rollout;
     el('general-rollout-status').textContent = status;
-    el('general-rollout-reason').textContent = explanation;
+    el('general-rollout-status').dataset.passed = String(status === '확대 검토 가능');
+    el('general-rollout-reason').textContent = campaignConclusion(checks,rollout);
+    el('general-audit').textContent = [reason,evidence,rollout[1]].join('\n');
   }
   for (const name of allCountNames) countsForm.elements[name].readOnly = ebookCaseActive || legacySample;
   complete.disabled = legacySample;
@@ -1548,10 +1608,15 @@ function previewExperimentPlan(record) {
   const isEbook = !record && ebookCaseActive;
   let results, generalRollout;
   if (record) {
-    const {comparison, rollout} = evaluateRecord(record);
+    const {values, comparison, rollout} = evaluateRecord(record);
     const {audit, decision, reason, evidence} = comparison;
+    const checks = campaignChecks(values,record.criteria,record.counts?.complete === true,comparison);
     generalRollout = rollout;
-    results = [audit, decision, reason, evidence];
+    results = [audit, decision, reason, evidence,
+      '1. 목표 달성률 승자: '+checks.winner.status+' / '+checks.winner.evidence,
+      '2. 최소 개선폭: '+checks.lift.status+' / '+checks.lift.evidence,
+      '3. 수신 철회 기준: '+checks.guardrail.status+' / '+checks.guardrail.evidence,
+      campaignConclusion(checks,rollout)];
   } else {
     results = ['audit-input', 'verdict', 'verdict-reason', 'verdict-evidence'].map(text);
   }
@@ -1599,7 +1664,7 @@ function previewExperimentPlan(record) {
     try {
       const engine = await loadPlanPdf();
       const pdfRows = rows.map(row => [...row]);
-      pdfRows[2][2] = ['a','b'].map(lane => wrapPlanPdf(lane.toUpperCase()+'안: '+(isEbook ? ebookCase[lane]+' / 배정 후 28일 관측' : plan[lane][3]+' / 대기: '+plan[lane][1]),350,2,10.5)).join('\n');
+      pdfRows[2][2] = ['a','b'].map(lane => wrapPlanPdf(lane.toUpperCase()+'안: '+(isEbook ? ebookCase[lane]+' / 배정 후 28일 관측' : policies[lane] || plan[lane][3]+' / 대기: '+plan[lane][1]),350,2,10.5)).join('\n');
       pdfRows[3][1] = '성공 지표와\n보호 지표';
       pdfRows[5][2] = plan.data.map(value => wrapPlanPdf(value,350,1,10.5)).join('\n');
       pdfRows[6][2] = provenanceFields.map(field => wrapPlanPdf(field.labels[0].textContent.trim()+': '+fieldValue(field),350,1,10.5)).join('\n');
@@ -1610,19 +1675,16 @@ function previewExperimentPlan(record) {
       if (record) {
         const {values, comparison, rollout} = evaluateRecord(record);
         const count = key => values[key] || '미입력';
-        const criterion = key => record.criteria?.[key] == null ? '미설정' : record.criteria[key] + '%p';
+        const checks = campaignChecks(values,record.criteria,record.counts?.complete === true,comparison);
         const lines = [
-          '승자: ' + comparison.decision + ' / ' + rollout[0],
-          ...['A','B'].map(lane => lane+'안 배정 '+count('total'+lane)+'명 / 달성 '+count('hits'+lane)+'명 / 철회 '+count('withdraw'+lane)+'명')
+          ...['A','B'].map(lane => lane+'안 배정 '+count('total'+lane)+'명 / 달성 '+count('hits'+lane)+'명 / 철회 '+count('withdraw'+lane)+'명'),
+          '1. 목표 달성률 승자: '+checks.winner.status,
+          checks.winner.evidence,
+          '2. 최소 개선폭: '+checks.lift.status+' / '+checks.lift.evidence.replace('목표 달성률 차이 ',''),
+          '3. 수신 철회: '+checks.guardrail.status+' / '+checks.guardrail.evidence.replace('철회율 차이 ',''),
+          'B안 최종 확대: '+rollout[0],
+          rollout[0]==='최종 판단 대기' || !rollout[1].includes('\n') ? rollout[1] : '목표 표본 수 도달 / 관측과 배정 확인 완료'
         ];
-        if (comparison.expansionLower !== null) {
-          const interval = compareRates(Number(values.totalA),Number(values.hitsA),Number(values.totalB),Number(values.hitsB));
-          lines.push('목표 달성률 차이 95% 구간: '+signedPoints(interval.lower)+' ~ '+signedPoints(interval.upper));
-          lines.push('개선폭 하한 '+signedPoints(interval.lower)+' / 기준 '+criterion('minLift'));
-          const validWithdrawal = ['A','B'].every(lane => String(values['withdraw'+lane]).trim() && Number.isSafeInteger(Number(values['withdraw'+lane])) && Number(values['withdraw'+lane])>=0 && Number(values['withdraw'+lane])<=Number(values['total'+lane]));
-          if(validWithdrawal) lines.push('철회율 차이 95% 상한 '+signedPoints(compareRates(Number(values.totalA),Number(values.withdrawA),Number(values.totalB),Number(values.withdrawB)).upper)+' / 기준 '+criterion('maxOptOut'));
-        }
-        lines.push(rollout[0]==='최종 판단 대기' ? rollout[1] : '관측과 배정 확인: '+(record.counts?.complete ? '확인함' : '미확인'));
         pdfRows[7][2] = lines.join('\n');
       }
       if (isEbook) {
@@ -1725,6 +1787,7 @@ function savePlanBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 el('download-plan').addEventListener('click', () => previewExperimentPlan(activeRecord));
+el('general-plan').addEventListener('click', () => {if(activeRecord) previewExperimentPlan(activeRecord);});
 
 // CSV values and provenance are applied together only after explicit review.
 let csvPending=null,csvReadToken=0,csvTargetId=null;

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AB Journey Lab | A/B 고객 여정 비교기</title>
 <link rel="icon" href="favicon-ab.svg?v=20261208" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=case-results-20261208">
+<link rel="stylesheet" href="style.css?v=campaign-checks-20261208">
 <script src="csv-import.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="portfolio.js" defer></script>
-<script src="app.js?v=case-results-20261208" defer></script>
+<script src="app.js?v=campaign-checks-20261208" defer></script>
 </head>
 <body>
 <svg class="brand-color-filter" aria-hidden="true" width="0" height="0">
@@ -148,7 +148,7 @@
   </section>
   <button id="ebook-verdict" class="primary" type="button">세 가지 판정 확인하기</button>
   </div>
-  <div id="ebook-verdict-slot"><section id="case-brief" tabindex="-1" aria-labelledby="brief-title" aria-live="polite">
+  <div id="ebook-verdict-slot"><section id="case-brief" class="judgment-summary" tabindex="-1" aria-labelledby="brief-title" aria-live="polite">
     <h2 id="brief-title">승자와 확대를 따로 확인하세요</h2><p>전자책 35–36쪽 / 가상 집계 / 고객별 28일</p>
     <div class="brief-counts"><div>시승 완료<strong id="brief-hits"></strong></div><div>수신 철회<strong id="brief-outs"></strong></div></div>
     <p class="brief-key">차이는 B안−A안입니다. 아래 수치는 개별 95% 신뢰구간으로 비교합니다.</p>
@@ -276,6 +276,20 @@
     </form>
     <div id="outcome-verdict-slot">
     <div class="verdict" id="verdict-card" role="status" aria-live="polite">
+      <section id="general-brief" class="judgment-summary" tabindex="-1" aria-labelledby="general-brief-title" hidden>
+        <h2 id="general-brief-title">승자와 확대를 따로 확인하세요</h2>
+        <p>입력한 집계와 저장한 사전 기준으로 계산합니다.</p>
+        <p class="brief-key">차이는 B안−A안입니다. 세 판정은 개별 95% 신뢰구간으로 비교하며, 최종 확대에는 표본 수와 관측 확인도 필요합니다.</p>
+        <div class="brief-check"><h3>1. 목표 달성률 승자</h3><b id="general-winner" class="brief-status"></b><p id="general-winner-evidence"></p></div>
+        <div class="brief-check"><h3>2. 최소 개선폭</h3><b id="general-lift" class="brief-status"></b><p id="general-lift-evidence"></p></div>
+        <div class="brief-check"><h3>3. 수신 철회 기준</h3><b id="general-guardrail" class="brief-status"></b><p id="general-guardrail-evidence"></p></div>
+        <section id="general-rollout" class="brief-final">
+          <h3>B안 최종 확대 판단</h3><strong id="general-rollout-status"></strong><p id="general-rollout-reason"></p>
+        </section>
+        <p class="brief-key">내 캠페인은 실험 전에 정한 기준을 사용합니다. 검토 가능은 자동 확대 승인이 아닙니다.</p>
+        <div class="doc-actions"><button id="general-plan" type="button">이 결과로 PRD 받기</button></div>
+      </section>
+      <div id="ebook-result-detail" hidden>
       <section class="ebook-final" id="ebook-final" aria-label="최종 확대 판단" hidden>
         <h3 class="verdict-label">최종 확대 판단</h3>
         <strong id="ebook-rollout-status"></strong>
@@ -286,10 +300,6 @@
       <strong id="verdict" tabindex="-1">결과 대기</strong>
       <p id="verdict-reason">두 안의 집계가 들어오면 판정을 표시합니다.</p>
       <p id="verdict-evidence"></p>
-      <section id="general-rollout" class="ebook-expansion" hidden>
-        <h3 class="verdict-label">B안 최종 확대 판단</h3>
-        <strong id="general-rollout-status"></strong><p id="general-rollout-reason"></p>
-      </section>
       <section class="ebook-expansion" id="ebook-expansion" aria-labelledby="ebook-expansion-label" hidden>
         <h3 id="ebook-expansion-label" class="verdict-label">2. 최소 개선폭 / 완료율 차이 하한 &gt; +0.5%p</h3>
         <strong id="ebook-expansion-status"></strong>
@@ -302,7 +312,9 @@
         <p id="ebook-guardrail-reason"></p>
         <p class="expansion-note">가상 기준을 적용한 결과입니다. 실제 확대 결정에는 고객 보호와 운영 여건을 함께 확인합니다.</p>
       </section>
+      </div>
       <details class="audit-panel"><summary>입력값과 계산 근거 확인</summary>
+        <p id="general-audit"></p>
         <p id="audit-input"></p><p>전환율은 목표 달성 인원을 배정 인원으로 나눈 값입니다. 두 그룹의 차이는 B안 전환율에서 A안 전환율을 뺀 값입니다.</p>
         <p>독립된 두 그룹의 비율 차이에 Newcombe-Wilson 방식의 95% 신뢰구간을 적용합니다. 구간이 0을 포함하면 우위를 보류합니다. 무작위 배정과 관측 완료 여부는 원본 기록으로 확인해야 합니다.</p>
         <p>Gemini는 실험 설계를 제안합니다. 판정은 브라우저에서 입력된 집계와 고정된 계산식으로 수행합니다.</p>
