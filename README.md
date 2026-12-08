@@ -60,6 +60,8 @@ PDF **35쪽** 도표 아래에 B안 완료 364명일 때 수신 철회 19명은 
 
 **CSV 집계 가져오기:** 실험의 **A/B 결과 비교**에서 빈 양식 또는 정기점검 가상 예제를 내려받습니다. A/B 두 행에 집계와 출처를 채워 가져오면 대시보드와 한 페이지 PRD에 함께 반영됩니다. 오류는 적용 전에 이유를 안내하며 관측 완료는 별도 확인합니다. [사용 방법](tool/journey-comparator/README.md#csv-집계-가져오기), [검증 기록](tool/journey-comparator/QA-CSV-IMPORT.md), [빈 CSV 양식](https://ab-journey-preview.jhheo5163.workers.dev/aggregate-template.csv)
 
+기존 CSV 실험은 **CSV 새 파일로 갱신**에서 현재값과 새 파일의 인원, 출처와 판정을 비교한 뒤 같은 실험에 반영합니다. 새로고침 후 대시보드와 PRD도 최신값을 사용합니다. [갱신 사용법](tool/journey-comparator/README.md#새-csv로-같은-실험-갱신하기), [갱신 검사](tool/journey-comparator/QA-CSV-UPDATE.md)
+
 **대시보드 최신 구성:** 판정과 저장 복원을 실행 검증한 50개 교육용 실험을 기본으로 보여줍니다. 전체 실험, 내 실험, 실행 검증 기록을 구분하고 각 실험의 전환율, 승자, 확대 판단과 확인할 항목을 같은 집계에 반영합니다. 실제 고객 캠페인 50건의 성과는 아닙니다. [대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/)에서 상단 **시연영상 보기**를 누르면 실제 Gemini 설계와 직접 작성, 한 페이지 PRD 활용을 확인할 수 있습니다. [최신 변경과 검증](tool/journey-comparator/QA-VERIFIED-PORTFOLIO.md)
 
 

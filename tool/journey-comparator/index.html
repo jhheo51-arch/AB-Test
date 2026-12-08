@@ -342,7 +342,15 @@
     <p id="csv-loading" role="status"></p>
     <section id="csv-preview" hidden>
       <h3 id="csv-preview-name"></h3><p id="csv-kind"></p>
-      <table><caption>A/B 집계 미리보기 (명)</caption><thead><tr><th scope="col">그룹</th><th scope="col">배정</th><th scope="col">목표 달성</th><th scope="col">수신 철회</th></tr></thead><tbody id="csv-preview-counts"></tbody></table>
+      <section id="csv-changes" aria-labelledby="csv-changes-title" hidden>
+        <h3 id="csv-changes-title">현재 기록과 새 파일 비교</h3>
+        <p id="csv-change-summary" role="status"></p><p id="csv-file-change"></p>
+        <p id="csv-verdict-summary" role="status"></p>
+        <p>현재 저장값을 기준으로 비교합니다. 가져온 뒤 화면에서 수정한 내용도 포함됩니다. 아직 기록은 바뀌지 않았습니다.</p>
+        <table class="csv-diff-table"><caption>인원 변경 (명)</caption><thead><tr><th scope="col">항목</th><th scope="col">현재 저장값</th><th scope="col">새 파일</th></tr></thead><tbody id="csv-count-changes"></tbody></table>
+        <table class="csv-diff-table"><caption>실험 정보와 출처 변경</caption><thead><tr><th scope="col">항목</th><th scope="col">현재 저장값</th><th scope="col">새 파일</th></tr></thead><tbody id="csv-source-changes"></tbody></table>
+      </section>
+      <table id="csv-new-counts"><caption>A/B 집계 미리보기 (명)</caption><thead><tr><th scope="col">그룹</th><th scope="col">배정</th><th scope="col">목표 달성</th><th scope="col">수신 철회</th></tr></thead><tbody id="csv-preview-counts"></tbody></table>
       <dl id="csv-preview-source"></dl><p id="csv-criteria"></p>
       <label class="csv-confirm"><input id="csv-ready" type="checkbox">이 집계의 고객 중복 없는 무작위 배정, 사전 표본 수 도달과 마지막 배정 고객의 관측 완료를 확인했습니다.</label>
       <p>CSV의 날짜만으로 관측 완료를 확인할 수 없습니다. 미확인 상태로 적용하면 승자와 최종 확대 판단을 확정하지 않습니다.</p>
