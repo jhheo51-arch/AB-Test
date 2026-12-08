@@ -1,0 +1,44 @@
+{
+  "url": "https://ab-journey-preview.jhheo5163.workers.dev",
+  "testedAt": "2026-12-08T02:17:03.480481+00:00",
+  "synthetic": true,
+  "headless": true,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "products": {
+    "chrome": {
+      "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "version": "158.0.8127.108",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    "edge": {
+      "executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "version": "158.0.4370.61",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+    }
+  },
+  "checks": [
+    "실제 설치된 Chrome과 Edge 실행, 두 저장 공간이 비어 있음 확인",
+    "Chrome에서 정기점검 생성, 175명 CSV를 122명 새 CSV로 갱신, 두 이력 저장",
+    "Chrome 실제 백업 다운로드에 집계, 출처, 설계, 기준과 두 이력 전체 일치",
+    "Chrome 백업을 Edge로 가져온 뒤 새로고침, 모든 필드와 현재 판정 일치",
+    "Edge CSV 이전 이력의 파일명, 시각, 전후 인원, 출처와 당시 판정 보존",
+    "Edge에서 이전 175명 집계 복원, 새로고침 후 원출처와 B안 승자 및 확대 검토 가능 유지",
+    "Edge 복원 후 대시보드 17.50%, 실제 PRD PDF 1쪽과 Markdown에 같은 집계, 출처와 판정",
+    "Edge 복원본을 Chrome에 가져와 새로고침, 원래 122명 기록 보존하며 175명 사본과 세 이력 복원",
+    "Chrome에서 가져온 복원 이력을 다시 122명으로 되돌리기, 과거 세 이력 보존하며 네 번째 복원 기록 추가",
+    "Chrome 재복원 후 대시보드 12.20%, 실제 PRD PDF 1쪽과 Markdown의 출처 및 판정 일치",
+    "Chrome과 Edge 각각 390px 및 320px 가져오기 창 가로 넘침 없음, 취소 시 저장값 보존",
+    "두 브라우저의 JavaScript 오류와 외부 POST 요청 0건"
+  ],
+  "pageErrors": [],
+  "postRequests": [],
+  "downloads": {
+    "chrome-backup.json": "Journey-Lab_실험백업_1개_2026-12-08T02-17-17-857Z.json",
+    "edge-restored-backup.json": "Journey-Lab_실험백업_1개_2026-12-08T02-17-30-794Z.json"
+  },
+  "passed": 12,
+  "complete": true
+}
