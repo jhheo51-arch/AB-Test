@@ -756,6 +756,7 @@ function renderDashboard() {
       editToggle.focus();
       message.textContent = '출처를 저장했습니다.';
       filterExperiments();
+      renderDecisionOverview();
     });
     const rename = el('record-name-editor').content.firstElementChild.cloneNode(true);
     const nameInput = rename.querySelector('[name=experimentName]');
@@ -1396,8 +1397,11 @@ el('provenance').addEventListener('input', () => {
   const source = Object.fromEntries(provenanceFields.map(field => [field.name, field.value]));
   let saved = false;
   if (activeRecord) {
+    const previous = activeRecord.provenance;
     activeRecord.provenance = source;
     saved = persistHistory();
+    if (!saved) activeRecord.provenance = previous;
+    renderDecisionOverview();
   } else if (ebookCaseActive) {
     try { localStorage.setItem(caseSourceKey, JSON.stringify(source)); saved = true; }
     catch { saved = false; }
