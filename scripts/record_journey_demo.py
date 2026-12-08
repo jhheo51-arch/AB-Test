@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     page.goto(base,wait_until='domcontentloaded');page.evaluate('document.fonts.ready')
     expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
     assert page.evaluate("localStorage.getItem('journey-comparator.history.v1')") is None
-    mark('기록이 없는 화면에서 새 실험을 만듭니다','50개 가상 사례를 둘러본 뒤, 빈 양식부터 직접 설계하고 PRD와 결과를 만들어 보겠습니다.',4)
+    mark('기록이 없는 화면에서 새 실험을 만듭니다','50개 가상 사례를 둘러본 뒤, Gemini 설계와 직접 작성으로 PRD와 결과까지 확인합니다.' if not args.manual_only else '50개 가상 사례를 둘러본 뒤, 빈 양식부터 직접 설계하고 PRD와 결과를 만들어 보겠습니다.',4)
     expect(page.locator('#case-library')).to_be_enabled()
     click('#case-library');expect(page.locator('#case-result-count')).to_have_text('50 / 50개')
     mark('50개 가상 캠페인에서 내 업무와 가까운 사례를 찾습니다','10개 분야의 여정, 집계와 예상 판정을 준비했습니다. 실제 캠페인 성과는 아닙니다.',5)
@@ -93,10 +93,13 @@ with sync_playwright() as pw:
         with page.expect_response('**/api/design',timeout=60000) as received:click('#generate')
         response=received.value
         assert response.ok,f'Gemini HTTP {response.status}: {response.json().get("message","")}'
+        checks['GeminiResponse']={'status':response.status,'body':response.json()}
         expect(page.locator('#source')).to_have_text('Gemini 설계',timeout=30000)
         expect(page.locator('#path-a li')).to_have_count(4);expect(page.locator('#path-b li')).to_have_count(4)
         expect(page.locator('#verdict')).to_have_text('결과 대기')
         checks['Gemini']={'a':page.locator('#path-a').inner_text(),'b':page.locator('#path-b').inner_text(),'verdict':page.locator('#verdict').inner_text()}
+        assert any(word in checks['Gemini']['a'] for word in ['1일','다음 날','하루']),checks['Gemini']['a']
+        assert any(word in checks['Gemini']['b'] for word in ['2일','이틀']),checks['Gemini']['b']
         focus('#workspace')
         mark('설계가 생겼지만, 아직 승자는 정하지 않습니다','두 여정의 시작, 대기, 조건과 다음 행동을 확인합니다. 집계가 없으므로 결과 대기입니다.',5)
         focus('#criteria-form');criteria(1000,0.5,2)
@@ -111,8 +114,13 @@ with sync_playwright() as pw:
         expect(page.locator('#verdict')).to_have_text('B안 승자')
         expect(page.locator('#general-rollout-status')).to_have_text('확대 검토 가능')
         focus('#verdict-card')
-        mark('입력한 집계로 B안 승자와 확대 조건을 확인합니다','전환율은 A안 12%, B안 17.5%입니다. 이 가상 조건에서는 확대 검토가 가능합니다.',6)
+        mark('입력한 집계로 B안 승자와 확대 조건을 확인합니다','Gemini는 설계를 제안합니다. A안 12%, B안 17.5%의 가상 집계 판정은 도구가 계산합니다.',6)
         checks['aiOutcome']=page.locator('#verdict-card').inner_text()
+        page.reload(wait_until='domcontentloaded')
+        expect(page.locator('#source')).to_have_text('Gemini 설계')
+        expect(page.locator('#hits-b')).to_have_value('175')
+        expect(page.locator('#general-rollout-status')).to_have_text('확대 검토 가능')
+        checks['aiRestored']=True
         click('#rail-home');expect(page.locator('#home-total')).not_to_have_text('',timeout=30000)
         mark('작성한 실험은 대시보드에서 이어서 봅니다','설계와 집계, 기준을 이 브라우저에 저장합니다. 다음은 Gemini 없이 직접 만드는 방법입니다.',4)
     phase='manual'

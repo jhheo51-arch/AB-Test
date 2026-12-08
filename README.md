@@ -152,4 +152,6 @@ python scripts/refresh_project_status.py
 
 ### 50개 가상 캠페인으로 체험하기
 
+2026-12-08 실제 Gemini로 빈 화면에서 정기점검 여정을 설계하고 집계 판정과 복원을 다시 확인했습니다. 직접 작성과 한 페이지 PRD 과정을 유지한 2분 55초 시연영상도 갱신했습니다. [실제 응답과 검증 결과](tool/journey-comparator/QA-GEMINI-LIVE.md)를 확인하세요.
+
 [AB Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)의 **50개 가상 사례**에서 업무에 맞는 여정을 고르세요. 선택한 사례는 내 실험에 복사되며 집계와 판단을 저장하고 복원합니다. [50개 사례별 검사 결과](tool/journey-comparator/QA-CASES-50.md)에 검증 범위와 사용 제한을 기록했습니다. 30개 기능 검사 이력과 50개 가상 캠페인은 구분합니다.
