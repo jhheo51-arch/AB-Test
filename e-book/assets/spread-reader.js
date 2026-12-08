@@ -1,6 +1,6 @@
 (() => {
   const el = id => document.getElementById(id);
-  let book, current = 1, single = false;
+  let book, current = 1;
   function route() {
     current = Math.max(1, Math.min(book.total, Number(/page=(\d+)/.exec(location.hash)?.[1]) || 1));
     render();
@@ -10,8 +10,8 @@
     if (location.hash === hash) route(); else location.hash = hash;
   }
   function render() {
-    const start = single ? current : current - (current % 2 === 0 ? 1 : 0);
-    const end = single ? start : Math.min(book.total, start + 1);
+    const start = current - (current % 2 === 0 ? 1 : 0);
+    const end = Math.min(book.total, start + 1);
     const nodes = [];
     for (let n = start; n <= end; n++) {
       const p = book.pages[n - 1], sheet = document.createElement('article');
@@ -22,21 +22,21 @@
       for (const link of p.links) {
         const a=document.createElement('a');a.href=link.href;a.setAttribute('aria-label',link.label);a.title=link.label;
         for(const k of ['left','top','width','height'])a.style[k]=link[k]+'%';
-        if(link.href.startsWith('https://')){a.target='_blank';a.rel='noopener';}
+        if(link.href.startsWith('https://ab-journey-preview.jhheo5163.workers.dev/?case=')){
+          const destination=new URL(link.href);destination.searchParams.set('reader','spread');a.href=destination.href;
+        }else if(link.href.startsWith('https://')){a.target='_blank';a.rel='noopener';}
         sheet.append(a);
       }
       nodes.push(sheet);
     }
-    el('reader').replaceChildren(...nodes);el('reader').classList.toggle('single',single);
+    el('reader').replaceChildren(...nodes);
+    el('case-guide').hidden=start!==35;
     el('reader').scrollLeft=0;
-    el('position').textContent=(single?start:start+'–'+end)+' / '+book.total+'쪽';
+    el('position').textContent=start+'–'+end+' / '+book.total+'쪽';
     el('page-number').value=current;
     el('prev').disabled=start===1;el('next').disabled=end===book.total;
-    el('prev').onclick=()=>go(start-(single?1:2));el('next').onclick=()=>go(end+1);
+    el('prev').onclick=()=>go(start-2);el('next').onclick=()=>go(end+1);
   }
-  for(const mode of ['single','spread']) el(mode).onclick=()=>{
-    single=mode==='single';el('single').setAttribute('aria-pressed',String(single));el('spread').setAttribute('aria-pressed',String(!single));if(book)render();
-  };
   el('zoom').onclick=()=>{const enabled=el('reader').classList.toggle('zoomed');el('zoom').setAttribute('aria-pressed',String(enabled));el('zoom').textContent=enabled?'화면에 맞춤':'확대';};
   el('jump').onsubmit=e=>{e.preventDefault();if(book)go(Number(el('page-number').value));};
   document.addEventListener('keydown',e=>{

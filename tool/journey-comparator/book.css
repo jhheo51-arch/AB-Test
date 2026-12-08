@@ -56,3 +56,12 @@ body:target main svg {border:0}
  body:target main, body:target nav {width:min(calc(100% - 24px), max(340px, calc((100dvh - 170px) * .7454)), 880px)}
 }
 @media(max-width:767px){main,nav{width:100%}main{margin-top:0}}
+
+header{flex-wrap:wrap}
+.zoom-control{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:white;cursor:pointer}
+.zoom-control input{width:20px;height:20px}
+.book-viewport{overflow:auto}
+body:has(#book-zoom:checked) main{width:max(100%,1200px)}
+a:focus-visible,input:focus-visible{outline:3px solid #0672be;outline-offset:2px}
+.case-guide{max-width:960px;margin:16px auto;padding:16px;background:white;border:1px solid #d5dfe7;border-radius:8px;line-height:1.6}.case-guide p{margin:8px 0}.case-guide a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline}
+@media(max-width:767px){header{gap:4px}header b{font-size:15px}.case-guide{margin:12px 8px}}

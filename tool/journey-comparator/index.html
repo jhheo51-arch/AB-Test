@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AB Journey Lab | A/B 고객 여정 비교기</title>
 <link rel="icon" href="favicon-ab.svg?v=20261208" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=withdraw-return-20261208">
+<link rel="stylesheet" href="style.css?v=book-flow-20261208">
 <script src="csv-import.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="portfolio.js" defer></script>
-<script src="app.js?v=withdraw-return-20261208" defer></script>
+<script src="app.js?v=book-flow-20261208" defer></script>
 </head>
 <body>
 <svg class="brand-color-filter" aria-hidden="true" width="0" height="0">
@@ -112,7 +112,8 @@
 <div id="studio" hidden>
 <section id="ebook-case" class="ebook-case" aria-labelledby="ebook-case-title" hidden>
   <h1 id="ebook-case-title">시승 안내 A/B 테스트</h1>
-  <p>가상 실험 / 배정 후 28일 관측</p>
+  <p>전자책 7장 사례 1 / 가상 실험 / 배정 후 28일 관측</p>
+  <p>책의 원래 집계로 시작합니다. 인원을 바꿔 보는 계산 실습이며, +0.5%p와 +0.2%p는 이 사례의 교육용 기준입니다. 실제 캠페인의 기준은 실험 전에 정하세요.</p>
   <dl>
     <div><dt>A안 · <span id="ebook-policy-a"></span></dt><dd id="ebook-count-a"></dd></div>
     <div><dt>B안 · <span id="ebook-policy-b"></span></dt><dd id="ebook-count-b"></dd></div>
@@ -299,6 +300,7 @@
         <p id="audit-input"></p><p>전환율은 목표 달성 인원을 배정 인원으로 나눈 값입니다. 두 그룹의 차이는 B안 전환율에서 A안 전환율을 뺀 값입니다.</p>
         <p>독립된 두 그룹의 비율 차이에 Newcombe-Wilson 방식의 95% 신뢰구간을 적용합니다. 구간이 0을 포함하면 우위를 보류합니다. 무작위 배정과 관측 완료 여부는 원본 기록으로 확인해야 합니다.</p>
         <p>Gemini는 실험 설계를 제안합니다. 판정은 브라우저에서 입력된 집계와 고정된 계산식으로 수행합니다.</p>
+        <p>이 도구는 독립된 두 그룹의 단일 비교를 계산합니다. 책의 다중 비교, 고객군 분석, 반복 조회와 조기 종료, 비용과 운영 용량 평가는 자동으로 수행하지 않습니다. 준비 완료는 입력 완료이며 원본 자료의 품질이나 실제 발송 승인을 보증하지 않습니다.</p>
         <a href="https://github.com/jhheo51-arch/AB-Test/blob/main/tool/journey-comparator/app.js">판정 계산 코드 보기</a>
       </details>
       <details class="audit-panel"><summary>실험 계획서와 집계 출처</summary>
@@ -313,7 +315,7 @@
     </div>
     <div class="ebook-result-actions" id="ebook-result-actions" hidden>
       <button class="primary" id="ebook-start-campaign" type="button">내 캠페인으로 비교하기</button>
-      <a class="ebook-case-return" id="ebook-result-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/#booking-vs-completion">전자책 7장 사례로 돌아가기</a>
+      <a class="ebook-case-return" id="ebook-result-return" href="https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader#page=35">전자책 35–36쪽으로 돌아가기</a>
     </div>
     </div>
     <p class="outcome-note">목표 달성률 차이의 95% 신뢰구간을 사용합니다. 확대 결정에는 팀의 최소 개선폭과 수신 철회 같은 보호 지표도 함께 검토하세요.</p>

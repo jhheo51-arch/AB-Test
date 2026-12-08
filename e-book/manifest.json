@@ -6,7 +6,7 @@
   "decision_page": 82,
   "file_count": 45,
   "sha256": {
-    "README.md": "710c76788897e4a2fe3e95e9d6f28eb3a23765bbdd86451fc0b45e9aea0e1e7d",
+    "README.md": "0b2937652eb0b9d05f42852baaad69c1084f7408c045e9e6a8af9969703462fc",
     "assets/LICENSE-pagedjs.md": "f49bdde202ca66880e2d7cb7fd8103f43a917a60b61681484a66cf370e7647e0",
     "assets/LICENSE-sans.txt": "e35ffdebb2225b49814c31889cbb3ce69cb3509e6a9f431edaba5e1a6de8cd15",
     "assets/LICENSE-serif.txt": "64538aaa923b7e75559725ecf64eff7b18f623857b8e6d31a7347743ab27e907",
@@ -48,9 +48,9 @@
     "vocabulary.html": "cea23eaff67d5c32e6299ca556030603d7554f0deae06e42345c3786b00ccd3d",
     "vocabulary.pdf": "a79844cebaaefdeb4bc580c0fdcb2ac8d5e7bc1877b47f878e2f899768b1abb9",
     "assets/tri-v-cover.webp": "fe882389dbdf8432acf4a0898345a7a532104d2ccd5d6bb759e4c531df58d4ee",
-    "reader.html": "ec48698b150db143df80ad30bd15cd828d04f1dc914853473ef2a7563c4e3bf2",
-    "assets/spread-reader.js": "4d59e32e54c2022bfc41f7f61f191537b7bdee3ae322b8e643903041efa70a23",
-    "assets/spread-reader.css": "5522bb5c5994d426c9b6f28de41da1f15f3f5295c5c577078762e56c1a552252"
+    "reader.html": "2928e20f543ccdbe233eff188eaa5014ae71dce8a5f30d9e8b8d8149a23d28bc",
+    "assets/spread-reader.js": "1df8a0baf7164e0ba08959aeb698751025fd51f368432c64a5dc13e9ba35062c",
+    "assets/spread-reader.css": "a4e6a9f1a11ca7cd06df64ec8f1759789431b270d18ea712492aad5a7c939c27"
   },
   "limits": [
     "Current file integrity, not a new statistical or human review",

@@ -101,6 +101,8 @@ function fillCounts(values, source) {
 }
 
 function openEbookCase() {
+  el('ebook-result-return').href=new URLSearchParams(location.search).get('reader')==='lab'
+    ? './book/35' : 'https://ab-ebook-editorial-preview.jhheo5163.workers.dev/reader#page=35';
   setEbookCase(true);
   showStudio();
   activeRecord = null;
@@ -1151,7 +1153,7 @@ function renderEbookRollout(improvementPassed) {
     reason.textContent = '시승 완료와 수신 철회 집계가 필요합니다.';
   } else {
     status.textContent = passed ? '확대 검토 가능' : '최종 확대 보류';
-    reason.textContent = passed ? '개선폭과 수신 철회 기준을 모두 충족했습니다.' :
+    reason.textContent = passed ? '입력한 교육용 개선폭과 수신 철회 기준을 모두 충족했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.' :
       guardrailPassed ? '확대하려면 완료율이 최소 +0.5%p 개선됐다는 근거가 필요합니다.' :
         improvementPassed ? '수신 철회율 증가를 허용 범위 안으로 확인하지 못했습니다.' :
           '완료율의 최소 개선폭과 수신 철회 기준을 모두 충족하지 못했습니다.';

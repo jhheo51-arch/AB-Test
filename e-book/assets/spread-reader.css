@@ -7,3 +7,4 @@ footer{display:flex;align-items:center;justify-content:center;gap:18px;padding:1
 #reader{overflow:visible}.sheet{width:min(calc((100% - 2px)/2),calc((100vh - 255px)*.746))}.single .sheet{width:min(100%,calc((100vh - 255px)*.746))}
 @media(max-width:600px){.sheet{width:calc((100% - 2px)/2)}.single .sheet{width:100%}}
 #reader.zoomed{overflow:auto}#reader.zoomed .sheet{width:740px}
+.case-guide{max-width:960px;margin:8px auto 16px;padding:16px 20px;background:white;border:1px solid #cedce9;border-radius:8px}.case-guide[hidden]{display:none}.case-guide p{margin:8px 0}.case-guide a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}@media(max-width:600px){.case-guide{margin:8px}}
