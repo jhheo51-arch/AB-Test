@@ -181,8 +181,8 @@ function loadHistory() {
       typeof record?.id === 'string' && typeof record.inputs?.situation === 'string' &&
       Array.isArray(record.plan?.a) && Array.isArray(record.plan?.b) && Array.isArray(record.plan?.data)
     );
-    if (valid.length !== saved.length) throw new Error('Invalid stored experiment');
-    return valid.slice(0, HISTORY_LIMIT);
+    if (valid.length !== saved.length || saved.length > HISTORY_LIMIT) throw new Error('Invalid stored experiment');
+    return valid;
   } catch {
     historyReadFailed = true;
     historyStatus.textContent = '저장된 실험을 읽지 못했습니다. 기존 기록을 보호하기 위해 새 내용은 저장하지 않습니다. 현재 작업은 실험 계획서로 내려받아 보관하세요.';
@@ -202,11 +202,11 @@ function persistHistory() {
   }
 }
 
-function showStudio() {
+function showStudio(recordId = '') {
   el('studio').hidden = false;
   el('dashboard-back').hidden = false;
   el('dashboard').hidden = true;
-  if (!ebookCaseActive) history.replaceState(null, '', './#studio');
+  if (!ebookCaseActive) history.replaceState(null, '', './#studio' + (recordId ? '/' + encodeURIComponent(recordId) : ''));
   setCurrentNavigation(ebookCaseActive ? 'rail-case' : 'rail-design');
 }
 
@@ -493,13 +493,13 @@ el('home-tasks-more').addEventListener('click',()=>{
 });
 let dashboardVerification;
 el('home-verification').disabled=true;
-el('home-verification').textContent='검증 기록 불러오는 중';
+el('home-verification').textContent='도움말 불러오는 중';
 fetch('./verification.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
   dashboardVerification=data;
   el('home-verification').disabled=false;
-  el('home-verification').textContent='검증 기록 '+data.checks.length+'개';
+  el('home-verification').textContent='도구 품질 확인';
   renderVerificationChart();
-}).catch(()=>{el('home-verification').disabled=false;el('home-verification').textContent='검증 기록 연결 확인';renderVerificationChart(true);});
+}).catch(()=>{el('home-verification').disabled=false;el('home-verification').textContent='도움말 연결 확인';renderVerificationChart(true);});
 function renderVerificationChart(){
   el('winner-heading').textContent='확인할 항목';
   const all=dashboardRecords(),attention=dashboardAttention().filter(c=>c.target!=='result');
@@ -534,6 +534,7 @@ el('home-verification').addEventListener('click',()=>{
 
 let caseLibrary=[];
 let caseRunState='loading';
+let caseSaveError='';
 let portfolioScope='all';
 try {const saved=localStorage.getItem(HISTORY_KEY+'.portfolio-scope');if(['all','mine','verified'].includes(saved))portfolioScope=saved;}catch{}
 const scopeParam=new URL(location.href).searchParams.get('scope');if(['all','mine','verified'].includes(scopeParam))portfolioScope=scopeParam;
@@ -555,13 +556,25 @@ Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{
     if(!run||run.status!=='PASS'||!run.restored||run.winner!==c.expected.winner||run.rollout!==c.expected.rollout)throw Error();
     return {...c,preview:true,verification:{date:evidence.date,status:run.status,restored:run.restored}};
   });
-  caseRunState='ready';renderDashboard();
-}).catch(()=>{caseLibrary=[];caseRunState='error';renderDashboard();});
+  if(historyReadFailed)throw Error('저장된 기록을 읽지 못해 50개 실험을 추가하지 않았습니다.');
+  const previous=records,stored=localStorage.getItem(HISTORY_KEY);
+  if(JSON.stringify(JSON.parse(stored||'[]'))!==JSON.stringify(records))throw Error('다른 탭에서 기록이 바뀌었습니다. 새로고침하면 내 실험을 다시 불러옵니다.');
+  const merged=JourneyPortfolio.merge(records,caseLibrary,HISTORY_LIMIT);
+  if(merged.added){
+    records=merged.records;
+    if(!persistHistory()){records=previous;throw Error('50개 실험을 저장하지 못했습니다. 기존 실험은 그대로입니다. 저장 공간을 확인해 주세요.');}
+    if(!scopeParam){
+      portfolioScope='all';
+      for(const id of ['portfolio-scope','history-scope'])el(id).value=portfolioScope;
+      try{localStorage.setItem(HISTORY_KEY+'.portfolio-scope',portfolioScope);}catch{}
+    }
+  }
+  caseRunState='ready';renderHistory();
+}).catch(error=>{caseLibrary=[];caseRunState='error';caseSaveError=error.message||'실험을 불러오지 못했습니다.';renderDashboard();});
 function dashboardRecords(){
-  if(portfolioScope==='mine')return records;
-  if(portfolioScope==='verified')return caseLibrary;
-  const edited=new Set(records.map(r=>r.caseId).filter(Boolean));
-  return [...records,...caseLibrary.filter(r=>!edited.has(r.id))];
+  if(portfolioScope==='mine')return records.filter(r=>r.origin!=='library');
+  if(portfolioScope==='verified')return records.filter(r=>r.synthetic||r.demo);
+  return records;
 }
 function openHistoryFilter(key='',value=''){
   searchInput.value='';decisionSelect.value='';rolloutSelect.value='';
@@ -579,7 +592,7 @@ function dashboardOpen(record,target='result') {
   if(record.preview){
     if(record.origin==='library'){
       startNewExperiment();demo=false;currentPlan=structuredClone(record.plan);
-      createRecord({...record.inputs},{origin:'library',name:record.name});
+      if(!createRecord({...record.inputs},{origin:'library',name:record.name}))return;
       activeRecord.synthetic=true;activeRecord.caseId=record.id;activeRecord.category=record.category;
       activeRecord.criteria={...record.criteria};activeRecord.provenance={...record.provenance};activeRecord.counts=structuredClone(record.counts);
       persistHistory();renderHistory();showCriteria(activeRecord);drawPlan(true);focusRecordSection(hasGroupCounts(record)?target:'counts');return;
@@ -628,21 +641,21 @@ function renderDecisionOverview() {
   const all=dashboardRecords(), summaries=all.map(evaluateRecord), n=all.length;
   const loading=portfolioScope!=='mine'&&caseRunState==='loading';
   const completeCount=all.filter(hasGroupCounts).length;
-  const verified=all.filter(r=>r.preview).length;
-  el('home-context').textContent=portfolioScope==='mine'?'이 브라우저의 내 실험':portfolioScope==='verified'?'실행 검증 기록 / 가상 집계':'내 실험과 실행 검증 기록 / 가상 집계 포함';
-  if(portfolioScope!=='mine'&&caseRunState!=='ready')el('home-context').textContent=caseRunState==='error'?'검증 기록 불러오기 실패 / 내 실험은 유지됩니다.':'실행 검증 기록을 불러오는 중입니다.';
+  const synthetic=all.filter(r=>r.synthetic||r.demo).length;
+  el('home-context').textContent=portfolioScope==='mine'?'직접 추가한 내 실험':portfolioScope==='verified'?'내 실험 / 가상 집계':'내 실험 전체 / 가상 집계 포함';
+  if(caseRunState!=='ready')el('home-context').textContent=caseRunState==='error'?caseSaveError:'내 실험을 불러오는 중입니다.';
   el('home-verdict').textContent='전체 실험 현황';
   el('home-metrics').replaceChildren(
     homeMetric('전체 실험',n+'개'),homeMetric('집계 입력 완료',completeCount+'개'),homeMetric('집계 입력 전',n-completeCount+'개'),
     homeMetric('관측 확인',all.filter(r=>r.counts?.complete===true).length+'개'),
-    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),homeMetric('실행 검증 원본',verified+'개'));
+    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),homeMetric('확대 검토 가능',summaries.filter(s=>s.rollout[0]==='확대 검토 가능').length+'개'));
   el('home-journeys').replaceChildren();
-  el('home-scope').textContent=caseRunState==='error'?'실행 검증 기록을 불러오지 못했습니다. 내 실험은 그대로 유지됩니다.':caseRunState==='loading'?'실행 검증 기록을 불러오는 중입니다.':verified?verified+'개는 가상 집계로 판정과 저장 복원을 검증한 원본입니다. 실제 캠페인 성과와 구분합니다.':'내 실험 '+n+'개 / 기록은 이 브라우저에 저장됩니다.';
+  el('home-scope').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'내 실험 '+n+'개 / 가상 집계 '+synthetic+'개 / 수정과 백업이 가능합니다.';
   const next=homeNode('a','전체 실험 기록 보기');next.id='home-next';next.className='home-action';next.href='?view=history&scope='+portfolioScope;next.onclick=e=>{e.preventDefault();openHistoryFilter();};el('home-next').replaceWith(next);
   el('evidence-heading').textContent='실험별 A/B 전환율';el('home-example').hidden=false;
   el('dash-bars').replaceChildren(...all.slice(0,4).map(r=>dashboardRecordRow(r)));
-  if(!n)el('dash-bars').append(homeNode('p','내 실험이 없습니다. 새 실험을 설계하거나 실행 검증 기록을 열어 시작하세요.','overview-empty'));
-  el('home-chart-note').textContent=n?'달성 인원 ÷ 배정 인원 / 내 실험 우선, 실행 검증 원본 포함':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
+  if(!n)el('dash-bars').append(homeNode('p','선택한 조건의 실험이 없습니다. 전체 실험을 선택하거나 새 실험을 설계해 보세요.','overview-empty'));
+  el('home-chart-note').textContent=n?'달성 인원 ÷ 배정 인원 / 최근에 연 실험부터 표시':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
   el('home-reasons').replaceChildren();el('home-reasons').hidden=true;
   el('home-evidence-more').textContent='전체 '+n+'개와 판정 근거 보기';
   el('decision-heading').textContent='전체 실험의 확대 상태';
@@ -682,7 +695,7 @@ function renderDecisionOverview() {
   for(const id of ['home-evidence-more','home-tasks-more'])el(id).disabled=loading;
   if(loading){
     for(const node of document.querySelectorAll('#home-metrics strong,#home-statuses strong,#donut-total strong'))node.textContent='—';
-    el('dash-bars').replaceChildren(homeNode('p','실행 검증 기록을 불러오는 중입니다.','overview-empty'));
+    el('dash-bars').replaceChildren(homeNode('p','내 실험을 불러오는 중입니다.','overview-empty'));
     el('readiness-score').textContent='불러오는 중';
     el('home-evidence-more').textContent='실험 기록 불러오는 중';
     for(const link of document.querySelectorAll('#home-next,#home-statuses a,#winner-counts a')){link.setAttribute('aria-disabled','true');link.onclick=e=>e.preventDefault();}
@@ -691,8 +704,8 @@ function renderDecisionOverview() {
 
 function renderDashboard() {
   const visibleRecords=dashboardRecords();
-  el('my-experiments').querySelector('small').textContent={all:'전체 실험',mine:'내 실험',verified:'실행 검증 기록'}[portfolioScope];
-  el('dash-empty').textContent=portfolioScope==='mine'?'아직 저장한 실험이 없습니다. 새 실험에서 시작해 보세요.':caseRunState==='error'?'실행 검증 기록을 불러오지 못했습니다. 새로고침하거나 내 실험을 선택해 주세요.':'실험 기록을 불러오는 중입니다.';
+  el('my-experiments').querySelector('small').textContent={all:'내 실험 전체',mine:'직접 추가한 실험',verified:'가상 집계 실험'}[portfolioScope];
+  el('dash-empty').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'선택한 조건의 실험이 없습니다. 전체 실험을 선택하거나 새 실험을 설계해 보세요.';
   el('dash-empty').hidden = visibleRecords.length > 0;
   el('dash-list').replaceChildren(...visibleRecords.map(record => {
     const row = document.createElement('li');
@@ -855,13 +868,17 @@ function renderSidebarHistory() {
 function createRecord(inputs, options = {}) {
   const previous = demo && activeRecord?.demo ? activeRecord : null;
   const id = previous?.id ?? crypto.randomUUID();
-  activeRecord = {
+  const remaining=records.filter(record=>record.id!==id);
+  if(remaining.length>=HISTORY_LIMIT){historyStatus.textContent=status.textContent='저장 한도 '+HISTORY_LIMIT+'개에 도달했습니다. 기존 기록을 삭제하지 않았습니다. 백업 후 저장할 실험을 정리해 주세요.';return false;}
+  const before=records,next = {
     id, inputs, demo, name: options.name || previous?.name, origin: options.origin || (demo ? 'sample' : 'gemini'), plan: currentPlan, customer: customer.value, step, criteria: previous?.criteria, provenance: previous?.provenance, counts: previous?.counts
   };
-  records = [activeRecord, ...records.filter(record => record.id !== activeRecord.id)].slice(0, HISTORY_LIMIT);
-  persistHistory();
+  records = [next, ...remaining];
+  if(!persistHistory()){records=before;status.textContent=historyStatus.textContent;return false;}
+  activeRecord=next;
   sidebar.open = true;
   renderHistory();
+  return true;
 }
 
 function openRecord(record) {
@@ -870,7 +887,7 @@ function openRecord(record) {
     persistHistory();
   }
   setEbookCase(false);
-  showStudio();
+  showStudio(record.id);
   activeRecord = record;
   el('situation').value = asPrompt(record.inputs);
   consent.checked = false;
@@ -1243,7 +1260,7 @@ el('example').addEventListener('click', () => {
   step = 0;
   customer.value = 'booked';
   currentPlan = samplePlan();
-  createRecord({...sample});
+  if(!createRecord({...sample}))return;
   drawPlan(true);
   syncForm();
 });
@@ -1285,7 +1302,7 @@ el('manual-design').addEventListener('submit', event => {
   currentPlan.b = stageNames.map((_,i) => values['b'+i].trim());
   currentPlan.data = data;
   demo = false; step = 0; activeRecord = null;
-  createRecord({situation:currentPlan.hypothesis,a:currentPlan.a.join(' / '),b:currentPlan.b.join(' / ')}, {origin:'manual',name:values.name.trim()});
+  if(!createRecord({situation:currentPlan.hypothesis,a:currentPlan.a.join(' / '),b:currentPlan.b.join(' / ')}, {origin:'manual',name:values.name.trim()}))return;
   el('manual-entry').hidden = true;
   el('design-entry').hidden = false;
   el('situation').value = asPrompt(activeRecord.inputs);
@@ -1345,7 +1362,7 @@ form.addEventListener('submit', async (event) => {
     demo = false;
     step = 0;
     status.textContent = 'Gemini가 두 여정과 실험 계획을 설계했습니다.';
-    createRecord(inputs);
+    if(!createRecord(inputs))return;
     drawPlan(true);
   } catch (error) {
     status.textContent = error.message || 'Gemini 응답을 받지 못했습니다.';
@@ -1827,7 +1844,7 @@ function backupScopes(){
 el('backup-open').onclick=()=>{resetBackup();el('backup-file').value='';backupScopes();el('backup-dialog').showModal();if(historyReadFailed)backupError('현재 저장된 기록을 읽지 못해 가져오기를 중단합니다. 기존 브라우저 기록을 먼저 확인해 주세요.');};
 el('backup-close').onclick=()=>el('backup-dialog').close();
 el('backup-dialog').addEventListener('close',resetBackup);
-el('backup-view').onclick=()=>{el('backup-dialog').close();portfolioScope='mine';openHistoryFilter();};
+el('backup-view').onclick=()=>{el('backup-dialog').close();portfolioScope='all';openHistoryFilter();};
 el('backup-export').onclick=async()=>{
   const button=el('backup-export');button.disabled=true;el('backup-errors').hidden=true;
   try{

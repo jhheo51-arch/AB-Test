@@ -136,12 +136,14 @@ with sync_playwright() as pw:
             page.on('pageerror', lambda e, product=product: report['pageErrors'].append({'browser': product, 'error': str(e)}))
             page.on('request', lambda r, product=product: report['postRequests'].append({'browser': product, 'url': r.url}) if r.method == 'POST' else None)
             page.goto(base_url + '/?view=history&scope=mine')
-            assert records(page) == []
+            page.wait_for_function("JSON.parse(localStorage.getItem('journey-comparator.history.v1')||'[]').length===50")
+            assert all(r['synthetic'] and not r.get('preview') for r in records(page))
             report['products'][product] = {'executable': str(executable), 'version': browser.version,
                                           'userAgent': page.evaluate('navigator.userAgent')}
             pages[product] = page
         chrome, edge = pages['chrome'], pages['edge']
-        passed('실제 설치된 Chrome과 Edge 실행, 두 저장 공간이 비어 있음 확인')
+        baseline = {name: records(page) for name, page in pages.items()}
+        passed('실제 설치된 Chrome과 Edge 실행, 각각 독립 저장 공간에 수정 가능한 기본 50개 확인')
 
         chrome.goto(base_url + '/')
         chrome.locator('#dash-start').click()
@@ -163,17 +165,18 @@ with sync_playwright() as pw:
 
         chrome_backup = backup_export(chrome, latest['id'], 'chrome-backup.json')
         source = json.loads(chrome_backup.read_text(encoding='utf-8'))['records']
-        assert source == records(chrome)
+        assert source == [next(r for r in records(chrome) if r['id'] == latest['id'])]
         assert len(source) == 1 and len(source[0]['csvHistory']) == 2
         passed('Chrome 실제 백업 다운로드에 집계, 출처, 설계, 기준과 두 이력 전체 일치')
 
         backup_preview(edge, chrome_backup)
         expect(edge.locator('#backup-summary')).to_contain_text('새 실험 1개')
-        assert records(edge) == []
+        assert records(edge) == baseline['edge']
         edge.locator('#backup-summary').scroll_into_view_if_needed()
         edge.screenshot(path=str(out / 'edge-import-preview.png'))
         apply_backup(edge)
-        assert records(edge) == source
+        assert next(r for r in records(edge) if r['id'] == latest['id']) == source[0]
+        assert [r for r in records(edge) if r['id'] != latest['id']] == baseline['edge']
         open_record(edge, latest['id'])
         check_current(edge, 122, '판단 보류', '최종 확대 보류', '가상 집계 검토', '2026-11-02 ~ 2026-11-29')
         passed('Chrome 백업을 Edge로 가져온 뒤 새로고침, 모든 필드와 현재 판정 일치')
@@ -186,7 +189,7 @@ with sync_playwright() as pw:
         passed('Edge CSV 이전 이력의 파일명, 시각, 전후 인원, 출처와 당시 판정 보존')
 
         edge.locator('.csv-history-event').first.locator('[data-restore-side=before]').click()
-        assert records(edge) == source
+        assert next(r for r in records(edge) if r['id'] == latest['id']) == source[0]
         edge.locator('#csv-restore-apply').click()
         edge.reload()
         restored = records(edge)[0]
@@ -212,9 +215,9 @@ with sync_playwright() as pw:
         assert records(chrome) == before
         apply_backup(chrome)
         all_chrome = records(chrome)
-        assert len(all_chrome) == 2
+        assert len(all_chrome) == 52
         assert next(r for r in all_chrome if r['id'] == latest['id']) == before[0]
-        copied = next(r for r in all_chrome if r['id'] != latest['id'])
+        copied = next(r for r in all_chrome if r.get('backupOriginId') == latest['id'])
         assert copied['backupOriginId'] == latest['id']
         assert {k: v for k, v in copied.items() if k not in ['id', 'backupOriginId']} == {k: v for k, v in exported.items() if k not in ['id', 'backupOriginId']}
         passed('Edge 복원본을 Chrome에 가져와 새로고침, 원래 122명 기록 보존하며 175명 사본과 세 이력 복원')

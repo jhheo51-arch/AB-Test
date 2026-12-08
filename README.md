@@ -1,5 +1,7 @@
 # A/B Test
 
+2026-12-08: 기본 50개를 수정과 백업이 가능한 **내 실험**에 통합했습니다. 실제 휴대폰은 현재 연결할 기기가 없어 미검증입니다. [최신 변경과 확인 범위](tool/journey-comparator/QA-OWNED-EXPERIMENTS.md).
+
 CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니다. 전자책 저자는 허재혁입니다.
 
 | 작업 | 진입점 |
@@ -15,9 +17,9 @@ CRM A/B 테스트의 설계·분석·판단을 돕는 공개 프로젝트입니�
 
 ## 실험과 CSV 이력 백업
 
-[Journey Lab 실험 기록](https://ab-journey-preview.jhheo5163.workers.dev/?view=history&scope=mine)에서 **실험 백업 / 가져오기**를 누르세요. 내 실험 전체 또는 하나를 JSON 파일로 받고, 다른 브라우저에서 같은 메뉴로 가져옵니다. 설계, 집계, 출처, 사전 기준과 CSV 갱신 및 복원 이력을 함께 옮깁니다. 적용 전에 추가할 실험과 현재 판정을 확인합니다. 같은 기록은 건너뛰고 내용이 달라진 같은 ID의 실험은 별도 사본으로 추가해 기존 기록을 유지합니다.
+[Journey Lab 실험 기록](https://ab-journey-preview.jhheo5163.workers.dev/?view=history&scope=all)에서 **실험 백업 / 가져오기**를 누르세요. 내 실험 전체 또는 하나를 JSON 파일로 받고, 다른 브라우저에서 같은 메뉴로 가져옵니다. 설계, 집계, 출처, 사전 기준과 CSV 갱신 및 복원 이력을 함께 옮깁니다. 적용 전에 추가할 실험과 현재 판정을 확인합니다. 같은 기록은 건너뛰고 내용이 달라진 같은 ID의 실험은 별도 사본으로 추가해 기존 기록을 유지합니다.
 
-자동 동기화는 아닙니다. API 키, 원본 CSV와 기본 검증 사례 50개는 백업하지 않습니다. 백업에는 입력한 자료 위치와 담당자 등이 포함되므로 공유 전 확인하세요. [사용법](tool/journey-comparator/README.md#실험과-csv-이력-백업), [검증 결과와 제한](tool/journey-comparator/QA-BACKUP.md).
+자동 동기화는 아닙니다. 기본 50개도 백업하며 API 키와 원본 CSV는 백업하지 않습니다. 백업에는 입력한 자료 위치와 담당자 등이 포함되므로 공유 전 확인하세요. [사용법](tool/journey-comparator/README.md#실험과-csv-이력-백업), [검증 결과와 제한](tool/journey-comparator/QA-BACKUP.md).
 
 2026-12-08 실제 설치된 Chrome과 Edge에서 백업을 양방향으로 옮기는 12개 항목을 통과했습니다. 새로고침 후 집계, 출처, 판정과 CSV 이력이 유지되고 과거 집계 복원 뒤 대시보드와 한 페이지 PRD도 일치합니다. [브라우저별 검증과 증빙](tool/journey-comparator/QA-BACKUP.md#chrome과-edge-양방향-실제-검증).
 
@@ -72,7 +74,7 @@ PDF **35쪽** 도표 아래에 B안 완료 364명일 때 수신 철회 19명은 
 
 **CSV 갱신 이력**에서는 실험별 적용 시각, 파일명, 인원과 출처의 변경, 당시 판정을 확인합니다. 변경 전후 중 원하는 집계를 현재 값과 비교한 뒤 복원하면 대시보드와 PRD도 바뀝니다. 복원도 새 이력으로 남습니다. 현재 사전 기준은 유지하므로 과거 판정과 복원 후 판정이 다를 수 있습니다. 이력은 같은 브라우저에만 저장되며 기능 도입 전의 과거 변경은 복원할 수 없습니다. [복원 사용법](tool/journey-comparator/README.md#csv-이력-확인과-이전-집계-복원), [검증 결과](tool/journey-comparator/QA-CSV-HISTORY.md)
 
-**대시보드 최신 구성:** 판정과 저장 복원을 실행 검증한 50개 교육용 실험을 기본으로 보여줍니다. 전체 실험, 내 실험, 실행 검증 기록을 구분하고 각 실험의 전환율, 승자, 확대 판단과 확인할 항목을 같은 집계에 반영합니다. 실제 고객 캠페인 50건의 성과는 아닙니다. [대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/)에서 상단 **시연영상 보기**를 누르면 실제 Gemini 설계와 직접 작성, 한 페이지 PRD 활용을 확인할 수 있습니다. [최신 변경과 검증](tool/journey-comparator/QA-VERIFIED-PORTFOLIO.md)
+**대시보드 최신 구성:** 50개를 수정 가능한 내 실험으로 저장합니다. 내 실험 전체, 직접 추가한 실험, 가상 집계 실험 중 범위를 고르고 각 실험의 전환율, 승자, 확대 판단과 확인할 항목을 같은 집계에 반영합니다. 실제 고객 캠페인 50건의 성과는 아닙니다. [대시보드 열기](https://ab-journey-preview.jhheo5163.workers.dev/)에서 상단 **시연영상 보기**를 누르면 실제 Gemini 설계와 직접 작성, 한 페이지 PRD 활용을 확인할 수 있습니다. [최신 변경과 확인 범위](tool/journey-comparator/QA-OWNED-EXPERIMENTS.md)
 
 
 캠페인 운영자가 상황과 A안, B안을 자연어로 적으면 Gemini가 두 여정을 설계합니다. **정기점검 예시로 시작**하면 가상 고객의 경로를 비교할 수 있습니다. **집계 입력으로 이동**에서 A/B별 배정 인원과 목표 달성 인원을 입력하면 승자 또는 보류 이유가 표시됩니다. 이전 설계와 집계는 왼쪽 **실험 기록**에서 다시 열 수 있습니다.
@@ -171,4 +173,4 @@ python scripts/refresh_project_status.py
 
 2026-12-08 실제 Gemini로 빈 화면에서 정기점검 여정을 설계하고 집계 판정과 복원을 다시 확인했습니다. 직접 작성과 한 페이지 PRD 과정을 유지한 2분 55초 시연영상도 갱신했습니다. [실제 응답과 검증 결과](tool/journey-comparator/QA-GEMINI-LIVE.md)를 확인하세요.
 
-[AB Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)의 **50개 가상 사례**에서 업무에 맞는 여정을 고르세요. 선택한 사례는 내 실험에 복사되며 집계와 판단을 저장하고 복원합니다. [50개 사례별 검사 결과](tool/journey-comparator/QA-CASES-50.md)에 검증 범위와 사용 제한을 기록했습니다. 30개 기능 검사 이력과 50개 가상 캠페인은 구분합니다.
+[AB Journey Lab](https://ab-journey-preview.jhheo5163.workers.dev/)의 **실험 기록**에서 업무에 맞는 여정을 고르세요. 50개 모두 내 실험에 저장되며 집계와 판단을 수정하고 복원합니다. [50개 사례별 검사 결과](tool/journey-comparator/QA-CASES-50.md)에 검증 범위와 사용 제한을 기록했습니다. 30개 기능 검사 이력과 50개 가상 캠페인은 구분합니다.

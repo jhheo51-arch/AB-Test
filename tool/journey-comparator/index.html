@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="csv-import.js" defer></script>
 <script src="backup.js" defer></script>
+<script src="portfolio.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -63,7 +64,7 @@
     <div id="home-metrics" class="home-metrics"></div>
     <div id="home-journeys"></div>
     <p id="home-scope" class="home-scope"></p>
-    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><label class="portfolio-scope-label"><span class="sr-only">대시보드 범위</span><select id="portfolio-scope" disabled><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label></div>
+    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><label class="portfolio-scope-label"><span class="sr-only">대시보드 범위</span><select id="portfolio-scope" disabled><option value="all">내 실험 전체</option><option value="mine">직접 추가한 실험</option><option value="verified">가상 집계 실험</option></select></label></div>
   </article>
   <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">시승 사례의 완료율</h2>
@@ -85,11 +86,11 @@
     <div id="verification-bars"></div>
     <ul id="next-tasks"></ul>
     <div id="home-presets"></div>
-    <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">검증 기록 보기</button></div>
+    <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">도구 품질 확인</button></div>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
     <div class="backup-toolbar"><button id="backup-open" type="button">실험 백업 / 가져오기</button><p>다른 브라우저에서도 집계와 CSV 이력을 이어서 사용하세요.</p></div>
-    <div class="history-tools"><label>기록 범위<select id="history-scope" disabled><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label>
+    <div class="history-tools"><label>기록 범위<select id="history-scope" disabled><option value="all">내 실험 전체</option><option value="mine">직접 추가한 실험</option><option value="verified">가상 집계 실험</option></select></label>
       <label>실험명 또는 집계 기간 검색<input id="experiment-search" type="search" placeholder="실험명 또는 기간" aria-controls="dash-list"></label>
       <label>승자 판정<select id="decision-filter" aria-controls="dash-list">
         <option value="">전체</option><option>판단 보류</option><option>B안 승자</option><option>A안 승자</option><option>결과 대기</option>
@@ -387,7 +388,7 @@
     <p>내 실험의 설계, 집계, 출처, 사전 기준과 CSV 갱신 이력을 JSON 파일로 옮깁니다. 서버나 Gemini로 보내지 않습니다.</p>
     <section aria-labelledby="backup-export-title"><h3 id="backup-export-title">1. 이 브라우저에서 백업 받기</h3>
       <label for="backup-scope">백업할 실험</label><select id="backup-scope"></select>
-      <p>검색 필터와 상관없이 선택한 실험을 백업합니다. 저장하지 않은 설계와 기본 검증 사례 50개, API 키는 포함하지 않습니다. 파일에는 입력한 설계와 출처가 담기므로 공유 전에 확인하세요.</p>
+      <p>검색 필터와 상관없이 선택한 실험을 백업합니다. 내 실험으로 저장된 50개 가상 실험도 포함합니다. 저장하지 않은 설계와 API 키는 제외합니다. 파일에는 입력한 설계와 출처가 담기므로 공유 전에 확인하세요.</p>
       <button id="backup-export" type="button">백업 파일 받기</button>
     </section>
     <section aria-labelledby="backup-import-title"><h3 id="backup-import-title">2. 다른 브라우저에서 가져오기</h3>
