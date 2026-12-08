@@ -1814,3 +1814,69 @@ el('csv-restore-apply').onclick=()=>{
   el('csv-import-status').textContent='이전 집계를 복원하고 새 이력으로 저장했습니다. 대시보드와 PRD도 복원한 값으로 갱신됐습니다.';
   focusRecordSection('result');
 };
+
+let backupPending=null,backupReadToken=0;
+function backupError(message){const box=el('backup-errors');box.hidden=false;box.textContent=message;box.focus();}
+function resetBackup(){backupPending=null;backupReadToken++;el('backup-preview').hidden=true;el('backup-view').hidden=true;el('backup-apply').disabled=true;el('backup-errors').hidden=true;el('backup-status').textContent='';}
+function backupScopes(){
+  const select=el('backup-scope');select.replaceChildren();
+  const all=homeNode('option','내 실험 전체 ('+records.length+'개)');all.value='all';select.append(all);
+  for(const r of records){const option=homeNode('option',experimentName(r));option.value=r.id;select.append(option);}
+  el('backup-export').disabled=!records.length||historyReadFailed;
+}
+el('backup-open').onclick=()=>{resetBackup();el('backup-file').value='';backupScopes();el('backup-dialog').showModal();if(historyReadFailed)backupError('현재 저장된 기록을 읽지 못해 가져오기를 중단합니다. 기존 브라우저 기록을 먼저 확인해 주세요.');};
+el('backup-close').onclick=()=>el('backup-dialog').close();
+el('backup-dialog').addEventListener('close',resetBackup);
+el('backup-view').onclick=()=>{el('backup-dialog').close();portfolioScope='mine';openHistoryFilter();};
+el('backup-export').onclick=async()=>{
+  const button=el('backup-export');button.disabled=true;el('backup-errors').hidden=true;
+  try{
+    // Back up durable values, not unsaved form edits or another tab's stale in-memory copy.
+    const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'),scope=el('backup-scope').value;
+    const selected=scope==='all'?saved:saved.filter(r=>r.id===scope);
+    if(!selected.length)throw Error('백업할 실험이 없습니다. 실험을 저장한 뒤 다시 열어 주세요.');
+    const json=await JourneyBackup.encode(selected),stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    savePlanBlob(new Blob([json],{type:'application/json;charset=utf-8'}),'Journey-Lab_실험백업_'+selected.length+'개_'+stamp+'.json');
+    el('backup-status').textContent=selected.length+'개 실험과 CSV 이력을 백업 파일로 준비했습니다. 브라우저 다운로드를 확인하세요.';
+  }catch(error){backupError(error.message||'백업하지 못했습니다.');}finally{button.disabled=!records.length||historyReadFailed;}
+};
+el('backup-file').addEventListener('change',async()=>{
+  resetBackup();const token=backupReadToken,file=el('backup-file').files[0];if(!file)return;
+  try{
+    if(historyReadFailed)throw Error('현재 브라우저 기록을 읽지 못해 가져오기를 중단했습니다.');
+    if(!/\.json$/i.test(file.name))throw Error('Journey Lab에서 받은 .json 백업 파일을 선택해 주세요.');
+    if(file.size>JourneyBackup.limit)throw Error('5MB 이하의 백업 파일을 선택해 주세요.');
+    el('backup-status').textContent='파일 형식과 이력을 확인하고 있습니다.';
+    const buffer=await file.arrayBuffer();let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{throw Error('UTF-8 백업 JSON을 읽지 못했습니다. 원본 파일을 선택해 주세요.');}
+    const payload=await JourneyBackup.decode(text);
+    if(token!==backupReadToken||!el('backup-dialog').open)return;
+    const stored=localStorage.getItem(HISTORY_KEY),existing=JSON.parse(stored||'[]');
+    if(existing.length)JourneyBackup.validateRecords(existing);
+    const merged=JourneyBackup.merge(existing,payload.records);
+    backupPending={...merged,stored};
+    const counts=merged.items.reduce((a,item)=>(a[item.action]++,a),{add:0,copy:0,skip:0});
+    el('backup-summary').textContent='새 실험 '+counts.add+'개 / 별도 사본 '+counts.copy+'개 / 동일 기록 '+counts.skip+'개 건너뜀';
+    el('backup-date').textContent='백업 시각: '+csvTime(payload.exportedAt)+' / 파일: '+file.name;
+    el('backup-items').replaceChildren(...merged.items.map(({record,action})=>{
+      const card=homeNode('article',null,'backup-item'),s=summarizeRecord(record);
+      card.append(homeNode('h4',experimentName(record)),homeNode('strong',{add:'새 실험으로 추가',copy:'기존 실험을 유지하고 별도 사본으로 추가',skip:'같은 내용이 있어 건너뜀'}[action]),homeNode('p','CSV 이력 '+(record.csvHistory?.length||0)+'개 / '+s.rates),homeNode('p','승자: '+s.decision+' / '+s.rollout[0]),homeNode('p',s.reason),homeNode('p','집계 기간: '+(record.provenance?.period||'미입력')+'\n출처: '+(record.provenance?.location||'미입력')+'\n추출 담당자: '+(record.provenance?.owner||'미입력')));return card;
+    }));
+    el('backup-preview').hidden=false;el('backup-apply').disabled=counts.add+counts.copy===0;
+    el('backup-status').textContent=counts.add+counts.copy?'아직 저장하지 않았습니다. 확인 후 가져오기를 누르세요.':'모두 같은 기록입니다. 기존 실험과 이력은 그대로 유지됩니다.';
+    el('backup-summary').focus();
+  }catch(error){if(token===backupReadToken){backupPending=null;el('backup-file').value='';el('backup-status').textContent='';backupError(error.message||'파일을 가져오지 못했습니다.');}}
+});
+el('backup-apply').onclick=()=>{
+  if(!backupPending)return;
+  try{
+    if(localStorage.getItem(HISTORY_KEY)!==backupPending.stored)throw Error('미리보기 이후 브라우저 기록이 바뀌었습니다. 파일을 다시 선택해 주세요.');
+    const previous=records;records=backupPending.records;
+    if(!persistHistory()){records=previous;throw Error('저장 공간 부족 또는 브라우저 설정으로 가져오지 못했습니다. 기존 기록은 바꾸지 않았습니다.');}
+    if(activeRecord)activeRecord=records.find(r=>r.id===activeRecord.id)||activeRecord;
+    const added=backupPending.items.filter(item=>item.action!=='skip').length;
+    backupPending=null;el('backup-file').value='';el('backup-preview').hidden=true;backupScopes();renderHistory();
+    el('backup-view').hidden=false;
+    el('backup-status').textContent=added+'개 실험을 저장했습니다. 실험 기록에서 내 실험을 선택해 열거나, 새로고침해도 이어서 사용할 수 있습니다.';
+  }catch(error){backupPending=null;el('backup-file').value='';el('backup-apply').disabled=true;backupError(error.message);}
+};

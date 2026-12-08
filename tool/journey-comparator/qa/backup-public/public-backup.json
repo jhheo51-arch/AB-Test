@@ -1,0 +1,1258 @@
+{
+  "format": "ab-journey-lab-backup",
+  "version": 1,
+  "exportedAt": "2026-12-08T02:04:18.213Z",
+  "records": [
+    {
+      "id": "6f723fc6-0ebe-4338-8f15-09e873317708",
+      "inputs": {
+        "situation": "정기점검 안내를 받은 고객의 예약을 늘리고 싶어요.",
+        "a": "첫 안내 다음 날에도 미예약이면 같은 문구로 다시 안내합니다.",
+        "b": "첫 안내 이틀 뒤에도 미예약이면 같은 문구로 다시 안내합니다."
+      },
+      "demo": true,
+      "name": "정기점검 재안내 비교 (가상)",
+      "origin": "sample",
+      "plan": {
+        "hypothesis": "같은 리마인드를 다음 날 또는 이틀 뒤에 보내면 예약 완료율이 달라지는지 비교합니다.",
+        "a": [
+          "정기점검 첫 안내를 받습니다.",
+          "첫 안내 후 다음 날까지 기다립니다.",
+          "아직 예약하지 않았습니다.",
+          "재안내 발송 · 미예약 및 수신 동의"
+        ],
+        "b": [
+          "정기점검 첫 안내를 받습니다.",
+          "첫 안내 후 이틀 뒤까지 기다립니다.",
+          "고객이 예약을 완료했습니다.",
+          "재안내 제외 · 예약 완료"
+        ],
+        "assignment": "첫 안내 대상 중 실험 참여 고객을 같은 시작점에서 A/B에 무작위로 나눕니다.",
+        "metric": "배정 고객의 예약 완료율을 비교하고 수신 철회율도 함께 확인합니다.",
+        "stopping": "사전에 정한 표본 수에 도달하고 마지막 배정 고객의 동일한 관측 기간이 끝난 뒤 비교합니다. 기간과 목표 인원은 발송 전에 정합니다.",
+        "data": [
+          "배정 기록: 고객 식별자, A/B 그룹, 배정 시각",
+          "발송 이력: 첫 안내 및 재안내 시각과 발송 여부",
+          "예약 시스템: 예약 여부와 완료 시각",
+          "수신 동의 이력: 철회 여부와 시각"
+        ]
+      },
+      "customer": "booked",
+      "step": 0,
+      "criteria": {
+        "sampleSize": 1000,
+        "minLift": 0.5,
+        "maxOptOut": 2
+      },
+      "provenance": {
+        "location": "정기점검 예약 집계표 (가상)",
+        "period": "2026-11-01 ~ 2026-11-28",
+        "owner": "가상 사례 작성"
+      },
+      "counts": {
+        "values": {
+          "totalA": "1000",
+          "hitsA": "120",
+          "totalB": "1000",
+          "hitsB": "174",
+          "withdrawA": "0",
+          "withdrawB": "0"
+        },
+        "complete": true,
+        "source": "csvEdited"
+      },
+      "synthetic": true,
+      "csvImport": {
+        "fileName": "aggregate-routine-example.csv",
+        "importedAt": "2026-12-08T01:33:07.169Z",
+        "revision": 8,
+        "synthetic": true,
+        "original": {
+          "name": "정기점검 재안내 비교 (가상)",
+          "values": {
+            "totalA": "1000",
+            "hitsA": "120",
+            "withdrawA": "0",
+            "totalB": "1000",
+            "hitsB": "175",
+            "withdrawB": "0"
+          },
+          "provenance": {
+            "location": "정기점검 예약 집계표 (가상)",
+            "period": "2026-11-01 ~ 2026-11-28",
+            "owner": "가상 사례 작성"
+          }
+        },
+        "restoredAt": "2026-12-08T01:34:33.199Z"
+      },
+      "csvHistory": [
+        {
+          "id": "e44ffba5-1bae-4f55-aa99-6a4e4cab618f",
+          "at": "2026-12-08T01:33:07.169Z",
+          "kind": "import",
+          "before": {
+            "demo": true,
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "verdict": {
+              "values": {
+                "totalA": "",
+                "hitsA": "",
+                "totalB": "",
+                "hitsB": "",
+                "withdrawA": "",
+                "withdrawB": ""
+              },
+              "comparison": {
+                "audit": "직접 입력 / 배정 인원, 목표 달성 인원 순서: A안 미입력명, 미입력명 / B안 미입력명, 미입력명",
+                "decision": "결과 대기",
+                "reason": "두 안의 집계가 들어오면 판정을 표시합니다.",
+                "evidence": "",
+                "expansionLower": null,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 판단 대기",
+                "두 안의 유효한 배정 인원과 달성 인원이 필요합니다."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 1,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          }
+        },
+        {
+          "id": "61c2bcb9-05ec-46b7-a75d-948f7bbfd20f",
+          "at": "2026-12-08T01:33:08.315Z",
+          "kind": "update",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 1,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:33:08.315Z",
+              "revision": 2,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          }
+        },
+        {
+          "id": "b74d62a7-af27-4d6e-8cce-046fd1df9657",
+          "at": "2026-12-08T01:33:20.741Z",
+          "kind": "restore",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:33:08.315Z",
+              "revision": 2,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 3,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:20.741Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "restoredFrom": {
+            "eventId": "61c2bcb9-05ec-46b7-a75d-948f7bbfd20f",
+            "side": "before"
+          }
+        },
+        {
+          "id": "6e2133cb-408e-49d7-98ae-df705b02cf61",
+          "at": "2026-12-08T01:33:29.422Z",
+          "kind": "restore",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 3,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:20.741Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:33:08.315Z",
+              "revision": 4,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:29.422Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "restoredFrom": {
+            "eventId": "b74d62a7-af27-4d6e-8cce-046fd1df9657",
+            "side": "before"
+          }
+        },
+        {
+          "id": "c3c71288-6532-4b5b-b301-1dab852cedba",
+          "at": "2026-12-08T01:33:30.593Z",
+          "kind": "restore",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:33:08.315Z",
+              "revision": 4,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:29.422Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 5,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:30.593Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "restoredFrom": {
+            "eventId": "6e2133cb-408e-49d7-98ae-df705b02cf61",
+            "side": "before"
+          }
+        },
+        {
+          "id": "a4446325-a2b9-4164-8a3a-919ac7cf5ee3",
+          "at": "2026-12-08T01:34:30.787Z",
+          "kind": "restore",
+          "before": {
+            "name": "정기점검 다른 탭 수정 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 0
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 5,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:33:30.593Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 0%p: 허용 범위 초과."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 0
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 6,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:34:30.787Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "175",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 175명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.50% · 차이(B−A) 5.500%p · 95% 신뢰구간 2.395%p ~ 8.605%p",
+                "expansionLower": 0.0239518785155719,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.395%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 0%p: 허용 범위 초과."
+              ]
+            }
+          },
+          "restoredFrom": {
+            "eventId": "c3c71288-6532-4b5b-b301-1dab852cedba",
+            "side": "after"
+          }
+        },
+        {
+          "id": "27928981-f7cc-451a-8b4d-7907f6f011d1",
+          "at": "2026-12-08T01:34:32.352Z",
+          "kind": "update",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "174",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "complete": true,
+              "source": "csvEdited"
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 6,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:34:30.787Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "174",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 (화면에서 수정) / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 174명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.40% · 차이(B−A) 5.400%p · 95% 신뢰구간 2.299%p ~ 8.501%p",
+                "expansionLower": 0.022992497283604883,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.299%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:34:32.352Z",
+              "revision": 7,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          }
+        },
+        {
+          "id": "91883afd-6ce9-4827-bfda-37c011e3bf91",
+          "at": "2026-12-08T01:34:33.199Z",
+          "kind": "restore",
+          "before": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "withdrawA": "0",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawB": "0"
+              },
+              "source": "csv",
+              "complete": true
+            },
+            "provenance": {
+              "location": "정기점검 재집계표 (가상)",
+              "period": "2026-11-02 ~ 2026-11-29",
+              "owner": "가상 집계 검토"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "routine-updated.csv",
+              "importedAt": "2026-12-08T01:34:32.352Z",
+              "revision": 7,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "122",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 재집계표 (가상)",
+                  "period": "2026-11-02 ~ 2026-11-29",
+                  "owner": "가상 집계 검토"
+                }
+              }
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "122",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 122명",
+                "decision": "판단 보류",
+                "reason": "B안의 예약률이 0.2%p 높지만, 지금 데이터로는 어느 안이 더 효과적인지 확정하기 어렵습니다.\n두 안의 차이에 대한 95% 신뢰구간에 0이 포함됩니다.",
+                "evidence": "A안 12.00% · B안 12.20% · 차이(B−A) 0.200%p · 95% 신뢰구간 -2.668%p ~ 3.068%p",
+                "expansionLower": -0.026676157079975216,
+                "legacySample": false
+              },
+              "rollout": [
+                "최종 확대 보류",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 -2.668%p / 최소 개선폭 0.5%p: 미달.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "after": {
+            "name": "정기점검 재안내 비교 (가상)",
+            "synthetic": true,
+            "demo": true,
+            "counts": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "174",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "complete": true,
+              "source": "csvEdited"
+            },
+            "provenance": {
+              "location": "정기점검 예약 집계표 (가상)",
+              "period": "2026-11-01 ~ 2026-11-28",
+              "owner": "가상 사례 작성"
+            },
+            "criteria": {
+              "sampleSize": 1000,
+              "minLift": 0.5,
+              "maxOptOut": 2
+            },
+            "csvImport": {
+              "fileName": "aggregate-routine-example.csv",
+              "importedAt": "2026-12-08T01:33:07.169Z",
+              "revision": 8,
+              "synthetic": true,
+              "original": {
+                "name": "정기점검 재안내 비교 (가상)",
+                "values": {
+                  "totalA": "1000",
+                  "hitsA": "120",
+                  "withdrawA": "0",
+                  "totalB": "1000",
+                  "hitsB": "175",
+                  "withdrawB": "0"
+                },
+                "provenance": {
+                  "location": "정기점검 예약 집계표 (가상)",
+                  "period": "2026-11-01 ~ 2026-11-28",
+                  "owner": "가상 사례 작성"
+                }
+              },
+              "restoredAt": "2026-12-08T01:34:33.199Z"
+            },
+            "verdict": {
+              "values": {
+                "totalA": "1000",
+                "hitsA": "120",
+                "totalB": "1000",
+                "hitsB": "174",
+                "withdrawA": "0",
+                "withdrawB": "0"
+              },
+              "comparison": {
+                "audit": "CSV로 가져온 집계 (화면에서 수정) / 배정 인원, 목표 달성 인원 순서: A안 1000명, 120명 / B안 1000명, 174명",
+                "decision": "B안 승자",
+                "reason": "목표 달성률 차이의 95% 신뢰구간이 0을 포함하지 않습니다.",
+                "evidence": "A안 12.00% · B안 17.40% · 차이(B−A) 5.400%p · 95% 신뢰구간 2.299%p ~ 8.501%p",
+                "expansionLower": 0.022992497283604883,
+                "legacySample": false
+              },
+              "rollout": [
+                "확대 검토 가능",
+                "배정 A안 1000명, B안 1000명 / 목표 각 1000명 충족.\n전환율 차이의 95% 신뢰구간 하한 +2.299%p / 최소 개선폭 0.5%p: 통과.\n수신 철회 A안 0명, B안 0명. 철회율 차이의 95% 신뢰구간 상한 +0.383%p / 허용 상한 2%p: 허용 범위 이내."
+              ]
+            }
+          },
+          "restoredFrom": {
+            "eventId": "27928981-f7cc-451a-8b4d-7907f6f011d1",
+            "side": "before"
+          }
+        }
+      ],
+      "backupOriginId": "bdb24f5e-6c74-47f0-9ec4-3e35b7cd13d4"
+    }
+  ],
+  "checksum": "9435edb76074a91df8ffe1b7ec6875b77a98286ae566b84f86af81c4238dda38"
+}
