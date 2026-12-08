@@ -102,6 +102,7 @@ function alignPlanWithInput(plan, inputs) {
     '수신 동의 이력: 같은 기간의 A/B별 고유 수신 철회 인원',
     '발송 기록: 첫 안내와 재안내 시각 및 실제 발송 여부'
   ];
+  plan.metric = `목표 지표: 배정 후 ${duration}일 이내 정기점검 예약 완료율 / 보호 지표: 배정 후 ${duration}일 이내 수신 철회율`;
   plan.stopping = `사전에 정한 A/B별 표본 수에 도달하고 마지막 배정 고객의 배정 후 ${duration}일 관측이 끝나면 결과를 비교합니다.${assumption}`;
   return plan;
 }
