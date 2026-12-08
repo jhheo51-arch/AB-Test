@@ -465,11 +465,51 @@ function showDashboardDetail(title,nodes) {
 }
 el('dashboard-detail-close').addEventListener('click',()=>el('dashboard-detail').close());
 el('home-evidence-more').addEventListener('click',()=>showDashboardRecords('실험별 전환율과 판정',dashboardRecords()));
-el('readiness-score').addEventListener('click',()=>{
+el('readiness-score').addEventListener('click',showReadyExperiments);
+function readyRolloutReasons(record,summary){
+  const {values,comparison,rollout}=summary;
+  if(rollout[0]==='확대 검토 가능')return ['개선폭과 수신 철회 기준을 모두 통과했습니다. 운영 조건을 확인한 뒤 확대를 검토하세요.'];
+  if(rollout[0]!=='최종 확대 보류')return [rollout[1]];
+  const {sampleSize,minLift,maxOptOut}=record.criteria;
+  if(Math.min(Number(values.totalA),Number(values.totalB))<sampleSize)return ['표본 부족: A안 '+values.totalA+'명, B안 '+values.totalB+'명으로 사전에 정한 각 '+sampleSize+'명에 도달하지 못했습니다.'];
+  const reasons=[];
+  if(comparison.expansionLower<=minLift/100)reasons.push('개선폭 부족: 전환율 차이의 95% 신뢰구간 하한 '+signedPoints(comparison.expansionLower)+'가 최소 개선폭 '+signedPoints(minLift/100)+'를 넘지 못했습니다.');
+  const upper=compareRates(Number(values.totalA),Number(values.withdrawA),Number(values.totalB),Number(values.withdrawB)).upper;
+  if(upper>maxOptOut/100)reasons.push('수신 철회 기준 초과: 철회율 차이의 95% 신뢰구간 상한 '+signedPoints(upper)+'가 허용 기준 '+signedPoints(maxOptOut/100)+'를 넘었습니다.');
+  if(!reasons.length&&comparison.decision!=='B안 승자')reasons.push('B안 승리 근거 부족: 현재 승자 판정은 '+comparison.decision+'입니다. 이 확대 판정은 B안으로 전환할지를 평가합니다.');
+  return reasons.length?reasons:[rollout[1]];
+}
+function showReadyExperiments(){
   const ready=dashboardRecords().filter(record=>readiness(record).every(item=>item.ok));
-  showDashboardRecords('준비 완료 실험',ready);
-  el('dashboard-detail-body').prepend(homeNode('p','A/B 집계, 사전 기준, 관측 확인, 철회 집계, 자료 출처가 모두 입력된 실험입니다. 준비 완료는 확대 승인과 다릅니다.'));
-});
+  const entries=ready.map(record=>({record,summary:evaluateRecord(record)}));
+  const intro=homeNode('p','준비 완료는 판단에 필요한 입력을 채웠다는 뜻입니다. B안이 이겨도 개선폭이 부족하거나 수신 철회 기준을 넘으면 확대를 보류합니다.');
+  const filters=homeNode('div',null,'ready-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','준비 완료 실험의 확대 상태');
+  const count=homeNode('p',null,'ready-list-count');count.setAttribute('role','status');
+  const list=homeNode('div',null,'ready-experiment-list');list.id='ready-experiment-list';
+  const options=[['','전체'],['확대 검토 가능','확대 검토 가능'],['최종 확대 보류','확대 보류']];
+  if(entries.some(e=>e.summary.rollout[0]==='최종 판단 대기'))options.push(['최종 판단 대기','판단 대기']);
+  function select(status){
+    for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.status===status));
+    const shown=entries.filter(e=>!status||e.summary.rollout[0]===status);
+    count.textContent='준비 완료 '+entries.length+'개 중 '+shown.length+'개 표시';
+    list.replaceChildren(...shown.map(({record,summary})=>{
+      const card=homeNode('article',null,'ready-experiment-card');card.dataset.recordId=record.id;card.dataset.rollout=summary.rollout[0];
+      card.append(homeNode('h3',experimentName(record).replace(/\s*[（(]가상[)）]\s*/g,' ').trim()));
+      card.append(homeNode('p','승자 판정: '+summary.comparison.decision+' / '+summary.rollout[0],'ready-verdict'));
+      const reasons=homeNode('ul',null,'ready-reasons');for(const reason of readyRolloutReasons(record,summary))reasons.append(homeNode('li',reason));card.append(reasons);
+      const detail=homeNode('details');detail.append(homeNode('summary','집계와 수치 근거'));
+      detail.append(homeNode('p',summary.comparison.evidence),homeNode('p',summary.rollout[1]));
+      detail.append(homeNode('p',(record.demo||record.synthetic||record.csvImport?.synthetic?'가상 집계':'사용자 입력 집계')+' / '+(record.provenance?.period||'기간 미입력')));
+      const open=homeNode('button','실험 열기');open.type='button';open.onclick=()=>{el('dashboard-detail').close();dashboardOpen(record,'result');};
+      card.append(detail,open);return card;
+    }));
+    if(!shown.length)list.append(homeNode('p','이 상태에 해당하는 준비 완료 실험이 없습니다.'));
+  }
+  for(const [status,label] of options){
+    const button=homeNode('button',label+' '+entries.filter(e=>!status||e.summary.rollout[0]===status).length+'개');button.type='button';button.dataset.status=status;button.setAttribute('aria-controls',list.id);button.onclick=()=>select(status);filters.append(button);
+  }
+  select('');showDashboardDetail('준비 완료 실험',[intro,filters,count,list]);
+}
 function renderVerificationChart(){
   el('winner-heading').textContent='확인할 항목';
   const all=dashboardRecords(),attention=dashboardAttention().filter(c=>c.target!=='result');
