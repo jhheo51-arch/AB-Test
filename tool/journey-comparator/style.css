@@ -737,6 +737,8 @@ meter::-webkit-meter-optimum-value {background:#004587;border-radius:3px}
 .ready-reason-panel{border-top:1px solid #d4e0eb;padding-top:12px}
 #dashboard-detail .ready-reason-panel h3{font-size:.9rem;margin-bottom:8px}
 .ready-overlap-note{font-size:.8rem;color:#526477;line-height:1.55;padding-top:8px}
+#dashboard-detail .ready-overlap-button{margin-top:8px;padding:8px 12px;min-height:44px;border:1px solid #b9cfe2;border-radius:8px;background:white;color:#004587;font-size:.85rem;font-weight:650}
+#dashboard-detail .ready-overlap-button[aria-pressed=true]{background:#004587;border-color:#004587;color:white}
 @media(max-width:790px){#dashboard-detail .ready-reason-filters{display:grid;grid-template-columns:1fr 1fr}#dashboard-detail .ready-reason-filters button{white-space:normal}#dashboard-detail .ready-reason-filters button:first-child{grid-column:1/-1}}
 .ready-experiment-list{display:grid;gap:12px}
 .ready-experiment-card{border:1px solid #d4e0eb;border-radius:10px;padding:16px;min-width:0}

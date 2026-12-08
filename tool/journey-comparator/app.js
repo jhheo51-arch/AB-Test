@@ -488,9 +488,10 @@ function showReadyExperiments(){
   const reasonPanel=homeNode('section',null,'ready-reason-panel');reasonPanel.setAttribute('aria-label','확대 보류 사유');
   const reasonFilters=homeNode('div',null,'ready-filters ready-reason-filters');reasonFilters.setAttribute('role','group');reasonFilters.setAttribute('aria-label','보류 사유로 보기');
   const held=entries.filter(e=>e.summary.rollout[0]==='최종 확대 보류');
-  const hasReason=(entry,key)=>key==='other'?entry.reasons.some(r=>!['benefit','withdrawal'].includes(r.key)):entry.reasons.some(r=>r.key===key);
-  const overlap=held.filter(e=>hasReason(e,'benefit')&&hasReason(e,'withdrawal')).length;
-  reasonPanel.append(homeNode('h3','보류 사유로 보기'),reasonFilters,homeNode('p','두 사유 동시 해당 '+overlap+'개. 겹치는 실험은 양쪽에 포함되므로 사유별 건수의 합은 전체 보류 건수와 다를 수 있습니다.','ready-overlap-note'));
+  const hasReason=(entry,key)=>key==='both'?['benefit','withdrawal'].every(code=>entry.reasons.some(r=>r.key===code)):key==='other'?entry.reasons.some(r=>!['benefit','withdrawal'].includes(r.key)):entry.reasons.some(r=>r.key===key);
+  const overlap=held.filter(e=>hasReason(e,'both')).length;
+  const overlapButton=homeNode('button','두 사유 동시 해당 '+overlap+'개','ready-overlap-button');overlapButton.type='button';overlapButton.dataset.reason='both';overlapButton.setAttribute('aria-controls','ready-experiment-list');overlapButton.onclick=()=>select('최종 확대 보류','both');
+  reasonPanel.append(homeNode('h3','보류 사유로 보기'),reasonFilters,overlapButton,homeNode('p','겹치는 실험은 양쪽 사유에 포함되므로 사유별 건수의 합은 전체 보류 건수와 다를 수 있습니다.','ready-overlap-note'));
   const list=homeNode('div',null,'ready-experiment-list');list.id='ready-experiment-list';
   const options=[['','전체'],['확대 검토 가능','확대 검토 가능'],['최종 확대 보류','확대 보류']];
   if(entries.some(e=>e.summary.rollout[0]==='최종 판단 대기'))options.push(['최종 판단 대기','판단 대기']);
@@ -498,8 +499,9 @@ function showReadyExperiments(){
     for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.status===status));
     reasonPanel.hidden=status!=='최종 확대 보류';
     for(const button of reasonFilters.children)button.setAttribute('aria-pressed',String(button.dataset.reason===reason));
+    overlapButton.setAttribute('aria-pressed',String(reason==='both'));
     const shown=entries.filter(e=>(!status||e.summary.rollout[0]===status)&&(!reason||hasReason(e,reason)));
-    count.textContent=(status==='최종 확대 보류'?'확대 보류 '+held.length:'준비 완료 '+entries.length)+'개 중 '+shown.length+'개 표시';
+    count.textContent=reason==='both'?'두 사유 동시 해당 '+shown.length+'개 표시':(status==='최종 확대 보류'?'확대 보류 '+held.length:'준비 완료 '+entries.length)+'개 중 '+shown.length+'개 표시';
     list.replaceChildren(...shown.map(({record,summary,reasons:items})=>{
       const card=homeNode('article',null,'ready-experiment-card');card.dataset.recordId=record.id;card.dataset.rollout=summary.rollout[0];
       card.dataset.reasons=items.map(r=>r.key).join(' ');
@@ -512,7 +514,7 @@ function showReadyExperiments(){
       const open=homeNode('button','실험 열기');open.type='button';open.onclick=()=>{el('dashboard-detail').close();dashboardOpen(record,'result');};
       card.append(detail,open);return card;
     }));
-    if(!shown.length)list.append(homeNode('p','이 상태에 해당하는 준비 완료 실험이 없습니다.'));
+    if(!shown.length)list.append(homeNode('p',reason==='both'?'개선폭 부족과 수신 철회 기준 초과가 동시에 해당하는 실험이 없습니다.':'이 상태에 해당하는 준비 완료 실험이 없습니다.'));
   }
   for(const [status,label] of options){
     const button=homeNode('button',label+' '+entries.filter(e=>!status||e.summary.rollout[0]===status).length+'개');button.type='button';button.dataset.status=status;button.setAttribute('aria-controls',list.id);button.onclick=()=>select(status);filters.append(button);
