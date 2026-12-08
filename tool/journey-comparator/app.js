@@ -1447,7 +1447,7 @@ form.addEventListener('submit', async (event) => {
     currentPlan = payload.plan;
     demo = false;
     step = 0;
-    status.textContent = 'Gemini가 두 여정과 실험 계획을 설계했습니다.';
+    status.textContent = 'Gemini 초안에 예약 대상과 배정 후 관측 규칙을 적용했습니다. 첫 안내 시점은 실행 전에 확인하세요.';
     if(!createRecord(inputs))return;
     drawPlan(true);
   } catch (error) {
