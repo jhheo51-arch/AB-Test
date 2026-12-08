@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-08",
+  "dataKind": "검증용 합성 집계",
+  "checks": {
+    "before": {
+      "card": {
+        "checks": [
+          {
+            "key": "winner",
+            "label": "1. 목표 달성률 승자",
+            "status": "B안 승자",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > 0%p"
+          },
+          {
+            "key": "lift",
+            "label": "2. 최소 개선폭",
+            "status": "통과",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "label": "3. 수신 철회 기준",
+            "status": "통과",
+            "evidence": "철회율 차이 상한 +0.724%p ≤ +2.000%p"
+          }
+        ],
+        "conclusion": "B안 승자이며 개선폭과 수신 철회 기준을 모두 통과했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.",
+        "final": "B안 최종 확대 판단: 확대 검토 가능"
+      },
+      "detail": {
+        "checks": [
+          {
+            "key": "winner",
+            "status": "B안 승자",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > 0%p"
+          },
+          {
+            "key": "lift",
+            "status": "통과",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "status": "통과",
+            "evidence": "철회율 차이 상한 +0.724%p ≤ +2.000%p"
+          }
+        ],
+        "conclusion": "B안 승자이며 개선폭과 수신 철회 기준을 모두 통과했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.",
+        "final": "확대 검토 가능",
+        "counts": {
+          "totalA": "1000",
+          "hitsA": "120",
+          "withdrawA": "5",
+          "totalB": "1000",
+          "hitsB": "175",
+          "withdrawB": "5"
+        },
+        "source": {
+          "location": "검증용 정기점검 최초 집계",
+          "period": "2026-11-01 ~ 2026-11-28",
+          "owner": "검증용 CRM 담당"
+        }
+      },
+      "pdfPages": 1
+    },
+    "updated": {
+      "card": {
+        "checks": [
+          {
+            "key": "winner",
+            "label": "1. 목표 달성률 승자",
+            "status": "판단 보류",
+            "evidence": "목표 달성률 차이 구간 -2.668%p ~ +3.068%p에 0 포함"
+          },
+          {
+            "key": "lift",
+            "label": "2. 최소 개선폭",
+            "status": "미달",
+            "evidence": "목표 달성률 차이 하한 -2.668%p ≤ +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "label": "3. 수신 철회 기준",
+            "status": "미충족",
+            "evidence": "철회율 차이 상한 +3.898%p > +2.000%p"
+          }
+        ],
+        "conclusion": "개선폭이 충분하다는 근거와 수신 철회 증가가 허용 범위 안이라는 근거가 모두 부족해 확대를 보류합니다.",
+        "final": "B안 최종 확대 판단: 최종 확대 보류"
+      },
+      "detail": {
+        "checks": [
+          {
+            "key": "winner",
+            "status": "판단 보류",
+            "evidence": "목표 달성률 차이 구간 -2.668%p ~ +3.068%p에 0 포함"
+          },
+          {
+            "key": "lift",
+            "status": "미달",
+            "evidence": "목표 달성률 차이 하한 -2.668%p ≤ +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "status": "미충족",
+            "evidence": "철회율 차이 상한 +3.898%p > +2.000%p"
+          }
+        ],
+        "conclusion": "개선폭이 충분하다는 근거와 수신 철회 증가가 허용 범위 안이라는 근거가 모두 부족해 확대를 보류합니다.",
+        "final": "최종 확대 보류",
+        "counts": {
+          "totalA": "1000",
+          "hitsA": "120",
+          "withdrawA": "5",
+          "totalB": "1000",
+          "hitsB": "122",
+          "withdrawB": "31"
+        },
+        "source": {
+          "location": "검증용 정기점검 재집계",
+          "period": "2026-11-02 ~ 2026-11-29",
+          "owner": "검증용 재집계 담당"
+        }
+      },
+      "pdfPages": 1
+    },
+    "restored-final": {
+      "card": {
+        "checks": [
+          {
+            "key": "winner",
+            "label": "1. 목표 달성률 승자",
+            "status": "B안 승자",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > 0%p"
+          },
+          {
+            "key": "lift",
+            "label": "2. 최소 개선폭",
+            "status": "통과",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "label": "3. 수신 철회 기준",
+            "status": "통과",
+            "evidence": "철회율 차이 상한 +0.724%p ≤ +2.000%p"
+          }
+        ],
+        "conclusion": "B안 승자이며 개선폭과 수신 철회 기준을 모두 통과했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.",
+        "final": "B안 최종 확대 판단: 확대 검토 가능"
+      },
+      "detail": {
+        "checks": [
+          {
+            "key": "winner",
+            "status": "B안 승자",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > 0%p"
+          },
+          {
+            "key": "lift",
+            "status": "통과",
+            "evidence": "목표 달성률 차이 하한 +2.395%p > +0.500%p"
+          },
+          {
+            "key": "guardrail",
+            "status": "통과",
+            "evidence": "철회율 차이 상한 +0.724%p ≤ +2.000%p"
+          }
+        ],
+        "conclusion": "B안 승자이며 개선폭과 수신 철회 기준을 모두 통과했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.",
+        "final": "확대 검토 가능",
+        "counts": {
+          "totalA": "1000",
+          "hitsA": "120",
+          "withdrawA": "5",
+          "totalB": "1000",
+          "hitsB": "175",
+          "withdrawB": "5"
+        },
+        "source": {
+          "location": "검증용 정기점검 최초 집계",
+          "period": "2026-11-01 ~ 2026-11-28",
+          "owner": "검증용 CRM 담당"
+        }
+      },
+      "pdfPages": 1
+    }
+  }
+}

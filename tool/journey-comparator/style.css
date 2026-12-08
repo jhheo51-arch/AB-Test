@@ -1043,6 +1043,13 @@ meter::-webkit-meter-optimum-value {background:#004587;border-radius:3px}
 #csv-preview .csv-diff-table th{word-break:keep-all;overflow-wrap:normal}
 #csv-preview .csv-changed td:last-child{background:#e7f1fc;font-weight:650}#csv-preview .csv-changed small{color:#004587}
 .csv-verdict-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px}.csv-verdict-comparison section{padding:12px;background:white;border:1px solid #c5d3e0;border-radius:8px;min-width:0;overflow-wrap:anywhere}.csv-verdict-comparison h4{margin:0 0 10px;color:#416580}.csv-verdict-comparison p{margin:8px 0}.csv-ready-note{background:white;padding:10px;border:1px solid #a5bed6}
+.csv-judgment-check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;border-top:1px solid #d5dfe9;padding:10px 0}
+.csv-judgment-check h5{font-size:.9rem;margin:0;line-height:1.5}
+.csv-judgment-check>strong{align-self:start;font-size:.8rem;padding:3px 7px;border-radius:5px;white-space:nowrap;background:#edf1f5;color:#43576b}
+.csv-judgment-check>strong[data-state=pass]{background:#e5f3ed;color:#17573a}
+.csv-judgment-check>strong[data-state=hold]{background:#fff1d9;color:#78500d}
+.csv-judgment-check p{grid-column:1/-1;margin:0;font-size:.86rem;line-height:1.55;overflow-wrap:anywhere}
+.csv-verdict-comparison details{margin-top:10px}.csv-verdict-comparison summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#004587;font-size:.86rem}
 @media(max-width:600px){.csv-verdict-comparison{grid-template-columns:1fr}#csv-preview .csv-diff-table{font-size:.86rem}#csv-preview .csv-diff-table td,#csv-preview .csv-diff-table th{padding:9px 5px}}
 #csv-dialog footer{position:sticky;bottom:0;background:white;border-top:1px solid #c5d3e0;padding:12px 20px;display:flex;gap:12px;align-items:center}#csv-dialog footer p{margin:0;font-size:.8rem}#csv-apply{background:#004587;color:white;padding:10px 16px;border:0;border-radius:7px}#csv-apply:disabled{opacity:.45}
 @media(max-width:790px){#csv-dialog header,.csv-body{padding-left:14px;padding-right:14px}#csv-dialog h2{font-size:1.1rem}#csv-dialog footer{display:block;padding:10px 14px}#csv-apply{width:100%;margin-top:8px}#csv-preview-source{grid-template-columns:86px minmax(0,1fr)}.csv-actions{gap:6px}.csv-actions a,.csv-actions button{padding:8px 10px;font-size:.83rem}}

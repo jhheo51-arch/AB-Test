@@ -1830,11 +1830,10 @@ function csvPreviewVerdict(){
   if(csvPending.before.csvImport){
     const before=evaluateRecord(csvPending.before);
     el('csv-verdict-summary').textContent='현재: '+before.comparison.decision+' / '+before.rollout[0]+'\n적용 후: '+comparison.decision+' / '+rollout[0]+(!el('csv-ready').checked?' (새 파일 관측 미확인)':'');
-    const card=(label,verdict)=>{const section=homeNode('section');section.append(homeNode('h4',label),homeNode('strong','승자: '+verdict.comparison.decision),homeNode('p','최종 확대: '+verdict.rollout[0]),homeNode('p',verdict.comparison.reason),homeNode('p',verdict.comparison.evidence),homeNode('p',verdict.rollout[1]));return section;};
     result.append(homeNode('h3','판정은 어떻게 바뀌나요?'));
     if(!el('csv-ready').checked)result.append(homeNode('p','새 파일은 관측 완료 미확인 상태입니다. 아래 적용 후 판정은 이를 반영합니다. 기존 확인을 자동으로 이어받지 않습니다.','csv-ready-note'));
-    const cards=homeNode('div',null,'csv-verdict-comparison');cards.append(card('현재 저장된 판정',before),card('새 파일 적용 후 판정',{comparison,rollout}));result.append(cards);
-  }else result.append(homeNode('strong','승자: '+comparison.decision+' / '+rollout[0]),homeNode('p',comparison.evidence),homeNode('p',rollout[1]));
+    const cards=homeNode('div',null,'csv-verdict-comparison');cards.append(csvVerdictCard('현재 저장된 판정',csvPending.before),csvVerdictCard('새 파일 적용 후 판정',record));result.append(cards);
+  }else result.append(csvVerdictCard('적용 후 판정',record));
 }
 function csvPreviewChanges(){
   const {parsed,before,fileName}=csvPending,updating=Boolean(before.csvImport);
@@ -1912,7 +1911,16 @@ function csvStateUnchanged(pending){
 function csvTime(at){return at?new Date(at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' KST':'기록 없음';}
 function csvVerdictCard(label,snapshot){
   const verdict=snapshot.verdict||evaluateRecord(snapshot),section=homeNode('section');
-  section.append(homeNode('h4',label),homeNode('strong','승자: '+verdict.comparison.decision),homeNode('p','최종 확대: '+verdict.rollout[0]),homeNode('p',verdict.comparison.reason),homeNode('p',verdict.comparison.evidence),homeNode('p',verdict.rollout[1]));
+  const checks=campaignChecks(verdict.values||evaluateRecord(snapshot).values,snapshot.criteria,snapshot.counts?.complete===true,verdict.comparison);
+  const list=homeNode('div',null,'csv-judgment-checks');
+  for(const check of campaignCheckEntries(checks)){
+    const item=homeNode('div',null,'csv-judgment-check');item.dataset.check=check.key;
+    const badge=homeNode('strong',check.status);badge.dataset.state=check.state;
+    item.append(homeNode('h5',check.label),badge,homeNode('p',check.evidence));list.append(item);
+  }
+  section.append(homeNode('h4',label),list,homeNode('strong','B안 최종 확대 판단: '+verdict.rollout[0]),homeNode('p',campaignConclusion(checks,verdict.rollout)));
+  const detail=homeNode('details'),summary=homeNode('summary','집계와 계산 근거');
+  detail.append(summary,homeNode('p',verdict.comparison.reason),homeNode('p',verdict.comparison.evidence),homeNode('p',verdict.rollout[1]));section.append(detail);
   return section;
 }
 function csvHistoryTable(before,after,labels=['변경 전','변경 후']){

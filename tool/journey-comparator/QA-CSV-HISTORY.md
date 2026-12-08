@@ -1,5 +1,7 @@
 # CSV 갱신 이력과 이전 집계 복원 검증
 
+최신 후속 확인: [CSV 갱신과 복원 후 카드, 상세, PRD의 세 판정 일치](QA-CSV-THREE-CHECKS.md). 적용 전과 복원 비교도 같은 세 항목으로 표시합니다.
+
 검사일: 2026-12-08. [공개 웹](https://ab-journey-preview.jhheo5163.workers.dev/).
 
 ## 문제 정의
