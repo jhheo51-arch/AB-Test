@@ -935,6 +935,7 @@ function criteriaSummary(criteria = {}) {
 function drawPlan(focus = false) {
   el('csv-import-status').textContent='';
   el('csv-open').textContent=activeRecord?.csvImport?'CSV 새 파일로 갱신':'CSV 집계 가져오기';
+  el('csv-history-open').hidden=!activeRecord?.csvImport&&!activeRecord?.csvHistory?.length;
   showCriteria(activeRecord);
   if (activeRecord) history.replaceState(null, '', '#studio/' + encodeURIComponent(activeRecord.id));
   let source = activeRecord?.provenance;
@@ -1463,10 +1464,10 @@ function previewExperimentPlan(record) {
     ['실험 전', '성공 지표와 보호 지표', plan.metric],
     ['실험 전', '종료와 판정 기준', plan.stopping + '\n주지표의 비율 차이(B−A)의 95% 신뢰구간이 0을 포함하면 승자 판단을 보류합니다.\n' + rule],
     ['실험 전', '수집할 집계', plan.data.join('\n')],
-    ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).concat(record?.csvImport?[csvTrace(record),'가져온 시각: '+record.csvImport.importedAt]:[]).join('\n')],
+    ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).concat(record?.csvImport?[csvTrace(record),'원본 파일 가져온 시각: '+record.csvImport.importedAt,...(record.csvImport.restoredAt?['이전 집계 복원 시각: '+record.csvImport.restoredAt]:[])]:[]).join('\n')],
     ['실험 후', '결과와 다음 행동', [...results, ...(isEbook ? ['수신 철회: A안 ' + ebookCase.optOutsA + '명 / B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason')] : []), next].filter(Boolean).join('\n')]
   ];
-  const cell = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const cell = value => String(value).replace(/·/g, ',').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/\|/g, '&#124;').replace(/\r?\n/g, '<br>');
   const body = '# 실험 계획서 (PRD)\n\n실험명: ' + name + '\n\n| 작성 시점 | 항목 | 내용 |\n|---|---|---|\n' +
     rows.map(row => '| ' + row.map(cell).join(' | ') + ' |').join('\n') + '\n';
@@ -1564,7 +1565,7 @@ let planMeasure;
 function wrapPlanPdf(value,width,maxLines,size) {
   planMeasure.font = size+'px PlanMeasure';
   const lines=[];
-  for(const paragraph of String(value).replace(/\r/g,'').split('\n')) {
+  for(const paragraph of String(value).replace(/·/g, ',').replace(/\r/g,'').split('\n')) {
     let line='';
     for(const char of paragraph) {
       if(line && planMeasure.measureText(line+char).width>width){
@@ -1624,7 +1625,7 @@ let csvPending=null,csvReadToken=0,csvTargetId=null;
 function csvTrace(record){
   const meta=record?.csvImport;if(!meta)return '';
   const changed=record.name!==meta.original.name||JSON.stringify(record.provenance)!==JSON.stringify(meta.original.provenance)||allCountNames.some(k=>String(record.counts?.values?.[k]??'')!==meta.original.values[k]);
-  return 'CSV: '+meta.fileName+' / '+(meta.synthetic?'가상 집계':'사용자 집계')+((meta.revision||1)>1?' / '+meta.revision+'번째 적용':'')+(changed?' / 가져온 뒤 화면에서 수정':'');
+  return 'CSV: '+meta.fileName+' / '+(meta.synthetic?'가상 집계':'사용자 집계')+((meta.revision||1)>1?' / '+meta.revision+'번째 적용':'')+(meta.restoredAt?' / 이전 집계 복원':'')+(changed?' / 가져온 뒤 화면에서 수정':'');
 }
 function csvError(messages){
   const box=el('csv-errors');box.hidden=false;box.replaceChildren(homeNode('h3','파일을 적용하지 않았습니다.'),...messages.map(message=>homeNode('p',message)));
@@ -1692,7 +1693,7 @@ el('csv-file').addEventListener('change',async()=>{
     let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{throw Error('CSV UTF-8(쉼표로 분리)로 다시 저장해 주세요. 현재 파일의 글자를 읽을 수 없습니다.');}
     const parsed=JourneyCSV.parse(text);
     if(!parsed.ok){csvError(parsed.errors);return;}
-    csvPending={parsed,fileName:file.name,targetId:activeRecord.id,revision:JSON.stringify(activeRecord),before:structuredClone(activeRecord)};
+    csvPending={parsed,fileName:file.name,targetId:activeRecord.id,revision:JSON.stringify(activeRecord),stored:localStorage.getItem(HISTORY_KEY),before:structuredClone(activeRecord)};
     el('csv-preview-name').textContent=parsed.name;
     el('csv-kind').textContent=parsed.synthetic?'교육용 가상 집계입니다. 실제 고객 캠페인 성과가 아닙니다.':'사용자가 준비한 집계입니다. 도구가 원자료의 진위를 확인한 것은 아닙니다.';
     el('csv-preview-counts').replaceChildren(...['A','B'].map(lane=>{const tr=document.createElement('tr'),th=homeNode('th',lane+'안');th.scope='row';tr.append(th,...['total','hits','withdraw'].map(key=>homeNode('td',parsed.values[key+lane])));return tr;}));
@@ -1704,13 +1705,112 @@ el('csv-file').addEventListener('change',async()=>{
 });
 el('csv-apply').onclick=()=>{
   if(!csvPending)return;
-  if(!activeRecord||activeRecord.id!==csvPending.targetId||JSON.stringify(activeRecord)!==csvPending.revision){csvPending=null;el('csv-apply').disabled=true;csvError(['미리보기 이후 실험이 바뀌었습니다. 최신 상태에서 파일을 다시 선택해 주세요.']);return;}
+  if(!csvStateUnchanged(csvPending)){csvPending=null;el('csv-apply').disabled=true;csvError(['미리보기 이후 저장된 실험이 바뀌었습니다. 새로고침한 뒤 파일을 다시 선택해 주세요.']);return;}
   const parsed=csvPending.parsed;
   const next={...activeRecord,name:parsed.name,synthetic:parsed.synthetic,provenance:{...parsed.provenance},counts:{values:{...parsed.values},source:'csv',complete:el('csv-ready').checked},csvImport:{fileName:csvPending.fileName,importedAt:new Date().toISOString(),revision:activeRecord.csvImport?(activeRecord.csvImport.revision||1)+1:1,synthetic:parsed.synthetic,original:{name:parsed.name,values:{...parsed.values},provenance:{...parsed.provenance}}}};
   if(!parsed.synthetic)delete next.caseId;
+  appendCsvEvent(next,activeRecord,activeRecord.csvImport?'update':'import');
   const previous=records;records=records.map(record=>record.id===next.id?next:record);
   if(!persistHistory()){records=previous;csvError(['브라우저에 저장하지 못해 기존 실험은 바꾸지 않았습니다. 저장 공간이나 브라우저 설정을 확인한 뒤 다시 시도해 주세요.']);return;}
   activeRecord=next;el('csv-dialog').close();renderHistory();drawPlan(true);
   el('csv-import-status').textContent='CSV 집계와 출처를 저장했습니다. 대시보드와 실험 PRD에 같은 값이 반영됩니다.';
+  focusRecordSection('result');
+};
+
+// Snapshots deliberately exclude the journey and the history itself.
+function csvSnapshot(record){
+  const snapshot={};
+  for(const key of ['name','synthetic','demo','counts','provenance','criteria','csvImport'])if(record[key]!==undefined)snapshot[key]=structuredClone(record[key]);
+  snapshot.verdict=structuredClone(evaluateRecord(record));
+  return snapshot;
+}
+function appendCsvEvent(next,before,kind,restoredFrom=null){
+  const event={id:crypto.randomUUID(),at:new Date().toISOString(),kind,before:csvSnapshot(before),after:csvSnapshot(next)};
+  if(restoredFrom)event.restoredFrom=restoredFrom;
+  next.csvHistory=[...(before.csvHistory||[]),event];
+}
+function csvStateUnchanged(pending){
+  try{return activeRecord?.id===pending.targetId&&JSON.stringify(activeRecord)===pending.revision&&localStorage.getItem(HISTORY_KEY)===pending.stored;}catch{return false;}
+}
+function csvTime(at){return at?new Date(at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' KST':'기록 없음';}
+function csvVerdictCard(label,snapshot){
+  const verdict=snapshot.verdict||evaluateRecord(snapshot),section=homeNode('section');
+  section.append(homeNode('h4',label),homeNode('strong','승자: '+verdict.comparison.decision),homeNode('p','최종 확대: '+verdict.rollout[0]),homeNode('p',verdict.comparison.reason),homeNode('p',verdict.comparison.evidence),homeNode('p',verdict.rollout[1]));
+  return section;
+}
+function csvHistoryTable(before,after,labels=['변경 전','변경 후']){
+  const table=homeNode('table',null,'csv-history-table'),head=homeNode('thead'),tr=homeNode('tr'),body=homeNode('tbody');
+  table.append(homeNode('caption','집계와 출처 비교 (인원 단위: 명)'));
+  for(const text of ['항목',...labels]){const th=homeNode('th',text);th.scope='col';tr.append(th);}head.append(tr);
+  const fields=[['파일명',s=>s.csvImport?.fileName||'CSV 없음'],['실험명',s=>s.name||'미입력'],['데이터 구분',s=>s.csvImport?(s.csvImport.synthetic?'가상':'사용자'):'CSV 이전'],
+    ...['A','B'].flatMap(lane=>[['total','배정'],['hits','달성'],['withdraw','철회']].map(([key,label])=>[lane+'안 '+label,s=>s.counts?.values?.[key+lane]])),
+    ...['location','period','owner'].map((key,i)=>[['원본 자료 위치','집계 기간','추출 담당자'][i],s=>s.provenance?.[key]]),
+    ['관측 확인',s=>s.counts?.complete?'확인':'미확인'],['사전 기준',s=>criteriaSummary(s.criteria)]];
+  for(const [label,get] of fields){
+    const a=String(get(before)??'미입력'),b=String(get(after)??'미입력'),row=homeNode('tr'),th=homeNode('th',label);th.scope='row';
+    const td=homeNode('td',b);td.append(homeNode('small',a===b?'변경 없음':'변경'));row.className=a===b?'':'csv-changed';row.append(th,homeNode('td',a),td);body.append(row);
+  }
+  table.append(head,body);return table;
+}
+let csvRestorePending=null,csvRestoreTrigger=null;
+function csvHistoryError(message){const box=el('csv-history-error');box.hidden=false;box.textContent=message;box.focus();}
+function prepareCsvRestore(snapshot,label,ref,trigger){
+  if(!activeRecord)return;
+  csvRestoreTrigger=trigger;
+  const next={...activeRecord};
+  for(const key of ['name','synthetic','counts','provenance','csvImport']){
+    if(snapshot[key]===undefined)delete next[key];else next[key]=structuredClone(snapshot[key]);
+  }
+  // Observation confirmation belongs to the saved aggregate; thresholds belong to the experiment.
+  if(next.csvImport){next.csvImport.revision=(activeRecord.csvImport?.revision||0)+1;next.csvImport.restoredAt=new Date().toISOString();}
+  if(!next.synthetic)delete next.caseId;
+  try{csvRestorePending={next,targetId:activeRecord.id,revision:JSON.stringify(activeRecord),stored:localStorage.getItem(HISTORY_KEY),ref};}
+  catch{csvHistoryError('저장된 기록을 읽지 못해 복원하지 않았습니다. 새로고침 후 다시 확인해 주세요.');return;}
+  el('csv-history-error').hidden=true;el('csv-restore-apply').disabled=false;
+  el('csv-restore-target').textContent='선택한 기록: '+label+' / '+(snapshot.csvImport?.fileName||'CSV 적용 전 집계');
+  el('csv-restore-criteria').textContent='현재 기준: '+criteriaSummary(activeRecord.criteria)+' / 관측 확인: '+(snapshot.counts?.complete?'저장 당시 확인 상태 복원':'미확인 상태 복원');
+  el('csv-restore-diff').replaceChildren(csvHistoryTable(activeRecord,next,['현재','복원 후']));
+  el('csv-restore-verdict').replaceChildren(csvVerdictCard('현재 판정',activeRecord),csvVerdictCard('복원 후 현재 기준 판정',next));
+  el('csv-restore-preview').hidden=false;el('csv-restore-title').focus();
+}
+el('csv-history-open').onclick=()=>{
+  if(!activeRecord)return;
+  csvRestorePending=null;el('csv-restore-preview').hidden=true;el('csv-history-error').hidden=true;
+  el('csv-history-target').textContent='현재 실험: '+experimentName(activeRecord);
+  const events=activeRecord.csvHistory||[],list=el('csv-history-list');list.replaceChildren();
+  const legacy=!events.length||events[0].before?.csvImport;
+  el('csv-history-limit').textContent=legacy?'이력 기능 도입 전의 과거 변경은 복원할 수 없습니다. 남아 있는 현재 값과 이후 갱신부터 기록합니다.':'최초 가져오기부터 모든 갱신과 복원을 기록합니다. 화면에서 직접 수정한 값은 다음 갱신 또는 복원 직전 값으로 함께 보관합니다.';
+  if(!events.length)list.append(homeNode('p','아직 저장된 갱신 이력이 없습니다. 다음 CSV 적용부터 변경 전후를 보관합니다.'));
+  events.slice().reverse().forEach((event,index)=>{
+    const detail=homeNode('details',null,'csv-history-event'),summary=homeNode('summary');
+    const type={import:'처음 가져오기',update:'파일 갱신',restore:'이전 집계 복원'}[event.kind]||'갱신';
+    summary.append(homeNode('strong',type+' / '+csvTime(event.at)),homeNode('span',event.after.csvImport?.fileName||'CSV 적용 전 집계'));
+    const before=event.before.verdict||evaluateRecord(event.before),after=event.after.verdict||evaluateRecord(event.after);
+    const verdict=homeNode('p','승자: '+before.comparison.decision+' → '+after.comparison.decision+'\n확대: '+before.rollout[0]+' → '+after.rollout[0],'csv-history-summary');
+    summary.append(homeNode('span','B안 달성 '+(event.before.counts?.values?.hitsB??'미입력')+'명에서 '+(event.after.counts?.values?.hitsB??'미입력')+'명 / '+after.comparison.decision+' / '+after.rollout[0]));
+    detail.append(summary,verdict);
+    const cards=homeNode('div',null,'csv-verdict-comparison');cards.append(csvVerdictCard('변경 전 당시 판정',event.before),csvVerdictCard('변경 후 당시 판정',event.after));
+    const actions=homeNode('div',null,'csv-actions');
+    for(const side of ['before','after']){
+      const button=homeNode('button',(side==='before'?'변경 전':'변경 후')+' 집계 복원 비교');button.type='button';button.dataset.restoreSide=side;
+      button.onclick=()=>prepareCsvRestore(event[side],csvTime(event.at)+' '+(side==='before'?'변경 전':'변경 후'),{eventId:event.id,side},button);actions.append(button);
+    }
+    detail.append(actions,csvHistoryTable(event.before,event.after),cards);list.append(detail);if(index===0)detail.open=true;
+  });
+  el('csv-history-dialog').showModal();
+};
+el('csv-history-close').onclick=()=>el('csv-history-dialog').close();
+el('csv-history-dialog').addEventListener('close',()=>{csvRestorePending=null;csvRestoreTrigger=null;});
+el('csv-restore-cancel').onclick=()=>{csvRestorePending=null;el('csv-restore-preview').hidden=true;el('csv-history-error').hidden=true;csvRestoreTrigger?.focus();};
+el('csv-restore-apply').onclick=()=>{
+  if(!csvRestorePending)return;
+  if(!csvStateUnchanged(csvRestorePending)){csvRestorePending=null;el('csv-restore-apply').disabled=true;csvHistoryError('복원 비교 이후 저장된 실험이 바뀌었습니다. 새로고침 후 이력을 다시 열어 주세요.');return;}
+  const next=csvRestorePending.next;
+  if(next.csvImport)next.csvImport.restoredAt=new Date().toISOString();
+  appendCsvEvent(next,activeRecord,'restore',csvRestorePending.ref);
+  const previous=records;records=records.map(record=>record.id===next.id?next:record);
+  if(!persistHistory()){records=previous;csvHistoryError('저장하지 못해 복원하지 않았습니다. 현재 집계와 이력은 그대로입니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.');return;}
+  activeRecord=next;el('csv-history-dialog').close();renderHistory();drawPlan(true);
+  el('csv-import-status').textContent='이전 집계를 복원하고 새 이력으로 저장했습니다. 대시보드와 PRD도 복원한 값으로 갱신됐습니다.';
   focusRecordSection('result');
 };
