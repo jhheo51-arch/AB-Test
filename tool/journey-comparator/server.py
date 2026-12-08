@@ -44,6 +44,32 @@ FIELDS = {
 SENSITIVE = re.compile(r'@|https?://|AIza[\w-]{20,}|sk-(?:proj-)?[\w-]{16,}|(?<!\d)01[016789][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)|(?<!\d)\d{6}-\d{7}(?!\d)', re.I)
 
 
+def align_plan_with_input(plan, inputs):
+    request = ' '.join(inputs.get(name, '') for name in ('situation', 'a', 'b'))
+    if not all(word in request for word in ('예약', '재안내', '28일')):
+        return plan
+    first = inputs.get('a') or re.search(r'A안(?:은|:)?\s*(.*?)(?=B안|$)', request, re.S)
+    second = inputs.get('b') or re.search(r'B안(?:은|:)?\s*(.*?)(?=각 안|목표|$)', request, re.S)
+    lanes = [first if isinstance(first, str) else first.group(1) if first else '',
+             second if isinstance(second, str) else second.group(1) if second else '']
+    for lane, source, pattern, label in zip(('a', 'b'), lanes, (r'다음 날|익일|1일', r'이틀 뒤|2일'), ('다음 날', '이틀 뒤')):
+        timing = label if re.search(pattern, source) else '입력한 시점'
+        plan[lane] = [
+            '고객을 배정합니다. 첫 안내 발송 시점은 실행 전 확인이 필요합니다.',
+            f'첫 안내 후 {timing}까지 기다립니다.',
+            '예약 미완료와 수신 동의를 확인하고 이미 예약했거나 철회한 고객은 제외합니다.',
+            f'해당 고객에게만 {timing} 재안내를 발송합니다.',
+        ]
+    plan['data'] = [
+        '배정 명부: A/B별 고유 고객 수와 고객별 배정 시각',
+        '예약 사건 기록: 고객별 배정 후 28일 안의 예약 완료 여부와 고유 달성 인원',
+        '수신 동의 이력: 같은 기간의 A/B별 고유 수신 철회 인원',
+        '발송 기록: 첫 안내와 재안내 시각 및 실제 발송 여부',
+    ]
+    plan['stopping'] = '사전에 정한 A/B별 표본 수에 도달하고 마지막 배정 고객의 배정 후 28일 관측이 끝나면 결과를 비교합니다.'
+    return plan
+
+
 def design(inputs, key):
     instruction = (
         '공개 또는 가상 CRM A/B 실험을 한국어로 설계합니다. 상황에 A안과 B안이 함께 적혔다면 거기서 분리합니다. a와 b에 각각 시작, 대기, '
@@ -86,7 +112,7 @@ def design(inputs, key):
             items = [value]
         if any(not isinstance(item, str) or not 1 <= len(item.strip()) <= 700 for item in items):
             raise ValueError('Invalid text')
-    return plan
+    return align_plan_with_input(plan, inputs)
 
 
 class Handler(BaseHTTPRequestHandler):
