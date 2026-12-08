@@ -433,12 +433,6 @@ function recordTaskLink(record, task) {
   return link;
 }
 
-const dashboardPresets = [
-  {id:'routine-win', title:'정기점검 / B안 승자', detail:'각 1,000명, 완료 A 120 / B 175명', hits:175},
-  {id:'routine-hold', title:'정기점검 / 판단 보류', detail:'각 1,000명, 완료 A 120 / B 122명', hits:122},
-  {id:'drive-review', title:'시승 / 확대 검토 가능', detail:'B안 완료 364명, 수신 철회 19명', preset:'review'},
-  {id:'drive-hold', title:'시승 / 최종 확대 보류', detail:'B안 완료 364명, 수신 철회 20명', preset:'hold'}
-];
 function homeNode(tag, text, className) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -464,30 +458,6 @@ function readiness(record) {
     {name:'자료 출처',ok:provenanceFields.every(field=>record.provenance?.[field.name]?.trim()),target:'source'}
   ];
 }
-function homePresetButtons() {
-  return dashboardPresets.map(preset=>{
-    const button = homeNode('button',null,'preset-row');
-    button.type='button'; button.dataset.homePreset=preset.id;
-    button.append(homeNode('strong',preset.title),homeNode('span',preset.detail),homeNode('b','열기'));
-    button.addEventListener('click',()=>{
-      el('dashboard-detail').close();
-      if (preset.preset) {
-        openEbookCase();
-        document.querySelector('[data-ebook-preset='+preset.preset+']').click();
-      } else {
-        startNewExperiment(); el('example').click();
-        activeRecord.name='가상 정기점검 / '+(preset.hits===175?'B안 승자':'판단 보류');
-        activeRecord.criteria={sampleSize:1000,minLift:0.5,maxOptOut:2};
-        activeRecord.provenance={location:'가상 집계 / 30개 기능 검사 중 '+(preset.hits===175?'8':'9')+'번',period:'가상 28일 관측',owner:'체험 예시'};
-        showCriteria(activeRecord);
-        fillCounts({totalA:1000,hitsA:120,totalB:1000,hitsB:preset.hits,withdrawA:0,withdrawB:0},'sample');
-        drawPlan();
-        focusRecordSection('result');
-      }
-    });
-    return button;
-  });
-}
 function showDashboardDetail(title,nodes) {
   el('dashboard-detail-title').textContent=title;
   el('dashboard-detail-body').replaceChildren(...nodes);
@@ -495,68 +465,33 @@ function showDashboardDetail(title,nodes) {
 }
 el('dashboard-detail-close').addEventListener('click',()=>el('dashboard-detail').close());
 el('home-evidence-more').addEventListener('click',()=>showDashboardRecords('실험별 전환율과 판정',dashboardRecords()));
-el('home-tasks-more').addEventListener('click',()=>{
-  const nodes=[homeNode('p','항목을 누르면 해당 조건에 해당하는 모든 실험을 볼 수 있습니다. 같은 실험이 여러 항목에 포함될 수 있습니다.')];
-  for(const category of dashboardAttention()) {
-    const button=homeNode('button',category.name+' '+category.items.length+'개');
-    button.onclick=()=>showDashboardRecords(category.name,category.items,category.target);nodes.push(button);
-  }
-  nodes.push(homeNode('h3','가상 집계로 체험'),...homePresetButtons());
-  showDashboardDetail('전체 실험의 확인할 항목',nodes);
-});
-let dashboardVerification;
-el('home-verification').disabled=true;
-el('home-verification').textContent='도움말 불러오는 중';
-fetch('./verification.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-  dashboardVerification=data;
-  el('home-verification').disabled=false;
-  el('home-verification').textContent='도구 품질 확인';
-  renderVerificationChart();
-}).catch(()=>{el('home-verification').disabled=false;el('home-verification').textContent='도움말 연결 확인';renderVerificationChart(true);});
 function renderVerificationChart(){
   el('winner-heading').textContent='확인할 항목';
   const all=dashboardRecords(),attention=dashboardAttention().filter(c=>c.target!=='result');
   const ready=all.filter(r=>readiness(r).every(x=>x.ok)).length;
-  el('readiness-score').textContent='입력 확인 '+ready+' / '+all.length;
+  el('readiness-score').textContent='준비 완료 '+ready+' / '+all.length;
   el('verification-bars').replaceChildren(...attention.map(group=>{
     const button=homeNode('button',null,'verification-bar');button.type='button';button.disabled=portfolioScope!=='mine'&&caseRunState==='loading';
     const label={'집계 입력 필요':'A/B 집계','사전 기준 확인 필요':'사전 기준','관측 완료 확인 필요':'관측 확인','수신 철회 집계 필요':'철회 집계','자료 출처 입력 필요':'자료 출처'}[group.name];
     button.append(homeNode('span',label));const bar=homeNode('i');bar.style.setProperty('--share',(all.length?group.items.length/all.length*100:0)+'%');button.append(bar,homeNode('strong',group.items.length+'개'));
     button.setAttribute('aria-label',group.name+' '+group.items.length+'개');
     button.onclick=()=>showDashboardRecords(group.name,group.items,group.target);return button;
-  }),homeNode('p','항목별 확인이 필요한 실험 수 / 같은 실험 중복 포함','verification-caption'));
+  }),homeNode('p','항목을 누르면 확인이 필요한 실험이 열립니다. 같은 실험이 여러 항목에 포함될 수 있습니다.','verification-caption'));
 }
-el('home-verification').addEventListener('click',()=>{
-  const nodes=[homeNode('p','자동 기능 검사의 기록입니다. 캠페인 30건의 성과나 실제 사용자의 검증 결과는 아닙니다.')];
-  if(!dashboardVerification)nodes.push(homeNode('p','검증 기록 파일을 불러오지 못했습니다. 아래 저장소 링크에서 원본을 확인하거나 새로고침해 주세요.'));
-  if(dashboardVerification){
-    nodes.push(homeNode('p','검사일 '+dashboardVerification.date+' / 최종 통과 '+dashboardVerification.checks.filter(c=>c.status==='PASS').length+' / '+dashboardVerification.checks.length));
-    for(const group of dashboardVerification.groups){
-      const checks=dashboardVerification.checks.filter(c=>group.ids.includes(c.id));
-      const section=homeNode('details');section.append(homeNode('summary',group.name+' '+checks.length+'개'));
-      const list=homeNode('ol');
-      for(const check of checks)list.append(homeNode('li',check.id+'. '+check.name+' — '+(check.status==='PASS'?'통과':check.status)));
-      section.append(list);nodes.push(section);
-    }
-    nodes.push(homeNode('p','2026-12-07 기능 검사 당시의 결과입니다. 이후 직접 설계와 한 페이지 PRD, 대시보드 변경은 별도 회귀 검사를 진행합니다.'));
-  }
-  const link=homeNode('a','실행 기록과 수정 이력 전체 보기');
-  link.href='https://github.com/jhheo51-arch/AB-Test/blob/main/tool/journey-comparator/QA-30.md';link.target='_blank';link.rel='noopener';nodes.push(link);
-  showDashboardDetail('30개 시나리오 검증 기록',nodes);
-});
-
 let caseLibrary=[];
 let caseRunState='loading';
 let caseSaveError='';
 let portfolioScope='all';
 try {const saved=localStorage.getItem(HISTORY_KEY+'.portfolio-scope');if(['all','mine','verified'].includes(saved))portfolioScope=saved;}catch{}
 const scopeParam=new URL(location.href).searchParams.get('scope');if(['all','mine','verified'].includes(scopeParam))portfolioScope=scopeParam;
-for(const id of ['portfolio-scope','history-scope']){
+// Home always summarizes all records; scope filtering belongs to the history screen.
+if(new URL(location.href).searchParams.get('view')!=='history')portfolioScope='all';
+for(const id of ['history-scope']){
   el(id).value=portfolioScope;
   el(id).disabled=false;
   el(id).addEventListener('change',event=>{
     portfolioScope=event.target.value;
-    for(const key of ['portfolio-scope','history-scope'])el(key).value=portfolioScope;
+    for(const key of ['history-scope'])el(key).value=portfolioScope;
     const url=new URL(location.href);if(url.searchParams.has('scope')){url.searchParams.set('scope',portfolioScope);history.replaceState(null,'',url);}
     try{localStorage.setItem(HISTORY_KEY+'.portfolio-scope',portfolioScope);}catch{}
     renderDashboard();
@@ -580,7 +515,7 @@ Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{
     if(!persistHistory()){records=previous;throw Error('50개 실험을 저장하지 못했습니다. 기존 실험은 그대로입니다. 저장 공간을 확인해 주세요.');}
     if(!scopeParam){
       portfolioScope='all';
-      for(const id of ['portfolio-scope','history-scope'])el(id).value=portfolioScope;
+      for(const id of ['history-scope'])el(id).value=portfolioScope;
       try{localStorage.setItem(HISTORY_KEY+'.portfolio-scope',portfolioScope);}catch{}
     }
   }
@@ -634,7 +569,8 @@ function dashboardAttention(){
 function dashboardRecordRow(record,detail=false,target='result'){
   const summary=evaluateRecord(record), valid=hasGroupCounts(record);
   const row=homeNode('button',null,'experiment-overview-row');row.type='button';row.dataset.recordId=record.id;
-  const name=homeNode('strong',experimentName(record));name.title=experimentName(record);
+  const title=experimentName(record).replace(/\s*[（(]가상[)）]\s*/g,' ').trim() || experimentName(record);
+  const name=homeNode('strong',title);name.title=title;
   const rates=homeNode('span',valid?['A','B'].map(l=>l+' '+(100*Number(summary.values['hits'+l])/Number(summary.values['total'+l])).toFixed(2)+'%').join(' / '):'A — / B —');
   const verdict=homeNode('small',summary.comparison.decision+' / '+summary.rollout[0]);
   row.append(name,rates,verdict);
@@ -657,20 +593,33 @@ function renderDecisionOverview() {
   const all=dashboardRecords(), summaries=all.map(evaluateRecord), n=all.length;
   const loading=portfolioScope!=='mine'&&caseRunState==='loading';
   const completeCount=all.filter(hasGroupCounts).length;
-  const synthetic=all.filter(r=>r.synthetic||r.demo).length;
-  el('home-context').textContent=portfolioScope==='mine'?'직접 추가한 내 실험':portfolioScope==='verified'?'내 실험 / 가상 집계':'내 실험 전체 / 가상 집계 포함';
+  el('home-context').textContent='저장한 실험을 한눈에';
   if(caseRunState!=='ready')el('home-context').textContent=caseRunState==='error'?caseSaveError:'내 실험을 불러오는 중입니다.';
   el('home-verdict').textContent='전체 실험 현황';
-  el('home-metrics').replaceChildren(
-    homeMetric('전체 실험',n+'개'),homeMetric('집계 입력 완료',completeCount+'개'),homeMetric('집계 입력 전',n-completeCount+'개'),
-    homeMetric('관측 확인',all.filter(r=>r.counts?.complete===true).length+'개'),
-    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),homeMetric('확대 검토 가능',summaries.filter(s=>s.rollout[0]==='확대 검토 가능').length+'개'));
+  const metrics=[['전체 실험',n],['집계 입력 완료',completeCount],['집계 입력 전',n-completeCount],
+    ['관측 확인',all.filter(r=>r.counts?.complete===true).length],
+    ['출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length],['확대 검토 가능',summaries.filter(s=>s.rollout[0]==='확대 검토 가능').length]];
+  const metricTable=homeNode('table',null,'overview-table');
+  metricTable.append(homeNode('caption','선택한 실험 범위의 현황과 건수','sr-only'));
+  const head=homeNode('thead'),headRow=homeNode('tr');
+  for(const label of ['항목','건수','항목','건수']){const cell=homeNode('th',label);cell.scope='col';headRow.append(cell);}
+  head.append(headRow);metricTable.append(head);
+  const body=homeNode('tbody');
+  for(let i=0;i<metrics.length;i+=2){
+    const row=homeNode('tr');
+    for(const [label,count] of metrics.slice(i,i+2)){
+      const name=homeNode('th',label);name.scope='row';
+      const value=homeNode('td');value.append(homeNode('strong',count+'개'));row.append(name,value);
+    }
+    body.append(row);
+  }
+  metricTable.append(body);el('home-metrics').replaceChildren(metricTable);
   el('home-journeys').replaceChildren();
-  el('home-scope').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'내 실험 '+n+'개 / 가상 집계 '+synthetic+'개 / 수정과 백업이 가능합니다.';
+  el('home-scope').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'내 실험 '+n+'개 / 집계와 출처를 수정하고 백업할 수 있습니다.';
   const next=homeNode('a','전체 실험 기록 보기');next.id='home-next';next.className='home-action';next.href='?view=history&scope='+portfolioScope;next.onclick=e=>{e.preventDefault();openHistoryFilter();};el('home-next').replaceWith(next);
   el('evidence-heading').textContent='실험별 A/B 전환율';el('home-example').hidden=false;
   el('dash-bars').replaceChildren(...all.slice(0,4).map(r=>dashboardRecordRow(r)));
-  if(!n)el('dash-bars').append(homeNode('p','선택한 조건의 실험이 없습니다. 전체 실험을 선택하거나 새 실험을 설계해 보세요.','overview-empty'));
+  if(!n)el('dash-bars').append(homeNode('p','아직 저장한 실험이 없습니다. 새 실험을 설계해 보세요.','overview-empty'));
   el('home-chart-note').textContent=n?'달성 인원 ÷ 배정 인원 / 최근에 연 실험부터 표시':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
   el('home-reasons').replaceChildren();el('home-reasons').hidden=true;
   el('home-evidence-more').textContent='전체 '+n+'개와 판정 근거 보기';
@@ -707,8 +656,7 @@ function renderDecisionOverview() {
     li.append(button);return li;
   }));
   el('home-presets').replaceChildren();el('home-presets').hidden=true;
-  el('home-tasks-more').textContent='전체 확인 항목과 예시';
-  for(const id of ['home-evidence-more','home-tasks-more'])el(id).disabled=loading;
+  el('home-evidence-more').disabled=loading;
   if(loading){
     for(const node of document.querySelectorAll('#home-metrics strong,#home-statuses strong,#donut-total strong'))node.textContent='—';
     el('dash-bars').replaceChildren(homeNode('p','내 실험을 불러오는 중입니다.','overview-empty'));
@@ -721,7 +669,7 @@ function renderDecisionOverview() {
 function renderDashboard() {
   const visibleRecords=dashboardRecords();
   el('my-experiments').querySelector('small').textContent={all:'내 실험 전체',mine:'직접 추가한 실험',verified:'가상 집계 실험'}[portfolioScope];
-  el('dash-empty').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'선택한 조건의 실험이 없습니다. 전체 실험을 선택하거나 새 실험을 설계해 보세요.';
+  el('dash-empty').textContent=caseRunState==='error'?caseSaveError:caseRunState==='loading'?'내 실험을 불러오는 중입니다.':'아직 저장한 실험이 없습니다. 새 실험을 설계해 보세요.';
   el('dash-empty').hidden = visibleRecords.length > 0;
   el('dash-list').replaceChildren(...visibleRecords.map(record => {
     const row = document.createElement('li');
