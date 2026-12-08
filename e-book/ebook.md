@@ -441,38 +441,87 @@ MDE는 정한 표본과 유의수준, 검정력, 분석 방법 아래 검출하�
 
 이 장의 진단을 거쳐도 완료 개선 근거가 있다는 문장은 유지된다. 달라진 것은 계약 가치와 관계 보호, 새로운 고객과 지점으로의 확대를 같은 답으로 처리하지 않게 되었다는 점이다. 다음 실험에서는 미확정 질문 가운데 실제 결정을 바꿀 것을 골라 필요한 정보와 시간을 배분한다. 정화에서 확보한 비교 가능성, 입체화에서 구분한 대상과 효과, 언어의 전환에서 정한 사업과 보호 기준이 표본 계획에서 다시 만난다. 더 많은 고객보다 먼저 필요한 것은 어떤 결론을 어느 수준의 근거로 내릴지 분명히 정하는 일이다.
 
-# 7장 결과가 엇갈리는 여섯 상황
+<section class="case-spread-page" data-case-page="35">
+<h1 class="chapter" id="7"><span class="chapter-no">CHAPTER 07</span>7장 결과가 엇갈리는 여섯 상황</h1>
+<a id="case-1"></a><h2 id="1">사례 1 예약이 늘었는데 왜 결정을 못 할까</h2>
+<p class="case-source"><a href="#materials-case-1">사례 자료 길잡이</a></p><a id="b-holdout"></a>
+<p>JH Motors의 시승 편의 안내 B는 예약을 더 많이 만들었다. 하지만 목표가 실제 시승 완료라면 예약 증가만으로 확대를 결정할 수 없다. 연락에 동의하고 기존 시승 경험이 없는 잠재 고객을 A/B로 배정한 교육용 합성 자료다. 고객마다 28일을 관측했으며 미발송군은 없다.</p>
+<p>분모는 예약자가 아닌 배정 고객 전체다. 전달 실패 고객도 남기고, 같은 고객의 여러 사건은 한 번만 센다. 아래 수치는 사후 교육 분석이며 실제 운영 성과가 아니다.</p><figure id="booking-vs-completion" class="book-figure comparison-chart" aria-labelledby="booking-vs-completion-heading">
+  <h3 id="booking-vs-completion-heading">예약은 늘었지만, 완료는 아직 불확실하다</h3>
+  <p class="effect-key">B안 − A안 (퍼센트포인트). 점은 추정값, 선은 개별 95% 신뢰구간이다.</p>
+  <div class="effect-plot" style="--effect-zero:16.6667%">
+    <div class="effect-axis" aria-hidden="true"><span style="left:0.0000%">-1</span><span style="left:16.6667%">0</span><span style="left:33.3333%">+1</span><span style="left:50.0000%">+2</span><span style="left:66.6667%">+3</span><span style="left:83.3333%">+4</span><span style="left:100.0000%">+5</span></div>
+    <div class="effect-row diagnostic">
+      <div class="effect-label"><strong>시승 예약 (진단 지표)</strong><span><b>+2.47%p</b> <span class="effect-bounds">(+0.86 ~ +4.08%p)</span></span></div>
+      <div class="effect-track" aria-hidden="true">
+        <span class="effect-interval" style="left:31.0000%;right:calc(100% - 84.6667%)"></span>
+        <span class="effect-dot" style="left:57.8333%"></span>
+      </div>
+    </div><div class="effect-row primary">
+      <div class="effect-label"><strong>시승 완료 (주지표)</strong><span><b>+0.99%p</b> <span class="effect-bounds">(-0.44 ~ +2.42%p)</span></span></div>
+      <div class="effect-track" aria-hidden="true">
+        <span class="effect-interval" style="left:9.3333%;right:calc(100% - 57.0000%)"></span>
+        <span class="effect-dot" style="left:33.1667%"></span>
+      </div>
+    </div>
+  </div>
+  <figcaption>완료의 구간은 차이가 없는 0을 포함한다. 아래 집계와 같은 고객별 28일 관측이며, 분모는 배정 고객 전체다.</figcaption>
+</figure><div class="data-scroll" tabindex="0" role="region" aria-label="가로로 스크롤할 수 있는 표"><table data-layout-unit="unit-9" class="wide keep-table"><thead>
+<tr>
+<th>지표</th>
+<th style="text-align: right;">A 사건/배정</th>
+<th style="text-align: right;">B 사건/배정</th>
+<th style="text-align: right;">차이 %p</th>
+<th style="text-align: right;">개별 95% 구간 %p</th>
+<th style="text-align: right;">미보정 p</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>완료, 주지표</td>
+<td style="text-align: right;">298/3,269</td>
+<td style="text-align: right;">332/3,286</td>
+<td style="text-align: right;">+0.99</td>
+<td style="text-align: right;">[-0.44, +2.42]</td>
+<td style="text-align: right;">0.1750</td>
+</tr>
+<tr>
+<td>예약, 진단</td>
+<td style="text-align: right;">373/3,269</td>
+<td style="text-align: right;">456/3,286</td>
+<td style="text-align: right;">+2.47</td>
+<td style="text-align: right;">[+0.86, +4.08]</td>
+<td style="text-align: right;">0.0027</td>
+</tr>
+<tr>
+<td>철회, 보호</td>
+<td style="text-align: right;">27/3,269</td>
+<td style="text-align: right;">41/3,286</td>
+<td style="text-align: right;">+0.42</td>
+<td style="text-align: right;">[-0.07, +0.93]</td>
+<td style="text-align: right;">0.0920</td>
+</tr>
+</tbody></table></div>
+<p class="case-summary"><strong>원래 집계의 결론은 판단 보류다.</strong> 완료 차이는 +0.99%p이지만 구간은 −0.44~+2.42%p다. B안 우위도, 효과가 없다는 결론도 확정하지 않는다.</p>
+<p class="case-tool-link"><a href="https://ab-journey-preview.jhheo5163.workers.dev/?case=test-drive-ebook-7">Journey Lab에서 이 사례 확인하기</a></p>
+<p class="case-next">다음 쪽에서는 B안 인원을 바꾸며 승자와 확대 판단을 따로 읽는다.</p>
+</section>
+<section class="case-spread-page" data-case-page="36">
+<h2 id="winner-and-rollout">B안이 이겨도 확대는 보류할 수 있다</h2>
+<p>승자는 두 안의 완료율을 비교한 결과다. 확대는 그 개선이 충분하고 고객 보호 기준도 충족하는지 따로 확인하는 결정이다. 아래는 원래 집계에서 B안 인원을 바꾸는 연습이며 새 관측 결과가 아니다.</p>
+<table class="decision-table case-boundaries"><caption>같은 실험에서 인원만 바꿔 보면</caption><thead><tr><th>B안 완료 / 철회</th><th>승자와 개선폭</th><th>최종 확대 판단</th></tr></thead><tbody>
+<tr><td>346명 / 19명</td><td>판단 보류<br>완료 구간에 0 포함</td><td>보류<br>완료 우위 불확실</td></tr>
+<tr><td>347명 / 19명</td><td>B안 승자<br>하한 +0.001%p</td><td>보류<br>최소 개선폭 미달</td></tr>
+<tr><td>364명 / 19명</td><td>B안 승자, 개선폭 통과<br>하한 +0.502%p</td><td>검토 가능<br>철회 상한 +0.166%p</td></tr>
+<tr><td>364명 / 20명</td><td>B안 승자, 개선폭 통과<br>하한 +0.502%p</td><td>보류<br>철회 상한 +0.201%p</td></tr>
+</tbody></table>
+<p class="case-assumption">배정은 A안 3,269명, B안 3,286명이다. A안 완료 298명과 철회 27명은 고정한다. 모든 구간은 B안−A안 차이의 개별 95% 신뢰구간이다.</p>
+<p><strong>보류 이유는 두 가지다.</strong> 이 연습의 예시 기준으로, 완료율 차이의 구간 하한이 최소 개선폭 +0.5%p에 못 미치거나, 철회율 차이의 구간 상한이 허용 증가폭 +0.2%p를 넘으면 확대를 보류한다. 완료 364명에서 철회를 19명에서 20명으로 바꾸면 승자와 개선폭 통과는 유지되고 최종 확대만 보류로 바뀐다.</p>
+<p><strong>20명은 이 사례에서만 나온 경계다.</strong> 내 캠페인에서는 두 기준을 실험 전에 정한다. 기준을 통과해도 비용, 운영 여력과 담당자 승인을 확인해야 한다. 검토 가능은 자동 확대 승인이 아니다.</p>
+<h3>원래 결과를 보고할 때는</h3>
+<p>“예약 증가 신호는 있지만 완료 우위는 아직 확인하지 못했습니다. B안으로 전체 전환을 보류하고 예약 이후 취소, 실제 방문과 시승 슬롯을 확인해 주세요.” 예약자만 골라 비교하면 안내 이후 달라진 고객 구성이 섞인다. 배정 고객 전체와 같은 관측 창을 유지한다.</p>
+<p>TRI-V의 정화에서는 원장과 관측 창을 대조하고, 입체화에서는 예약과 완료의 경로가 갈라진 지점을 살핀다. 기록 지연이나 슬롯 부족 중 무엇이 원인인지는 이 집계만으로 고르지 않는다. 언어의 전환에서는 관측하지 않은 계약과 매출을 성과로 단정하지 않고, 확인할 자료와 다음 행동을 적는다. 기존 실험을 유의해질 때까지 임의로 늘리는 일과는 다르다.</p>
+</section>
 
-## 사례 1 예약이 늘었는데 왜 결정을 못 할까
-
-[사례 자료 길잡이](#materials-case-1)
-
-<a id="b-holdout"></a>
-
-JH Motors의 시승 편의 안내 B는 예약을 더 많이 만들었다. 예약 편의를 강조한 정책이니 바로 확대하고 싶어진다. 그러나 회사가 알고 싶은 것이 실제 시승 완료라면 예약 증가만으로 결론을 끝낼 수 없다. 어떤 고객을 세었고 다음 행동까지 무엇이 관측됐는지 보고서를 더 읽어야 한다. 먼저 작은 기본 자료를 보자. 연락 동의가 있고 기존 시승 경험이 없는 잠재 고객을 A/B로 배정하고 28일 동안 관측한 합성 표본이다. 미발송군은 없고 이 분석은 사후 교육 분석이다.
-
-분모는 메시지를 받은 사람이나 예약한 사람이 아니라 배정 고객 전체다. 원본 배정에 완료, 예약, 철회 사건을 같은 시간 창으로 연결하고 고유 고객을 세었다. 전달 실패 고객도 남겼다. 같은 고객의 여러 이벤트가 표본 수를 늘리게 하지 않았다.
-
-| 지표 | A 사건/배정 | B 사건/배정 | 차이pp | 개별95% 구간pp | 미보정 p |
-|---|---:|---:|---:|---:|---:|
-| 완료, 주지표 | 298/3,269 | 332/3,286 | +0.99 | [-0.44, +2.42] | 0.1750 |
-| 예약, 진단 | 373/3,269 | 456/3,286 | +2.47 | [+0.86, +4.08] | 0.0027 |
-| 철회, 보호 | 27/3,269 | 41/3,286 | +0.42 | [-0.07, +0.93] | 0.0920 |
-
-B안 완료가 364명일 때, 철회 20명은 이 시승 사례에서만 나온 경계입니다. 내 캠페인에서는 B안의 철회율이 A안보다 얼마나 더 높을 수 있는지 추정한 상한을 실험 전에 정한 허용 기준과 비교하세요.
-
-
-완료의 점추정은 B가 높지만 95% 구간은 손실과 개선을 함께 포함한다. p가 약 0.1750이라는 사실로 두 정책이 같다고 할 수도 없고, 완료에서 B가 이겼다고 할 수도 없다. 예약에는 미보정 p 약 0.0027의 증가 신호가 있다. 그 값을 완료 대신 보고 싶어지는 순간에 실험 전에 정한 질문을 다시 확인해야 한다.
-
-이 빈틈을 메우려고 예약자끼리 완료율을 비교하고 싶어질 수 있다. 경로를 진단하는 데에는 도움이 되지만, 예약 여부는 안내를 보낸 뒤 생긴 행동이다. B가 평소에는 예약하지 않을 고객까지 움직였다면 두 군의 예약자 구성이 달라질 수 있다. 예약자 안의 완료율만으로 메시지의 전체 효과를 바꾸어 설명하지 않는다.
-
-예약 증가가 무엇을 뜻하는지 알려면 먼저 완료 원장과 관측 창이 맞는지 정화에서 확인한다. 기록이 맞는다면 입체화에서 관심과 예약, 완료의 경로가 어디서 갈라지는지 살핀다. 더 좋아 보이는 지표를 새 성과로 고르는 작업이 아니라 처음 관측의 의미를 좁히는 작업이다. 이 과정을 거친 언어의 전환에서도 예약을 늘렸다는 설명과 완료나 계약을 입증했다는 주장은 나뉜다.
-
-시승 슬롯 부족, 방문 기록의 지연, 표본의 불확실성이 모두 가능한 설명이다. 현재 집계만으로 원인을 고를 수는 없다. 운영 담당자에게 날짜별 요청과 확정, 취소와 노쇼, 실제 가능 슬롯을 요청하고 방문 원장과 이벤트를 대조한다. 사업 담당자는 어느 정도의 완료 개선이면 가치가 있는지 정한다. 그 내용을 바탕으로 후속 실험을 설계하는 것이 현재의 판단이다. 기존 자료가 유의해질 때까지 임의로 늘려 보는 것과는 다르다.
-
-보고에는 예약 증가 신호와 완료의 불확실성을 함께 쓴다. 예약의 상대 개선율만 크게 적고 매출도 늘었을 것이라고 마무리하지 않는다. 아직 계약과 매출은 이 자료에서 관측하지 않았다. 처음의 확대 제안은 이제 예약 신호를 인정하면서 완료 경로를 확인하는 판단으로 바뀐다. TRI-V가 바꾸는 것은 승자의 이름보다 보고의 결론이다.
-
-이 표를 바탕으로 쓸 수 있는 첫 판단문은 다음과 같다. 기존 A보다 편의 안내 B에서 예약 증가의 신호가 관측됐다. 그러나 이번 주지표인 완료의 B-A 차이는 약 +0.99pp이고 개별 95% 구간은 약 [-0.44,+2.42]pp이므로, 현재 자료에서 완료 우위를 확인했다고 보고하지 않는다. 그렇다고 효과가 없다고 확정한 것도 아니다. 예약 증가가 완료로 이어지지 않은 이유는 이 집계만으로 고르지 않는다. 예약 이후 취소와 일정 변경, 실제 방문 기록과 수용 가능 시간을 같은 배정 고객 기준으로 연결해 다음 판단의 근거를 마련한다.
 
 원장 접근 권한이 없다면 자료 요청도 구체적으로 쓸 수 있다. 분석 담당자에게는 배정 식별자와 고객 식별자, 원래 군, 배정 시각, 관측 종료 기준이 있는 명부를 요청한다. 예약 운영 담당자에게는 같은 식별자에 연결되는 예약 생성과 취소 및 변경 시각, 방문 담당자에게는 실제 완료 시각과 누락 정정 기록을 요청한다. 필요한 것은 고객 연락처를 보고서에 복사하는 일이 아니라, 권한이 통제된 환경에서 동일 고객의 경로와 개인별 관측 창을 대조하는 일이다. 자료가 도착하면 배정 분모를 유지한 완료 결과와 예약 이후의 진단을 분리해 다시 검토한다. 요청을 했다는 사실은 원인의 확인이나 전면 적용의 승인이 아니다.
 

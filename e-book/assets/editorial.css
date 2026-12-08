@@ -229,3 +229,28 @@ tbody td:first-child,.book-figure figcaption,.journey-evidence li span,.contents
 @media screen and (max-width:600px){.edition-cover{aspect-ratio:auto}.edition-cover header{padding-bottom:1.3em}.edition-cover img{height:auto}.edition-cover footer{padding-block:1em}}
 
 @media print { .reading h1.chapter, .reading h1[id="_2"], .reading h1.appendix-start, .reading h1.references-start { break-before: page; page-break-before: always; margin-top: 0; } }
+
+/* Case 1: original evidence on 35, winner and rollout reasoning on 36. */
+.case-spread-page p{text-indent:0}
+.case-spread-page .case-source{font:10pt ReaderSans;margin:.2em 0 .6em}
+.case-spread-page .comparison-chart{margin:2.5mm 0}
+.case-spread-page .case-summary{border-left:3px solid #1472cf;padding:.6em .8em;background:#edf5fc}
+.case-spread-page .case-next,.case-spread-page .case-assumption{font:10pt/1.5 ReaderSans;color:#345676}
+.case-spread-page .case-boundaries{table-layout:fixed}
+.case-spread-page .case-boundaries th:first-child{width:24%}
+.case-spread-page .case-boundaries th:nth-child(2){width:40%}
+.case-spread-page .case-boundaries td{font-weight:400}
+.case-spread-page .case-boundaries tr:last-child{background:#e8f3ff}
+.case-spread-page h3{font:700 13pt/1.45 ReaderSans;margin:3mm 0 1.5mm;color:#002c5f}
+@media print{
+ .case-spread-page{break-before:page;break-after:page;font:11.5pt/1.55 ReaderSerif;}
+ .case-spread-page h2{font-size:15pt;margin:2mm 0 2.5mm}
+ .case-spread-page p{line-height:1.55!important;margin:.45em 0}
+ .case-spread-page .comparison-chart figcaption{font-size:10pt;line-height:1.5}
+ .case-spread-page table{font-size:10pt;line-height:1.45;margin:3mm 0}
+ .case-spread-page .case-boundaries td{padding:2mm 1.5mm}
+ .case-spread-page .case-source{font-size:9.5pt}
+ .case-spread-page .case-assumption,.case-spread-page .case-next{font-size:9.5pt}
+ .case-spread-page .case-tool-link{margin:3mm 0 2mm}
+ .case-spread-page .case-tool-link a{font-size:11pt;padding:2mm 3mm}
+}
