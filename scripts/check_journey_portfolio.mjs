@@ -16,4 +16,8 @@ await check('100개 초과 시 기존 기록 불변',()=>{const old=Array.from({
 await check('caseId를 지운 사용자 집계도 같은 ID로 중복 방지',()=>{const old=structuredClone(first.records);delete old[0].caseId;old[0].synthetic=false;assert.equal(P.merge(old,cases).added,0);});
 await check('전체 50개 백업 JSON 왕복',async()=>assert.deepEqual((await B.decode(await B.encode(first.records))).records,first.records));
 await check('다른 브라우저의 기본 50개와 같은 백업 중복 없음',()=>{const fresh=P.merge([],cases).records;const m=B.merge(fresh,structuredClone(fresh));assert.equal(m.records.length,50);assert.ok(m.items.every(r=>r.action==='skip'));});
+await check('선택한 두 실험만 삭제하고 나머지 보존',()=>{const old=structuredClone(first.records),ids=old.slice(0,2).map(r=>r.id),result=P.remove(old,ids);assert.deepEqual(result.removed,old.slice(0,2));assert.deepEqual(result.remaining,old.slice(2));assert.equal(old.length,50);});
+await check('빈 선택, 중복 선택과 없는 ID는 삭제하지 않음',()=>{for(const ids of [[],['missing'],[first.records[0].id,first.records[0].id]])assert.throws(()=>P.remove(first.records,ids));assert.equal(first.records.length,50);});
+await check('전체 선택 삭제는 빈 배열이며 원본 불변',()=>{assert.equal(P.remove(first.records,first.records.map(r=>r.id)).remaining.length,0);assert.equal(first.records.length,50);});
+await check('선택 삭제 백업을 가져오면 원래 ID와 값 복원',async()=>{const result=P.remove(first.records,[first.records[0].id]);const payload=await B.decode(await B.encode(result.removed));const merged=B.merge(result.remaining,payload.records);assert.equal(merged.records.length,50);assert.deepEqual(merged.records.find(r=>r.id===first.records[0].id),first.records[0]);});
 console.log(JSON.stringify({passed}));

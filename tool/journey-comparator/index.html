@@ -101,6 +101,13 @@
       <button id="filter-reset" type="button">필터 초기화</button>
     </div>
     <div class="filter-summary"><strong id="search-result" role="status"></strong><div id="active-filters" role="group" aria-label="선택한 필터"></div></div>
+    <div class="selection-toolbar" aria-label="실험 선택과 삭제">
+      <label><input id="select-visible" type="checkbox">현재 목록 모두 선택</label>
+      <span id="selection-count" role="status">0개 선택</span>
+      <button id="selection-clear" type="button" disabled>선택 해제</button>
+      <button id="delete-open" type="button" disabled>선택 삭제</button>
+    </div>
+    <p id="deletion-status" role="status" tabindex="-1"></p>
     <ul id="dash-list"></ul><div id="dash-empty">아직 저장한 실험이 없습니다. 새 실험에서 정기점검 예시로 시작해 보세요.</div></section></div>
 </section>
 <div id="studio" hidden>
@@ -381,6 +388,19 @@
     </section>
     <div id="csv-history-list"></div>
   </div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+  <header><h2 id="delete-title" tabindex="-1">선택한 실험 삭제</h2><button id="delete-close" type="button">닫기</button></header>
+  <div class="delete-body">
+    <p id="delete-description">선택한 실험의 설계, 집계, 출처와 CSV 이력이 이 브라우저에서 삭제됩니다. 먼저 백업 파일을 받으면 ‘실험 백업 / 가져오기’에서 복원할 수 있습니다.</p>
+    <p id="delete-summary"></p><ul id="delete-items"></ul>
+    <button id="delete-backup" type="button">선택 실험 백업 받기</button>
+    <p id="delete-backup-status" role="status"></p>
+    <p>삭제한 기본 실험은 새로고침해도 다시 추가되지 않습니다. 다른 브라우저에 보관한 기록과 이미 받은 파일은 유지됩니다.</p>
+    <label class="delete-confirm"><input id="delete-ready" type="checkbox">선택한 실험과 CSV 이력이 삭제됨을 확인했습니다.</label>
+    <p id="delete-error" role="alert" tabindex="-1" hidden></p>
+  </div>
+  <footer><button id="delete-cancel" type="button">취소</button><button id="delete-apply" type="button" disabled>선택한 실험 삭제</button></footer>
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <header><h2 id="backup-title">실험 백업과 가져오기</h2><button id="backup-close" type="button">닫기</button></header>

@@ -20,11 +20,16 @@ let ebookCaseActive = false;
 let step = 0;
 let activeRecord = null;
 const HISTORY_KEY = 'journey-comparator.history.v1';
+const PORTFOLIO_SEEDED_KEY = HISTORY_KEY + '.portfolio-seeded';
 const HISTORY_LIMIT = 100;
 const sidebar = el('history-panel');
 const historyStatus = el('history-status');
 let historyReadFailed = false;
+let historyStorageSnapshot = null;
 let records = loadHistory();
+const selectedRecordIds = new Set();
+let deletePending = null;
+let deleteBackupBusy = false;
 const provenanceFields = Array.from(el('provenance').querySelectorAll('input'));
 const caseSourceKey = HISTORY_KEY + '.test-drive.source';
 
@@ -175,7 +180,8 @@ function samplePlan(customerState = customer.value) {
 
 function loadHistory() {
   try {
-    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    historyStorageSnapshot = localStorage.getItem(HISTORY_KEY);
+    const saved = JSON.parse(historyStorageSnapshot ?? '[]');
     if (!Array.isArray(saved)) throw new Error('Invalid stored history');
     const valid = saved.filter(record =>
       typeof record?.id === 'string' && typeof record.inputs?.situation === 'string' &&
@@ -190,10 +196,16 @@ function loadHistory() {
   }
 }
 
-function persistHistory() {
+function persistHistory(expected = historyStorageSnapshot) {
   if (historyReadFailed) return false;
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+    if(localStorage.getItem(HISTORY_KEY)!==expected){
+      historyStatus.textContent='다른 탭에서 실험이 바뀌었습니다. 최신 기록을 보호하기 위해 저장을 중단했습니다. 새로고침 후 다시 시도해 주세요.';
+      return false;
+    }
+    const next=JSON.stringify(records);
+    localStorage.setItem(HISTORY_KEY,next);
+    historyStorageSnapshot=next;
     historyStatus.textContent = '';
     return true;
   } catch {
@@ -307,6 +319,7 @@ function filterExperiments() {
     el('search-result').textContent += ' — 조건 하나만 풀어도 결과가 없습니다. 필터 초기화를 눌러 전체 실험을 보세요.';
   }
   el('active-filters').replaceChildren(...chips);
+  updateSelection();
 }
 
 const dashboardFilterKey = HISTORY_KEY + '.dashboard-filter';
@@ -559,7 +572,9 @@ Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{
   if(historyReadFailed)throw Error('저장된 기록을 읽지 못해 50개 실험을 추가하지 않았습니다.');
   const previous=records,stored=localStorage.getItem(HISTORY_KEY);
   if(JSON.stringify(JSON.parse(stored||'[]'))!==JSON.stringify(records))throw Error('다른 탭에서 기록이 바뀌었습니다. 새로고침하면 내 실험을 다시 불러옵니다.');
-  const merged=JourneyPortfolio.merge(records,caseLibrary,HISTORY_LIMIT);
+  const seeded=localStorage.getItem(PORTFOLIO_SEEDED_KEY);
+  if(seeded!==null&&seeded!=='v1')throw Error('기본 실험 저장 상태를 읽지 못했습니다. 기존 기록은 그대로 유지됩니다.');
+  const merged=seeded==='v1'?{records,added:0}:JourneyPortfolio.merge(records,caseLibrary,HISTORY_LIMIT);
   if(merged.added){
     records=merged.records;
     if(!persistHistory()){records=previous;throw Error('50개 실험을 저장하지 못했습니다. 기존 실험은 그대로입니다. 저장 공간을 확인해 주세요.');}
@@ -569,6 +584,7 @@ Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{
       try{localStorage.setItem(HISTORY_KEY+'.portfolio-scope',portfolioScope);}catch{}
     }
   }
+  if(seeded!=='v1')localStorage.setItem(PORTFOLIO_SEEDED_KEY,'v1');
   caseRunState='ready';renderHistory();
 }).catch(error=>{caseLibrary=[];caseRunState='error';caseSaveError=error.message||'실험을 불러오지 못했습니다.';renderDashboard();});
 function dashboardRecords(){
@@ -709,6 +725,12 @@ function renderDashboard() {
   el('dash-empty').hidden = visibleRecords.length > 0;
   el('dash-list').replaceChildren(...visibleRecords.map(record => {
     const row = document.createElement('li');
+    row.dataset.recordId=record.id;
+    const selection=document.createElement('label');selection.className='record-selection';
+    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='record-select';
+    checkbox.checked=selectedRecordIds.has(record.id);checkbox.setAttribute('aria-label',experimentName(record)+' 선택');
+    checkbox.addEventListener('change',()=>{if(checkbox.checked)selectedRecordIds.add(record.id);else selectedRecordIds.delete(record.id);updateSelection();});
+    selection.append(checkbox,document.createTextNode('선택'));
     const button = document.createElement('button');
     button.type = 'button';
     const title = document.createElement('strong');
@@ -833,7 +855,7 @@ function renderDashboard() {
     const manageTitle = document.createElement('summary');
     manageTitle.textContent = '실험 관리';
     if(record.preview){manageTitle.textContent='실행 검증 근거와 PRD';manage.append(manageTitle,homeNode('p',record.verification.date+' 판정 및 저장 복원 통과 / 가상 집계로 실행한 테스트입니다. 수정하려면 내 실험으로 열어 주세요.'),metadata,details,downloads);}else{manage.append(manageTitle,rename,metadata,details,editor,downloads);}
-    row.append(button, manage, message);
+    row.append(selection, button, manage, message);
     return row;
   }));
   renderDecisionOverview();
@@ -1832,6 +1854,83 @@ el('csv-restore-apply').onclick=()=>{
   focusRecordSection('result');
 };
 
+function updateSelection(){
+  const visible=[...el('dash-list').children].filter(row=>!row.hidden);
+  const visibleIds=new Set(visible.map(row=>row.dataset.recordId));
+  for(const id of selectedRecordIds)if(!visibleIds.has(id))selectedRecordIds.delete(id);
+  for(const row of el('dash-list').children){
+    const checked=selectedRecordIds.has(row.dataset.recordId);
+    row.querySelector('.record-select').checked=checked;
+    row.classList.toggle('is-selected',checked);
+  }
+  const count=selectedRecordIds.size,all=el('select-visible');
+  all.checked=visible.length>0&&count===visible.length;all.indeterminate=count>0&&count<visible.length;all.disabled=!visible.length;
+  el('selection-count').textContent=count+'개 선택';el('selection-clear').disabled=!count;
+  el('delete-open').disabled=!count||historyReadFailed;
+}
+el('select-visible').onchange=event=>{
+  selectedRecordIds.clear();
+  if(event.target.checked)for(const row of el('dash-list').children)if(!row.hidden)selectedRecordIds.add(row.dataset.recordId);
+  updateSelection();
+};
+el('selection-clear').onclick=()=>{selectedRecordIds.clear();updateSelection();};
+function deleteError(message){el('delete-error').hidden=false;el('delete-error').textContent=message;el('delete-error').focus();}
+function deletionUnchanged(pending){
+  return pending&&localStorage.getItem(HISTORY_KEY)===pending.stored&&JSON.stringify(records)===pending.memory;
+}
+el('delete-open').onclick=()=>{
+  el('delete-error').hidden=true;el('delete-backup-status').textContent='';el('delete-ready').checked=false;el('delete-apply').disabled=true;el('delete-backup').disabled=false;
+  deleteBackupBusy=false;deletePending=null;
+  el('delete-dialog').showModal();
+  try{
+    if(historyReadFailed)throw Error('저장된 기록을 읽지 못했습니다. 기존 기록을 보호하기 위해 삭제를 중단합니다.');
+    const stored=localStorage.getItem(HISTORY_KEY),saved=JSON.parse(stored||'[]');
+    if(JSON.stringify(saved)!==JSON.stringify(records))throw Error('다른 탭에서 실험이 바뀌었습니다. 새로고침 후 다시 선택해 주세요.');
+    const selection=JourneyPortfolio.remove(saved,[...selectedRecordIds]);
+    deletePending={...selection,stored,memory:JSON.stringify(records)};
+    el('delete-summary').textContent=selection.removed.length+'개 삭제 예정 / 삭제 후 내 실험 '+selection.remaining.length+'개';
+    el('delete-apply').textContent=selection.removed.length+'개 삭제';
+    el('delete-items').replaceChildren(...selection.removed.map(record=>{
+      const li=homeNode('li');li.append(homeNode('strong',experimentName(record)),homeNode('span','CSV 이력 '+(record.csvHistory?.length||0)+'개 / '+(record.provenance?.period||'집계 기간 미입력')));return li;
+    }));
+    el('delete-title').focus();
+  }catch(error){el('delete-items').replaceChildren();el('delete-summary').textContent='아직 삭제하지 않았습니다.';el('delete-backup').disabled=true;deleteError(error.message);}
+};
+el('delete-ready').onchange=()=>{el('delete-apply').disabled=!deletePending||!el('delete-ready').checked||deleteBackupBusy;};
+for(const id of ['delete-close','delete-cancel'])el(id).onclick=()=>el('delete-dialog').close();
+el('delete-dialog').addEventListener('close',()=>{deletePending=null;deleteBackupBusy=false;el('delete-ready').checked=false;});
+el('delete-backup').onclick=async()=>{
+  const pending=deletePending;if(!pending||deleteBackupBusy)return;
+  deleteBackupBusy=true;el('delete-backup').disabled=true;el('delete-apply').disabled=true;el('delete-error').hidden=true;
+  el('delete-backup-status').textContent='선택한 실험과 CSV 이력의 백업을 준비하고 있습니다.';
+  try{
+    if(!deletionUnchanged(pending))throw Error('확인 이후 실험이 바뀌었습니다. 창을 닫고 새로고침해 주세요.');
+    const json=await JourneyBackup.encode(pending.removed);
+    if(deletePending!==pending||!el('delete-dialog').open)return;
+    if(!deletionUnchanged(pending))throw Error('백업 준비 중 실험이 바뀌었습니다. 창을 닫고 새로고침해 주세요.');
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    savePlanBlob(new Blob([json],{type:'application/json;charset=utf-8'}),'Journey-Lab_삭제전백업_'+pending.removed.length+'개_'+stamp+'.json');
+    el('delete-backup-status').textContent='백업 파일을 준비했습니다. 브라우저에서 다운로드가 완료됐는지 확인한 후 삭제하세요.';
+  }catch(error){
+    if(deletePending===pending){el('delete-backup-status').textContent='백업하지 못했습니다. 아직 삭제하지 않았습니다.';el('delete-ready').checked=false;deleteError(error.message||'백업에 실패했습니다.');}
+  }finally{if(deletePending===pending){deleteBackupBusy=false;el('delete-backup').disabled=false;el('delete-apply').disabled=!el('delete-ready').checked;}}
+};
+el('delete-apply').onclick=()=>{
+  const pending=deletePending;if(!pending||!el('delete-ready').checked||deleteBackupBusy)return;
+  try{
+    if(!deletionUnchanged(pending))throw Error('확인 이후 다른 탭에서 실험이 바뀌었습니다. 창을 닫고 새로고침 후 다시 선택해 주세요.');
+    // Persist the catalog initialization first. If the record write fails,
+    // existing records remain intact and no deletion is reported as successful.
+    localStorage.setItem(PORTFOLIO_SEEDED_KEY,'v1');
+    const previous=records;records=pending.remaining;
+    if(!persistHistory()){records=previous;throw Error('저장하지 못해 삭제를 취소했습니다. 기존 실험은 그대로 유지됩니다.');}
+    if(activeRecord&&!records.some(r=>r.id===activeRecord.id)){activeRecord=null;currentPlan=null;el('workspace').hidden=true;}
+    selectedRecordIds.clear();el('delete-dialog').close();renderHistory();
+    el('deletion-status').textContent=pending.removed.length+'개 실험을 삭제했습니다. 내 실험 '+records.length+'개가 남았습니다. 백업 파일이 있으면 실험 백업 / 가져오기에서 복원할 수 있습니다.';
+    el('deletion-status').focus();
+  }catch(error){el('delete-ready').checked=false;el('delete-apply').disabled=true;deleteError(error.message||'삭제하지 못했습니다.');}
+};
+
 let backupPending=null,backupReadToken=0;
 function backupError(message){const box=el('backup-errors');box.hidden=false;box.textContent=message;box.focus();}
 function resetBackup(){backupPending=null;backupReadToken++;el('backup-preview').hidden=true;el('backup-view').hidden=true;el('backup-apply').disabled=true;el('backup-errors').hidden=true;el('backup-status').textContent='';}
@@ -1889,7 +1988,7 @@ el('backup-apply').onclick=()=>{
   try{
     if(localStorage.getItem(HISTORY_KEY)!==backupPending.stored)throw Error('미리보기 이후 브라우저 기록이 바뀌었습니다. 파일을 다시 선택해 주세요.');
     const previous=records;records=backupPending.records;
-    if(!persistHistory()){records=previous;throw Error('저장 공간 부족 또는 브라우저 설정으로 가져오지 못했습니다. 기존 기록은 바꾸지 않았습니다.');}
+    if(!persistHistory(backupPending.stored)){records=previous;throw Error('저장 공간 부족 또는 브라우저 설정으로 가져오지 못했습니다. 기존 기록은 바꾸지 않았습니다.');}
     if(activeRecord)activeRecord=records.find(r=>r.id===activeRecord.id)||activeRecord;
     const added=backupPending.items.filter(item=>item.action!=='skip').length;
     backupPending=null;el('backup-file').value='';el('backup-preview').hidden=true;backupScopes();renderHistory();
