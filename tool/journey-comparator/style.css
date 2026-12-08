@@ -728,7 +728,8 @@ meter::-webkit-meter-optimum-value {background:#004587;border-radius:3px}
 .panel-caption {font-size:.75rem;color:#526477;margin:0;line-height:1.4}
 .panel-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .panel-heading h2 {flex:1}
-#readiness-score {font-size:.8rem;font-weight:700;color:#004587;white-space:nowrap}
+#readiness-score {font-size:.8rem;font-weight:700;color:#004587;white-space:nowrap;min-height:24px;padding:0 2px;border:0;border-radius:3px;background:transparent;text-decoration:underline;text-underline-offset:3px}
+#readiness-score:hover {background:#e6f0fa}
 #readiness-track {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 #readiness-track span {border-top:5px solid #dce5ed;padding-top:5px;font-size:.72rem;color:#526477;white-space:nowrap;text-align:center}
 #readiness-track .done {border-color:#004587;color:#004587}

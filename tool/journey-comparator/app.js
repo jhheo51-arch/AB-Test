@@ -465,11 +465,18 @@ function showDashboardDetail(title,nodes) {
 }
 el('dashboard-detail-close').addEventListener('click',()=>el('dashboard-detail').close());
 el('home-evidence-more').addEventListener('click',()=>showDashboardRecords('실험별 전환율과 판정',dashboardRecords()));
+el('readiness-score').addEventListener('click',()=>{
+  const ready=dashboardRecords().filter(record=>readiness(record).every(item=>item.ok));
+  showDashboardRecords('준비 완료 실험',ready);
+  el('dashboard-detail-body').prepend(homeNode('p','A/B 집계, 사전 기준, 관측 확인, 철회 집계, 자료 출처가 모두 입력된 실험입니다. 준비 완료는 확대 승인과 다릅니다.'));
+});
 function renderVerificationChart(){
   el('winner-heading').textContent='확인할 항목';
   const all=dashboardRecords(),attention=dashboardAttention().filter(c=>c.target!=='result');
   const ready=all.filter(r=>readiness(r).every(x=>x.ok)).length;
   el('readiness-score').textContent='준비 완료 '+ready+' / '+all.length;
+  el('readiness-score').disabled=caseRunState==='loading';
+  el('readiness-score').setAttribute('aria-label','준비 완료 실험 '+ready+'개 보기 (전체 '+all.length+'개)');
   el('verification-bars').replaceChildren(...attention.map(group=>{
     const button=homeNode('button',null,'verification-bar');button.type='button';button.disabled=portfolioScope!=='mine'&&caseRunState==='loading';
     const label={'집계 입력 필요':'A/B 집계','사전 기준 확인 필요':'사전 기준','관측 완료 확인 필요':'관측 확인','수신 철회 집계 필요':'철회 집계','자료 출처 입력 필요':'자료 출처'}[group.name];
