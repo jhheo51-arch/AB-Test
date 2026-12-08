@@ -491,36 +491,30 @@ el('home-tasks-more').addEventListener('click',()=>{
   showDashboardDetail('전체 실험의 확인할 항목',nodes);
 });
 let dashboardVerification;
+el('home-verification').disabled=true;
+el('home-verification').textContent='검증 기록 불러오는 중';
 fetch('./verification.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
   dashboardVerification=data;
+  el('home-verification').disabled=false;
   el('home-verification').textContent='검증 기록 '+data.checks.length+'개';
   renderVerificationChart();
-}).catch(()=>{el('home-verification').textContent='검증 기록 보기';renderVerificationChart(true);});
-function renderVerificationChart(failed=false){
-  el('winner-heading').textContent='30개 시나리오 검증 이력';
-  if(!dashboardVerification){
-    el('readiness-score').textContent=failed?'불러오기 실패':'불러오는 중';
-    el('verification-bars').replaceChildren(homeNode('p',failed?'검증 기록을 불러오지 못했습니다. 새로고침해 주세요.':'검증 기록을 불러옵니다.'));return;
-  }
-  const data=dashboardVerification,passed=data.checks.filter(c=>c.status==='PASS').length;
-  el('readiness-score').textContent='통과 '+passed+' / '+data.checks.length;
-  const maximum=Math.max(...data.groups.map(g=>g.ids.length));
-  el('verification-bars').replaceChildren(...data.groups.map(group=>{
-    const checks=data.checks.filter(c=>group.ids.includes(c.id)),success=checks.filter(c=>c.status==='PASS').length;
-    const button=homeNode('button',null,'verification-bar');button.type='button';
-    const shortName={'시작과 설계':'시작과 설계','집계와 승자 판단':'집계와 승자','확대 기준과 고객 보호':'확대와 고객 보호','기록과 내보내기':'기록과 내보내기','모바일과 화면 구성':'모바일 화면'};
-    button.append(homeNode('span',shortName[group.name]||group.name));
-    const bar=homeNode('i');bar.style.setProperty('--share',success/maximum*100+'%');button.append(bar,homeNode('strong',success+'/'+checks.length));
-    button.setAttribute('aria-label',group.name+' 검사 '+checks.length+'개 중 '+success+'개 통과');
-    button.onclick=()=>{
-      const list=homeNode('ol');for(const check of checks)list.append(homeNode('li',check.id+'. '+check.name+' / '+(check.status==='PASS'?'통과':check.status)));
-      showDashboardDetail(group.name+' 검증 기록',[homeNode('p',data.date+' 자동 기능 검사 이력입니다. 실제 캠페인 성과나 사용자 검증이 아닙니다.'),list]);
-    };return button;
-  }));
-  el('verification-bars').append(homeNode('p',data.date+' 검사 이력 / 분류별 통과 수','verification-caption'));
+}).catch(()=>{el('home-verification').disabled=false;el('home-verification').textContent='검증 기록 연결 확인';renderVerificationChart(true);});
+function renderVerificationChart(){
+  el('winner-heading').textContent='확인할 항목';
+  const all=dashboardRecords(),attention=dashboardAttention().filter(c=>c.target!=='result');
+  const ready=all.filter(r=>readiness(r).every(x=>x.ok)).length;
+  el('readiness-score').textContent='입력 확인 '+ready+' / '+all.length;
+  el('verification-bars').replaceChildren(...attention.map(group=>{
+    const button=homeNode('button',null,'verification-bar');button.type='button';button.disabled=portfolioScope!=='mine'&&caseRunState==='loading';
+    const label={'집계 입력 필요':'A/B 집계','사전 기준 확인 필요':'사전 기준','관측 완료 확인 필요':'관측 확인','수신 철회 집계 필요':'철회 집계','자료 출처 입력 필요':'자료 출처'}[group.name];
+    button.append(homeNode('span',label));const bar=homeNode('i');bar.style.setProperty('--share',(all.length?group.items.length/all.length*100:0)+'%');button.append(bar,homeNode('strong',group.items.length+'개'));
+    button.setAttribute('aria-label',group.name+' '+group.items.length+'개');
+    button.onclick=()=>showDashboardRecords(group.name,group.items,group.target);return button;
+  }),homeNode('p','항목별 확인이 필요한 실험 수 / 같은 실험 중복 포함','verification-caption'));
 }
 el('home-verification').addEventListener('click',()=>{
   const nodes=[homeNode('p','자동 기능 검사의 기록입니다. 캠페인 30건의 성과나 실제 사용자의 검증 결과는 아닙니다.')];
+  if(!dashboardVerification)nodes.push(homeNode('p','검증 기록 파일을 불러오지 못했습니다. 아래 저장소 링크에서 원본을 확인하거나 새로고침해 주세요.'));
   if(dashboardVerification){
     nodes.push(homeNode('p','검사일 '+dashboardVerification.date+' / 최종 통과 '+dashboardVerification.checks.filter(c=>c.status==='PASS').length+' / '+dashboardVerification.checks.length));
     for(const group of dashboardVerification.groups){
@@ -537,48 +531,58 @@ el('home-verification').addEventListener('click',()=>{
   showDashboardDetail('30개 시나리오 검증 기록',nodes);
 });
 
-let dashboardDemo=false;
 let caseLibrary=[];
-fetch('./cases.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-  if(!Array.isArray(data.cases)||data.cases.length!==50)throw Error();
-  caseLibrary=data.cases;el('case-library').textContent='사례 50개';el('case-library').disabled=false;el('dashboard-demo').disabled=false;
-}).catch(()=>{el('case-library').textContent='사례 불러오기 실패';});
-el('case-library').addEventListener('click',()=>showCaseLibrary());
-function showCaseLibrary(){
-  const intro=homeNode('p','10개 분야의 가상 캠페인 50개입니다. 실제 성과나 Gemini 응답이 아닙니다. 예시를 선택하면 내 실험에 복사되어 집계와 기준을 바꿀 수 있습니다.');
-  const controls=homeNode('div',null,'case-controls');
-  const search=homeNode('input');search.type='search';search.id='case-search';search.placeholder='예: 정기점검, 시승, 예약';search.setAttribute('aria-label','사례 이름 검색');
-  const category=homeNode('select');category.id='case-category';category.setAttribute('aria-label','사례 분야');
-  for(const value of ['전체 분야',...new Set(caseLibrary.map(c=>c.category))]){const o=homeNode('option',value);o.value=value==='전체 분야'?'':value;category.append(o);}
-  const verdict=homeNode('select');verdict.id='case-verdict';verdict.setAttribute('aria-label','예상 최종 판단');
-  for(const value of ['전체 판정','확대 검토 가능','최종 확대 보류','최종 판단 대기']){const o=homeNode('option',value);o.value=value==='전체 판정'?'':value;verdict.append(o);}
-  controls.append(search,category,verdict);
-  const count=homeNode('p');count.id='case-result-count';count.setAttribute('role','status');
-  const list=homeNode('div');list.id='case-library-list';
-  const render=()=>{
-    const query=search.value.trim().toLowerCase();
-    const filtered=caseLibrary.filter(c=>(!query||(c.name+' '+c.inputs.situation+' '+c.scenario).toLowerCase().includes(query))&&(!category.value||c.category===category.value)&&(!verdict.value||c.expected.rollout===verdict.value));
-    count.textContent=filtered.length+' / '+caseLibrary.length+'개';
-    list.replaceChildren(...filtered.map(c=>dashboardRecordRow({...c,preview:true},true)));
-    if(!filtered.length)list.append(homeNode('p','조건에 맞는 사례가 없습니다. 검색어나 분야를 바꿔 주세요.'));
-  };
-  search.oninput=render;category.onchange=render;verdict.onchange=render;
-  showDashboardDetail('가상 캠페인 사례 50개',[intro,controls,count,list]);render();
+let caseRunState='loading';
+let portfolioScope='all';
+try {const saved=localStorage.getItem(HISTORY_KEY+'.portfolio-scope');if(['all','mine','verified'].includes(saved))portfolioScope=saved;}catch{}
+const scopeParam=new URL(location.href).searchParams.get('scope');if(['all','mine','verified'].includes(scopeParam))portfolioScope=scopeParam;
+for(const id of ['portfolio-scope','history-scope']){
+  el(id).value=portfolioScope;
+  el(id).addEventListener('change',event=>{
+    portfolioScope=event.target.value;
+    for(const key of ['portfolio-scope','history-scope'])el(key).value=portfolioScope;
+    const url=new URL(location.href);if(url.searchParams.has('scope')){url.searchParams.set('scope',portfolioScope);history.replaceState(null,'',url);}
+    try{localStorage.setItem(HISTORY_KEY+'.portfolio-scope',portfolioScope);}catch{}
+    renderDashboard();
+  });
 }
-function dashboardRecords() {
-  return dashboardDemo?caseLibrary.map(c=>({...c,preview:true})):records;
+Promise.all(['cases.json','case-runs.json'].map(name=>fetch('./'+name).then(r=>{if(!r.ok)throw Error();return r.json();}))).then(([data,evidence])=>{
+  if(!Array.isArray(data.cases)||data.cases.length!==50||!Array.isArray(evidence.runs)||evidence.runs.length!==50)throw Error();
+  caseLibrary=data.cases.map(c=>{
+    const run=evidence.runs.find(r=>r.id===c.id);
+    if(!run||run.status!=='PASS'||!run.restored||run.winner!==c.expected.winner||run.rollout!==c.expected.rollout)throw Error();
+    return {...c,preview:true,verification:{date:evidence.date,status:run.status,restored:run.restored}};
+  });
+  caseRunState='ready';renderDashboard();
+}).catch(()=>{caseLibrary=[];caseRunState='error';renderDashboard();});
+function dashboardRecords(){
+  if(portfolioScope==='mine')return records;
+  if(portfolioScope==='verified')return caseLibrary;
+  const edited=new Set(records.map(r=>r.caseId).filter(Boolean));
+  return [...records,...caseLibrary.filter(r=>!edited.has(r.id))];
 }
-el('dashboard-demo').addEventListener('click',()=>{dashboardDemo=!dashboardDemo;renderDecisionOverview();});
+function openHistoryFilter(key='',value=''){
+  searchInput.value='';decisionSelect.value='';rolloutSelect.value='';
+  if(key==='decision')decisionSelect.value=value;
+  if(key==='rollout')rolloutSelect.value=value;
+  updateDashboardFilter();location.href='?view=history&scope='+portfolioScope+(key?'&'+key+'='+encodeURIComponent(value):'');
+}
+el('watch-demo').onclick=()=>{el('demo-error').textContent='';for(const button of document.querySelectorAll('#demo-chapters button'))button.disabled=true;el('demo-player').showModal();el('demo-video').load();};
+el('demo-video').addEventListener('loadedmetadata',()=>{for(const button of document.querySelectorAll('#demo-chapters button'))button.disabled=false;});
+el('demo-close').onclick=()=>el('demo-player').close();
+el('demo-player').addEventListener('close',()=>el('demo-video').pause());
+el('demo-video').addEventListener('error',()=>el('demo-error').textContent='영상을 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 열어 주세요.');
+for(const button of document.querySelectorAll('#demo-chapters button'))button.onclick=()=>{el('demo-video').currentTime=Number(button.dataset.time);el('demo-video').play().catch(()=>{el('demo-error').textContent='영상의 재생 버튼을 눌러 주세요.';});};
 function dashboardOpen(record,target='result') {
   if(record.preview){
     if(record.origin==='library'){
-      dashboardDemo=false;startNewExperiment();demo=false;currentPlan=structuredClone(record.plan);
+      startNewExperiment();demo=false;currentPlan=structuredClone(record.plan);
       createRecord({...record.inputs},{origin:'library',name:record.name});
-      activeRecord.synthetic=true;activeRecord.caseId=record.id;
+      activeRecord.synthetic=true;activeRecord.caseId=record.id;activeRecord.category=record.category;
       activeRecord.criteria={...record.criteria};activeRecord.provenance={...record.provenance};activeRecord.counts=structuredClone(record.counts);
-      persistHistory();showCriteria(activeRecord);drawPlan(true);focusRecordSection(hasGroupCounts(record)?target:'counts');return;
+      persistHistory();renderHistory();showCriteria(activeRecord);drawPlan(true);focusRecordSection(hasGroupCounts(record)?target:'counts');return;
     }
-    dashboardDemo=false;startNewExperiment();el('example').click();
+    startNewExperiment();el('example').click();
     activeRecord.name=record.name;activeRecord.criteria={...record.criteria};activeRecord.provenance={...record.provenance};
     showCriteria(activeRecord);
     if(hasGroupCounts(record))fillCounts(record.counts.values,'sample');
@@ -608,36 +612,35 @@ function dashboardRecordRow(record,detail=false,target='result'){
     if(record.origin==='library')row.append(homeNode('p','A안: '+record.inputs.a+' / B안: '+record.inputs.b));
     row.append(homeNode('p',['A','B'].map(l=>l+'안 달성 '+(summary.values['hits'+l]||'미입력')+'명 / 배정 '+(summary.values['total'+l]||'미입력')+'명').join(', ')));
     row.append(homeNode('p',summary.rollout[1]));
-    row.append(homeNode('span',record.preview?'이 예시로 실험 시작하기':'실험 열기'));
+    row.append(homeNode('span',record.preview?'내 실험으로 열고 수정하기':'실험 열기'));
   }
   row.onclick=()=>{el('dashboard-detail').close();dashboardOpen(record,target);};return row;
 }
 function showDashboardRecords(title,items,target='result'){
-  const nodes=[homeNode('p',(dashboardDemo?'가상 체험':'이 브라우저의 저장 기록')+' / '+items.length+'개. 실험별 기간과 목표가 다르므로 전환율을 합산하거나 순위를 매기지 않습니다.')];
+  const nodes=[homeNode('p','현재 선택한 실험 범위'+' / '+items.length+'개. 실험별 기간과 목표가 다르므로 전환율을 합산하거나 순위를 매기지 않습니다.')];
   if(!items.length)nodes.push(homeNode('p','해당하는 실험이 없습니다.'));
   nodes.push(...items.map(r=>dashboardRecordRow(r,true,target)));
   showDashboardDetail(title,nodes);
 }
 function renderDecisionOverview() {
   const all=dashboardRecords(), summaries=all.map(evaluateRecord), n=all.length;
+  const loading=portfolioScope!=='mine'&&caseRunState==='loading';
   const completeCount=all.filter(hasGroupCounts).length;
-  el('dashboard-demo').textContent=dashboardDemo?'내 실험 보기':'가상 50개 보기';
-  el('dashboard-demo').setAttribute('aria-pressed',String(dashboardDemo));
-  el('home-context').textContent=dashboardDemo?'가상 '+n+'개 체험 / 저장 기록과 별도':'이 브라우저에 저장한 전체 실험';
+  const verified=all.filter(r=>r.preview).length;
+  el('home-context').textContent=portfolioScope==='mine'?'이 브라우저의 내 실험':portfolioScope==='verified'?'실행 검증 기록 / 가상 집계':'내 실험과 실행 검증 기록 / 가상 집계 포함';
+  if(portfolioScope!=='mine'&&caseRunState!=='ready')el('home-context').textContent=caseRunState==='error'?'검증 기록 불러오기 실패 / 내 실험은 유지됩니다.':'실행 검증 기록을 불러오는 중입니다.';
   el('home-verdict').textContent='전체 실험 현황';
   el('home-metrics').replaceChildren(
     homeMetric('전체 실험',n+'개'),homeMetric('집계 입력 완료',completeCount+'개'),homeMetric('집계 입력 전',n-completeCount+'개'),
     homeMetric('관측 확인',all.filter(r=>r.counts?.complete===true).length+'개'),
-    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),
-    homeMetric('가상 예시 포함',all.filter(r=>r.demo||r.synthetic||['sample','sampleEdited','library'].includes(r.counts?.source)).length+'개'));
+    homeMetric('출처 입력 완료',all.filter(r=>readiness(r)[4].ok).length+'개'),homeMetric('실행 검증 원본',verified+'개'));
   el('home-journeys').replaceChildren();
-  el('home-scope').textContent=dashboardDemo?'실제 성과가 아닙니다. 예시를 열기 전에는 기록에 저장하지 않습니다.':'실험 '+n+'개 기준 / 고객 수와 전환율은 서로 합산하지 않습니다.';
-  const next=homeNode('a',dashboardDemo?'가상 사례 '+n+'개 검색하기':'전체 실험 기록 보기');next.id='home-next';next.className='home-action';next.href='?view=history';
-  if(dashboardDemo)next.onclick=e=>{e.preventDefault();showCaseLibrary();};el('home-next').replaceWith(next);
+  el('home-scope').textContent=caseRunState==='error'?'실행 검증 기록을 불러오지 못했습니다. 내 실험은 그대로 유지됩니다.':caseRunState==='loading'?'실행 검증 기록을 불러오는 중입니다.':verified?verified+'개는 가상 집계로 판정과 저장 복원을 검증한 원본입니다. 실제 캠페인 성과와 구분합니다.':'내 실험 '+n+'개 / 기록은 이 브라우저에 저장됩니다.';
+  const next=homeNode('a','전체 실험 기록 보기');next.id='home-next';next.className='home-action';next.href='?view=history&scope='+portfolioScope;next.onclick=e=>{e.preventDefault();openHistoryFilter();};el('home-next').replaceWith(next);
   el('evidence-heading').textContent='실험별 A/B 전환율';el('home-example').hidden=false;
   el('dash-bars').replaceChildren(...all.slice(0,4).map(r=>dashboardRecordRow(r)));
-  if(!n)el('dash-bars').append(homeNode('p','저장한 실험이 없습니다. 가상 50개로 먼저 둘러보거나 새 실험을 설계하세요.','overview-empty'));
-  el('home-chart-note').textContent=n?'각 실험의 달성 인원 ÷ 배정 인원 / 최근 열어 본 순서':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
+  if(!n)el('dash-bars').append(homeNode('p','내 실험이 없습니다. 새 실험을 설계하거나 실행 검증 기록을 열어 시작하세요.','overview-empty'));
+  el('home-chart-note').textContent=n?'달성 인원 ÷ 배정 인원 / 내 실험 우선, 실행 검증 원본 포함':'집계를 입력하면 A/B 전환율과 두 판정이 표시됩니다.';
   el('home-reasons').replaceChildren();el('home-reasons').hidden=true;
   el('home-evidence-more').textContent='전체 '+n+'개와 판정 근거 보기';
   el('decision-heading').textContent='전체 실험의 확대 상태';
@@ -648,18 +651,18 @@ function renderDecisionOverview() {
     link.style.setProperty('--status-color',['#829bb1','#b9761c','#004587'][i]);
     link.append(homeNode('span',label),homeNode('strong',total+'개'));
     const track=homeNode('i',null,'status-track');track.style.setProperty('--share',n?total/n*100+'%':'0%');link.append(track);
-    if(dashboardDemo)link.onclick=e=>{e.preventDefault();showDashboardRecords(label,items);};return link;
+    link.onclick=e=>{e.preventDefault();openHistoryFilter('rollout',status);};return link;
   }));
   const distribution=rolloutStatuses.map(([status])=>summaries.filter(s=>s.rollout[0]===status).length);
   const stops=[],colors=['#829bb1','#b9761c','#004587'];let angle=0;
   distribution.forEach((count,i)=>{const end=angle+(n?count/n*360:0);stops.push(colors[i]+' '+angle+'deg '+end+'deg');angle=end;});
   el('portfolio-donut').style.background=n?'conic-gradient('+stops.join(',')+')':'#e1e8ef';
-  el('portfolio-donut').setAttribute('aria-label',(dashboardDemo?'가상 실험 ':'저장 실험 ')+n+'개. '+rolloutStatuses.map(([,label],i)=>label+' '+distribution[i]+'개').join(', '));
-  el('donut-total').replaceChildren(homeNode('small',dashboardDemo?'가상 실험':'전체 실험'),homeNode('strong',n+'개'));
+  el('portfolio-donut').setAttribute('aria-label','선택한 실험 '+n+'개. '+rolloutStatuses.map(([,label],i)=>label+' '+distribution[i]+'개').join(', '));
+  el('donut-total').replaceChildren(homeNode('small','전체 실험'),homeNode('strong',n+'개'));
   el('winner-counts').replaceChildren(...['A안 승자','B안 승자','판단 보류','결과 대기'].map(status=>{
     const items=all.filter((r,j)=>summaries[j].comparison.decision===status);
     const link=homeNode('a',status+' '+items.length+'개');link.href='?view=history&decision='+encodeURIComponent(status);
-    if(dashboardDemo)link.onclick=e=>{e.preventDefault();showDashboardRecords(status,items);};return link;
+    link.onclick=e=>{e.preventDefault();openHistoryFilter('decision',status);};return link;
   }));
   el('portfolio-note').textContent='승자와 확대는 별도 판단입니다. 건수를 누르면 해당 실험을 봅니다.';
   const attention=dashboardAttention();
@@ -674,11 +677,22 @@ function renderDecisionOverview() {
   }));
   el('home-presets').replaceChildren();el('home-presets').hidden=true;
   el('home-tasks-more').textContent='전체 확인 항목과 예시';
+  for(const id of ['home-evidence-more','home-tasks-more'])el(id).disabled=loading;
+  if(loading){
+    for(const node of document.querySelectorAll('#home-metrics strong,#home-statuses strong,#donut-total strong'))node.textContent='—';
+    el('dash-bars').replaceChildren(homeNode('p','실행 검증 기록을 불러오는 중입니다.','overview-empty'));
+    el('readiness-score').textContent='불러오는 중';
+    el('home-evidence-more').textContent='실험 기록 불러오는 중';
+    for(const link of document.querySelectorAll('#home-next,#home-statuses a,#winner-counts a')){link.setAttribute('aria-disabled','true');link.onclick=e=>e.preventDefault();}
+  }
 }
 
 function renderDashboard() {
-  el('dash-empty').hidden = records.length > 0;
-  el('dash-list').replaceChildren(...records.map(record => {
+  const visibleRecords=dashboardRecords();
+  el('my-experiments').querySelector('small').textContent={all:'전체 실험',mine:'내 실험',verified:'실행 검증 기록'}[portfolioScope];
+  el('dash-empty').textContent=portfolioScope==='mine'?'아직 저장한 실험이 없습니다. 새 실험에서 시작해 보세요.':caseRunState==='error'?'실행 검증 기록을 불러오지 못했습니다. 새로고침하거나 내 실험을 선택해 주세요.':'실험 기록을 불러오는 중입니다.';
+  el('dash-empty').hidden = visibleRecords.length > 0;
+  el('dash-list').replaceChildren(...visibleRecords.map(record => {
     const row = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
@@ -700,7 +714,7 @@ function renderDashboard() {
     explanation.className = 'record-rollout-reason';
     explanation.textContent = summary.rollout[1];
     button.append(title, verdict, rates, reason, rollout, explanation);
-    button.addEventListener('click', () => openRecord(record));
+    button.addEventListener('click', () => dashboardOpen(record));
     const source = record.provenance || {};
     const metadata = document.createElement('dl');
     metadata.className = 'record-metadata';
@@ -802,7 +816,7 @@ function renderDashboard() {
     const manage = document.createElement('details');
     const manageTitle = document.createElement('summary');
     manageTitle.textContent = '실험 관리';
-    manage.append(manageTitle, rename, metadata, details, editor, downloads);
+    if(record.preview){manageTitle.textContent='실행 검증 근거와 PRD';manage.append(manageTitle,homeNode('p',record.verification.date+' 판정 및 저장 복원 통과 / 가상 집계로 실행한 테스트입니다. 수정하려면 내 실험으로 열어 주세요.'),metadata,details,downloads);}else{manage.append(manageTitle,rename,metadata,details,editor,downloads);}
     row.append(button, manage, message);
     return row;
   }));

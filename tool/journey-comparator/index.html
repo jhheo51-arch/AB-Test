@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AB Journey Lab | A/B 고객 여정 비교기</title>
-<link rel="icon" href="favicon.png" type="image/png">
+<link rel="icon" href="favicon-ab.svg?v=20261208" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
@@ -32,7 +32,7 @@
       <a id="rail-design" href="./#studio">새 실험</a>
       <a id="rail-records" href="?view=history">실험 기록</a>
       <a id="rail-case" href="?case=test-drive-ebook-7">시승 사례</a>
-      <a class="nav-book" href="/book/1" title="전자책 《TRI-V 실험 판단법》" aria-label="전자책 TRI-V 실험 판단법"><img src="/book/1.webp" alt="" width="24" height="32"><span>전자책<span class="nav-book-title"> 《TRI-V 실험 판단법》</span></span></a>
+      <a class="nav-book" href="/book/1" title="전자책 《TRI-V 실험 판단법》" aria-label="전자책 TRI-V 실험 판단법"><span>전자책<span class="nav-book-title"> 《TRI-V 실험 판단법》</span></span></a>
     </nav>
     <span id="connection" class="connection" role="status">연결 확인 중</span>
   </div>
@@ -53,7 +53,7 @@
 <main>
 <section id="dashboard" aria-labelledby="dashboard-title">
   <div class="dash-heading"><div><h1 id="dashboard-title" >실험 대시보드</h1></div>
-    <div class="dash-actions"><button id="case-library" type="button" disabled>사례 불러오는 중</button><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
+    <div class="dash-actions"><button id="watch-demo" type="button">시연영상 보기</button><button class="dash-primary" id="dash-start" type="button">＋ 새 실험 설계</button></div>
   </div>
   <article class="dash-overview decision-card">
     <p id="home-context">가상 시승 사례 · 배정 후 28일</p>
@@ -61,7 +61,7 @@
     <div id="home-metrics" class="home-metrics"></div>
     <div id="home-journeys"></div>
     <p id="home-scope" class="home-scope"></p>
-    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><button id="dashboard-demo" type="button" aria-pressed="false" disabled>가상 50개 보기</button></div>
+    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><label class="portfolio-scope-label"><span class="sr-only">대시보드 범위</span><select id="portfolio-scope"><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label></div>
   </article>
   <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">시승 사례의 완료율</h2>
@@ -86,7 +86,7 @@
     <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">검증 기록 보기</button></div>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
-    <div class="history-tools">
+    <div class="history-tools"><label>기록 범위<select id="history-scope"><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label>
       <label>실험명 또는 집계 기간 검색<input id="experiment-search" type="search" placeholder="실험명 또는 기간" aria-controls="dash-list"></label>
       <label>승자 판정<select id="decision-filter" aria-controls="dash-list">
         <option value="">전체</option><option>판단 보류</option><option>B안 승자</option><option>A안 승자</option><option>결과 대기</option>
@@ -316,6 +316,13 @@
   <p class="plan-purpose">실행 담당자와 계획을 맞추는 문서입니다. PDF는 A4 1쪽 요약이며, 긴 설명의 전체 내용은 Markdown에 보존됩니다. 실제 발송과 추출은 사용 중인 CRM에서 진행하세요.</p>
   <div id="plan-rows"></div>
   <footer><button type="button" id="plan-pdf">PDF 받기</button><button type="button" id="plan-md">Markdown 받기</button><span id="plan-status" role="status"></span></footer>
+</dialog>
+<dialog id="demo-player" aria-labelledby="demo-title">
+  <header><h2 id="demo-title">설계부터 판단까지, 2분 55초</h2><button id="demo-close" type="button" aria-label="시연영상 닫기">닫기</button></header>
+  <video id="demo-video" controls playsinline preload="none"><source src="journey-demo.mp4" type="video/mp4"><track kind="captions" src="journey-demo.vtt" srclang="ko" label="한국어 자막"></video>
+  <p>2026-12-08 실제 Gemini 검증 화면입니다. 직접 설계와 한 페이지 PRD 활용도 포함합니다. 집계는 교육용 가상 데이터이며, 영상 속 대시보드는 이번 개편 전 화면입니다.</p>
+  <nav id="demo-chapters" aria-label="영상 주요 구간"><button data-time="25">Gemini로 설계</button><button data-time="83">직접 설계</button><button data-time="116">PRD 받기</button><button data-time="142">확대 보류 확인</button></nav>
+  <p id="demo-error" role="status"></p>
 </dialog>
 </body>
 </html>

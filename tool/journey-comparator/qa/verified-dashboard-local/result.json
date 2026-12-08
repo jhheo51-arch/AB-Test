@@ -1,0 +1,56 @@
+{
+  "url": "http://127.0.0.1:8846/",
+  "checks": [
+    {
+      "name": "50개 검증 기록 기본 표시, 임의 저장 없음, 동일 크기 네 영역",
+      "status": "PASS"
+    },
+    {
+      "name": "새 AB 아이콘, 전자책 사진과 사례 50개 버튼 제거",
+      "status": "PASS"
+    },
+    {
+      "name": "상태별 기록, 검색과 범위 변경 후 새로고침 복원",
+      "status": "PASS"
+    },
+    {
+      "name": "내 실험 0개에서 원본 복사, 전체 합산 중복 방지",
+      "status": "PASS"
+    },
+    {
+      "name": "철회 증가 시 승자 유지, 확대 분포 변경과 복원",
+      "status": "PASS"
+    },
+    {
+      "name": "원본 50개는 수정한 내 실험과 독립 유지",
+      "status": "PASS"
+    },
+    {
+      "name": "보류 건수에서 같은 수정 기록 열기",
+      "status": "PASS"
+    },
+    {
+      "name": "집계 누락 목록에서 해당 입력란으로 이동",
+      "status": "PASS"
+    },
+    {
+      "name": "30개 기능 검증 보존과 키보드 복귀",
+      "status": "PASS"
+    },
+    {
+      "name": "영상 재생, PRD 구간 이동, 닫으면 정지",
+      "status": "PASS"
+    },
+    {
+      "name": "자료 연결 실패를 정상 0건과 구분하고 내 실험 보존",
+      "status": "PASS"
+    },
+    {
+      "name": "자바스크립트 오류와 불필요한 Gemini 호출 0건",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "designRequests": [],
+  "videoDuration": 174.766667
+}

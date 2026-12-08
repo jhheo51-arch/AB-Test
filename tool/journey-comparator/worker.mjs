@@ -1,5 +1,5 @@
 const MODEL = 'gemini-3.1-flash-lite';
-const FILES = new Set(['/', '/book.css', '/app.js', '/verification.json', '/cases.json', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
+const FILES = new Set(['/', '/book.css', '/app.js', '/verification.json', '/cases.json', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/favicon-ab.svg', '/case-runs.json', '/journey-demo.mp4', '/journey-demo.vtt', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
@@ -83,6 +83,26 @@ export default {
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (url.pathname === '/api/status') return json(200, { configured:Boolean(key) });
       if (!FILES.has(url.pathname) && !/^\/book\/[1-9]\d{0,2}(?:\.webp)?$/.test(url.pathname)) return error(404, '페이지를 찾을 수 없습니다.');
+      if (url.pathname === '/journey-demo.mp4') {
+        // Assets bindings do not guarantee byte ranges. Supply them explicitly
+        // so native media controls and chapter links can seek reliably.
+        const asset = await env.ASSETS.fetch(new Request(request.url));
+        if (!asset.ok) return asset;
+        const bytes = await asset.arrayBuffer(), size = bytes.byteLength;
+        const headers = new Headers({...HEADERS, 'Content-Type':'video/mp4', 'Accept-Ranges':'bytes', 'Cache-Control':'public, max-age=300'});
+        let start=0, end=size-1, status=200;
+        const range=request.method==='GET'&&request.headers.get('Range');
+        if(range){
+          const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+          if(!match||!match[1]&&!match[2]){headers.set('Content-Range','bytes */'+size);return new Response(null,{status:416,headers});}
+          start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]));
+          end=match[1]&&match[2]?Math.min(Number(match[2]),size-1):size-1;
+          if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end){headers.set('Content-Range','bytes */'+size);return new Response(null,{status:416,headers});}
+          status=206;headers.set('Content-Range',`bytes ${start}-${end}/${size}`);
+        }
+        headers.set('Content-Length',String(end-start+1));
+        return new Response(request.method==='HEAD'?null:bytes.slice(start,end+1),{status,headers});
+      }
       const asset = await env.ASSETS.fetch(request);
       const headers = new Headers(asset.headers);
       for (const [name, value] of Object.entries(HEADERS)) headers.set(name, value);

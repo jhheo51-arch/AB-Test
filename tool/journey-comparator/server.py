@@ -17,6 +17,10 @@ STATIC = {
     '/style.css': ('style.css', 'text/css'),
     '/PretendardVariable.woff2': ('PretendardVariable.woff2', 'font/woff2'),
     '/Pretendard-LICENSE.txt': ('Pretendard-LICENSE.txt', 'text/plain'),
+    '/favicon-ab.svg': ('favicon-ab.svg', 'image/svg+xml'),
+    '/case-runs.json': ('case-runs.json', 'application/json'),
+    '/journey-demo.mp4': ('journey-demo.mp4', 'video/mp4'),
+    '/journey-demo.vtt': ('journey-demo.vtt', 'text/vtt'),
     '/favicon.png': ('favicon.png', 'image/png'),
     '/fox.webp': ('fox.webp', 'image/webp'),
     '/ab-journey-lab.png': ('ab-journey-lab.png', 'image/png'),
@@ -111,7 +115,30 @@ class Handler(BaseHTTPRequestHandler):
         if asset_path not in STATIC:
             return self.send(404, {'message': '페이지를 찾을 수 없습니다.'})
         name, mime = STATIC[asset_path]
-        self.send(200, (ROOT / name).read_bytes(), mime)
+        data = (ROOT / name).read_bytes()
+        if mime == 'video/mp4':
+            start, end, status = 0, len(data) - 1, 200
+            requested = self.headers.get('Range')
+            if requested:
+                match = re.fullmatch(r'bytes=(\d*)-(\d*)', requested)
+                if not match or not any(match.groups()):
+                    return self.send(416, {'message': '지원하지 않는 영상 범위입니다.'})
+                first, last = match.groups()
+                start = int(first) if first else max(0, len(data) - int(last))
+                end = min(int(last), end) if first and last else end
+                if start > end:
+                    return self.send(416, {'message': '영상 범위를 벗어났습니다.'})
+                status = 206
+            self.send_response(status)
+            self.send_header('Content-Type', mime)
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('Content-Length', str(end - start + 1))
+            if status == 206:
+                self.send_header('Content-Range', f'bytes {start}-{end}/{len(data)}')
+            self.end_headers()
+            self.wfile.write(data[start:end + 1])
+            return
+        self.send(200, data, mime)
 
     def do_POST(self):
         if self.headers.get('Host') != self.host or self.headers.get('Origin') != 'http://' + self.host:
