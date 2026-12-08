@@ -553,28 +553,39 @@ body:has(#dashboard:not([hidden])) {background:white}
 @media (min-width:960px) {
   #ebook-case:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
   #ebook-case > * {grid-column:1;min-width:0}
-  #ebook-case > :is(h1,h1+p,dl) {grid-column:1/-1}
-  #ebook-case > #ebook-verdict-slot {grid-column:2;grid-row:4/span 5}
+  #ebook-case > :is(h1,p,dl) {grid-column:1/-1}
+  #ebook-case > #ebook-input-panel {grid-column:1;grid-row:5}
+  #ebook-case > #ebook-verdict-slot {grid-column:2;grid-row:5}
+  #ebook-case > #ebook-edit-counts {grid-column:2;grid-row:6}
   #ebook-case > button {justify-self:start}
 }
 @media (max-width:600px) {
   #ebook-case dl {grid-template-columns:1fr;gap:6px}
 }
 
-#case-brief {display:none}
-@media(max-width:959px){
- #case-brief {display:block;border:1px solid #c6d6e4;border-radius:14px;padding:18px;margin-bottom:16px;background:white;scroll-margin-top:12px}
- #case-brief h2 {font-size:1.32rem;margin:0}
- #case-brief h2+p {font-size:.84rem;color:#526679}
- .brief-counts {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
- .brief-counts div {background:#edf4fa;border-radius:8px;padding:10px;color:#344f66;font-size:.85rem}
- .brief-counts strong {display:block;color:#153654;font-size:1.16rem}
- .brief-line {display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #dce4eb}
- .brief-final {background:#f4f6f8;padding:12px;margin-top:8px;border-radius:8px}
- .brief-final strong {color:#834314}
- .brief-final strong[data-passed=true] {color:#18603e}
- .brief-final p {margin-top:4px}
-}
+/* Case results share one summary on desktop and mobile. */
+#case-brief {display:block;border:1px solid #c6d6e4;border-radius:14px;padding:18px;margin-bottom:12px;background:white;scroll-margin-top:12px}
+#case-brief h2 {font-size:1.3rem;line-height:1.4;margin:0}
+#case-brief h2+p {font-size:.85rem;color:#526679;margin:6px 0 12px}
+#case-brief .brief-counts {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#case-brief .brief-counts div {background:#edf4fa;border-radius:8px;padding:9px 10px;color:#344f66;font-size:.85rem}
+#case-brief .brief-counts strong {display:block;color:#153654;font-size:1.1rem}
+#case-brief .brief-check {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding:12px 0;border-top:1px solid #dce4eb}
+#case-brief h3 {font-size:.98rem;margin:0;line-height:1.4}
+#case-brief .brief-check p {grid-column:1/-1;font-size:.87rem;color:#34516a;margin:0;line-height:1.55;overflow-wrap:anywhere}
+#case-brief .brief-status {font-size:.88rem;padding:4px 8px;border-radius:6px;background:#fff1d9;color:#764400;line-height:1.4;text-align:center}
+#case-brief .brief-status[data-state=pass] {background:#e4f5ed;color:#21523d}
+#case-brief .brief-status[data-state=pending] {background:#edf0f4;color:#435365}
+#case-brief .brief-key {font-size:.8rem;line-height:1.55;color:#526679;margin:10px 0}
+#case-brief .brief-final {background:#f1f5f9;padding:12px;margin-top:4px;border-radius:8px}
+#case-brief .brief-final h3 {font-size:.84rem;color:#526679;margin-bottom:4px}
+#case-brief .brief-final strong {display:block;color:#834314;font-size:1.14rem}
+#case-brief .brief-final strong[data-passed=true] {color:#18603e}
+#case-brief .brief-final p {font-size:.88rem;margin:6px 0 0;line-height:1.6}
+#ebook-result-details {margin:0 0 12px;border:1px solid #c6d6e4;border-radius:10px;padding:0 12px}
+#ebook-result-details>summary {display:list-item;min-height:44px;align-content:center;padding:10px 0;font-weight:650;cursor:pointer}
+#ebook-detail-slot .verdict {margin-top:0;border:none;padding:8px 0}
+#ebook-guardrail-status {display:block;font-size:1rem;margin-bottom:8px}
 
 /* One navigation model across home, design and saved experiments. */
 .shell {display:block;min-height:0;background:white}

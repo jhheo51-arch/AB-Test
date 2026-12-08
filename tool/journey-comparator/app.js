@@ -76,7 +76,8 @@ function setEbookCase(active) {
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
   const verdictSlot = el(active ? 'ebook-verdict-slot' : 'outcome-verdict-slot');
-  verdictSlot.append(el('verdict-card'), el('ebook-result-actions'));
+  el(active ? 'ebook-detail-slot' : 'outcome-verdict-slot').append(el('verdict-card'));
+  verdictSlot.append(el('ebook-result-actions'));
   el('ebook-result-actions').hidden = !active;
   el('ebook-statistical-label').hidden = !active;
   el('ebook-expansion').hidden = !active;
@@ -1110,14 +1111,14 @@ function renderEbookExpansion(lower) {
   if (lower === null) {
     status.textContent = '개선폭 판단 대기';
     status.dataset.passed = 'false';
-    reason.textContent = '유효한 시승 완료 인원을 입력하면 확대 기준을 확인할 수 있습니다.';
+    reason.textContent = '유효한 시승 완료 인원을 입력하면 최소 개선폭 기준을 확인할 수 있습니다.';
     return null;
   }
   const minimum = ebookCase.minimumImprovement;
   const passed = lower > minimum;
   status.textContent = passed ? '개선폭 기준 통과' : '개선폭 기준 미달';
   status.dataset.passed = String(passed);
-  reason.textContent = '95% 신뢰구간 하한 ' + signedPoints(lower) +
+  reason.textContent = '완료율 차이의 95% 신뢰구간 하한 ' + signedPoints(lower) +
     '가 최소 개선폭 ' + signedPoints(minimum) +
     (passed ? '를 넘었습니다.' : '를 넘지 못했습니다.');
   return passed;
@@ -1132,11 +1133,13 @@ function renderEbookRollout(improvementPassed) {
   el('ebook-boundary-note').hidden = ebookHits.valueAsNumber !== holdExample.completions ||
     ebookOptOuts.valueAsNumber !== holdExample.withdrawals;
   let guardrailPassed = null;
+  let guardrailUpper = null;
   rates.textContent = '';
   if (ebookOptOuts.validity.valid) {
     const {totalA, totalB} = ebookCase.counts;
     const {rateA, rateB, diff, upper} = compareRates(totalA, ebookCase.optOutsA, totalB, ebookOptOuts.valueAsNumber);
     const limit = ebookCase.maxOptOutIncrease;
+    guardrailUpper = upper;
     guardrailPassed = upper <= limit;
     rates.textContent = '철회율 A안 ' + (100 * rateA).toFixed(3) + '%, B안 ' +
       (100 * rateB).toFixed(3) + '% (B−A ' + signedPoints(diff) + ')';
@@ -1146,6 +1149,7 @@ function renderEbookRollout(improvementPassed) {
   } else {
     protection.textContent = 'B안 수신 철회 인원을 0명부터 배정 인원까지 정수로 입력해 주세요.';
   }
+  el('ebook-guardrail-status').textContent = guardrailPassed === null ? '철회 판단 대기' : guardrailPassed ? '철회 기준 통과' : '철회 기준 미충족';
   const passed = improvementPassed === true && guardrailPassed === true;
   status.dataset.passed = String(passed);
   if (improvementPassed === null || guardrailPassed === null) {
@@ -1154,18 +1158,35 @@ function renderEbookRollout(improvementPassed) {
   } else {
     status.textContent = passed ? '확대 검토 가능' : '최종 확대 보류';
     reason.textContent = passed ? '입력한 교육용 개선폭과 수신 철회 기준을 모두 충족했습니다. 실제 확대는 비용, 운영 여력과 담당자 승인을 확인한 뒤 결정하세요.' :
-      guardrailPassed ? '확대하려면 완료율이 최소 +0.5%p 개선됐다는 근거가 필요합니다.' :
-        improvementPassed ? '수신 철회율 증가를 허용 범위 안으로 확인하지 못했습니다.' :
-          '완료율의 최소 개선폭과 수신 철회 기준을 모두 충족하지 못했습니다.';
+      guardrailPassed ? '수신 철회 기준은 통과했지만, 완료율 차이의 구간 하한이 최소 개선폭 +0.5%p를 넘지 못해 확대를 보류합니다.' :
+        improvementPassed ? 'B안 승자와 개선폭 통과는 유지됩니다. 철회율 차이의 구간 상한이 허용 증가폭 +0.2%p를 넘어 최종 확대만 보류합니다.' :
+          '완료율의 개선폭이 충분하다는 근거와 수신 철회 증가가 허용 범위 안이라는 근거가 모두 부족해 확대를 보류합니다.';
   }
   el('brief-hits').textContent = ebookHits.validity.valid ? 'B안 ' + ebookHits.value + '명' : '입력 확인';
   el('brief-outs').textContent = ebookOptOuts.validity.valid ? 'B안 ' + ebookOptOuts.value + '명' : '입력 확인';
   el('brief-winner').textContent = el('verdict').textContent;
-  el('brief-lift').textContent = el('ebook-expansion-status').textContent;
+  el('brief-lift').textContent = improvementPassed === null ? '판단 대기' : improvementPassed ? '통과' : '미달';
+  el('brief-lift').dataset.state = improvementPassed === null ? 'pending' : improvementPassed ? 'pass' : 'hold';
+  el('brief-guardrail').textContent = guardrailPassed === null ? '판단 대기' : guardrailPassed ? '통과' : '미충족';
+  el('brief-guardrail').dataset.state = guardrailPassed === null ? 'pending' : guardrailPassed ? 'pass' : 'hold';
+  const winner = el('verdict').textContent;
+  el('brief-winner').dataset.state = improvementPassed === null ? 'pending' : winner.endsWith('승자') ? 'pass' : 'hold';
+  if (improvementPassed === null) {
+    el('brief-winner-evidence').textContent = '유효한 B안 완료 인원을 입력해 주세요.';
+    el('brief-lift-evidence').textContent = '완료율 차이의 구간 하한을 +0.500%p와 비교합니다.';
+  } else {
+    const {lower, upper} = compareRates(ebookCase.counts.totalA, ebookCase.counts.hitsA, ebookCase.counts.totalB, ebookHits.valueAsNumber);
+    el('brief-winner-evidence').textContent = winner === 'B안 승자'
+      ? '완료율 차이 하한 ' + signedPoints(lower) + ' > 0%p'
+      : winner === 'A안 승자' ? '완료율 차이 상한 ' + signedPoints(upper) + ' < 0%p'
+      : '완료율 차이 구간 ' + signedPoints(lower) + ' ~ ' + signedPoints(upper) + '에 0 포함';
+    el('brief-lift-evidence').textContent = '완료율 차이 하한 ' + signedPoints(lower) + (improvementPassed ? ' > ' : ' ≤ ') + '+0.500%p';
+  }
+  el('brief-guardrail-evidence').textContent = guardrailPassed === null ? '유효한 B안 수신 철회 인원을 입력해 주세요.'
+    : '철회율 차이 상한 ' + signedPoints(guardrailUpper) + (guardrailPassed ? ' ≤ ' : ' > ') + '+0.200%p';
   el('brief-final').textContent = status.textContent;
   el('brief-final').dataset.passed = status.dataset.passed;
-  el('brief-reason').textContent = guardrailPassed === false && improvementPassed === true
-    ? protection.textContent : reason.textContent;
+  el('brief-reason').textContent = reason.textContent;
 
 }
 
@@ -1291,7 +1312,7 @@ addEbookStepper(ebookHits, 'ebook-hits', ebookCase.counts.hitsB, updateEbookCoun
 addEbookStepper(ebookOptOuts, 'ebook-opt-outs', ebookCase.optOutsB, updateEbookOptOuts);
 el('ebook-count-reset').addEventListener('click', resetEbookCounts);
 function showEbookVerdict() {
-  const target = matchMedia('(max-width: 959px)').matches ? el('case-brief') : el('verdict-card');
+  const target = el('case-brief');
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'start'});
 }
