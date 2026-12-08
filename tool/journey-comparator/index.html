@@ -6,6 +6,7 @@
 <title>AB Journey Lab | A/B 고객 여정 비교기</title>
 <link rel="icon" href="favicon-ab.svg?v=20261208" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="csv-import.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -61,7 +62,7 @@
     <div id="home-metrics" class="home-metrics"></div>
     <div id="home-journeys"></div>
     <p id="home-scope" class="home-scope"></p>
-    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><label class="portfolio-scope-label"><span class="sr-only">대시보드 범위</span><select id="portfolio-scope"><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label></div>
+    <div class="home-actions"><a class="home-action" id="home-next" href="?case=test-drive-ebook-7">시승 사례로 체험</a><label class="portfolio-scope-label"><span class="sr-only">대시보드 범위</span><select id="portfolio-scope" disabled><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label></div>
   </article>
   <section class="home-panel evidence-panel" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">시승 사례의 완료율</h2>
@@ -86,7 +87,7 @@
     <div class="panel-footer"><button id="home-tasks-more" type="button">예시와 준비 항목</button><button id="home-verification" type="button">검증 기록 보기</button></div>
   </section>
   <div class="dash-bottom" hidden><section class="dash-history"><h2 id="my-experiments" tabindex="-1">실험 기록 <small>내 실험</small></h2>
-    <div class="history-tools"><label>기록 범위<select id="history-scope"><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label>
+    <div class="history-tools"><label>기록 범위<select id="history-scope" disabled><option value="all">전체 실험</option><option value="mine">내 실험</option><option value="verified">실행 검증 기록</option></select></label>
       <label>실험명 또는 집계 기간 검색<input id="experiment-search" type="search" placeholder="실험명 또는 기간" aria-controls="dash-list"></label>
       <label>승자 판정<select id="decision-filter" aria-controls="dash-list">
         <option value="">전체</option><option>판단 보류</option><option>B안 승자</option><option>A안 승자</option><option>결과 대기</option>
@@ -234,6 +235,11 @@
       </dl>
     </details>
     <p id="count-source" class="count-source"></p>
+    <div id="csv-entry" class="csv-entry">
+      <div><strong>집계 파일이 있나요?</strong><p>A안과 B안 두 행을 가져오면 출처와 결과가 함께 저장됩니다.</p></div>
+      <div class="csv-actions"><button id="csv-open" type="button">CSV 집계 가져오기</button><a href="aggregate-template.csv" download="AB_집계_빈양식.csv">빈 양식 받기</a><a href="aggregate-routine-example.csv" download="정기점검_가상집계_예제.csv">정기점검 예제</a></div>
+      <p id="csv-import-status" role="status"></p>
+    </div>
     <form id="counts" novalidate>
       <div class="count-grid">
         <fieldset><legend>A안</legend>
@@ -323,6 +329,27 @@
   <p>2026-12-08 실제 Gemini 검증 화면입니다. 직접 설계와 한 페이지 PRD 활용도 포함합니다. 집계는 교육용 가상 데이터이며, 영상 속 대시보드는 이번 개편 전 화면입니다.</p>
   <nav id="demo-chapters" aria-label="영상 주요 구간"><button data-time="25">Gemini로 설계</button><button data-time="83">직접 설계</button><button data-time="116">PRD 받기</button><button data-time="142">확대 보류 확인</button></nav>
   <p id="demo-error" role="status"></p>
+</dialog>
+<dialog id="csv-dialog" aria-labelledby="csv-title">
+  <header><div><p>CSV 집계 가져오기</p><h2 id="csv-title">가져올 집계와 출처를 확인하세요</h2></div><button id="csv-close" type="button">닫기</button></header>
+  <div class="csv-body">
+    <p id="csv-target"></p>
+    <p>파일은 이 브라우저에서만 읽으며 서버나 Gemini에 보내지 않습니다. 고객별 자료가 아닌 A/B 집계 두 행만 넣어 주세요.</p>
+    <div class="csv-actions"><a href="aggregate-template.csv" download="AB_집계_빈양식.csv">빈 양식 받기</a><a href="aggregate-routine-example.csv" download="정기점검_가상집계_예제.csv">정기점검 예제 받기</a></div>
+    <label for="csv-file">CSV 파일 선택 (UTF-8, 64KB 이하)</label><input id="csv-file" type="file" accept=".csv,text/csv" aria-describedby="csv-help csv-errors">
+    <details id="csv-help"><summary>양식 작성 방법</summary><p>그룹은 A와 B를 한 번씩 쓰세요. 인원은 쉼표 없는 정수이며 철회가 없으면 0을 적습니다. 실험명, 데이터구분, 집계 시작일과 종료일, 원본자료위치, 추출담당자는 두 행에 동일하게 적습니다.</p><p>데이터구분은 예제일 때 ‘가상’, 직접 준비한 집계일 때 ‘사용자’입니다. 날짜는 YYYY-MM-DD 형식입니다. Excel에서는 ‘CSV UTF-8(쉼표로 분리)’로 저장하세요. 사전 기준은 현재 실험의 값을 유지합니다.</p></details>
+    <div id="csv-errors" role="alert" tabindex="-1" hidden></div>
+    <p id="csv-loading" role="status"></p>
+    <section id="csv-preview" hidden>
+      <h3 id="csv-preview-name"></h3><p id="csv-kind"></p>
+      <table><caption>A/B 집계 미리보기 (명)</caption><thead><tr><th scope="col">그룹</th><th scope="col">배정</th><th scope="col">목표 달성</th><th scope="col">수신 철회</th></tr></thead><tbody id="csv-preview-counts"></tbody></table>
+      <dl id="csv-preview-source"></dl><p id="csv-criteria"></p>
+      <label class="csv-confirm"><input id="csv-ready" type="checkbox">이 집계의 고객 중복 없는 무작위 배정, 사전 표본 수 도달과 마지막 배정 고객의 관측 완료를 확인했습니다.</label>
+      <p>CSV의 날짜만으로 관측 완료를 확인할 수 없습니다. 미확인 상태로 적용하면 승자와 최종 확대 판단을 확정하지 않습니다.</p>
+      <div id="csv-preview-result" role="status"></div>
+    </section>
+  </div>
+  <footer><p>적용하면 현재 실험명, 집계와 출처를 바꿉니다. 여정과 사전 기준은 유지합니다.</p><button id="csv-apply" type="button" disabled>현재 실험에 적용</button></footer>
 </dialog>
 </body>
 </html>

@@ -28,6 +28,9 @@ STATIC = {
     '/JourneyPlanRegular.ttf': ('JourneyPlanRegular.ttf', 'font/ttf'),
     '/pdfmake-LICENSE.txt': ('pdfmake-LICENSE.txt', 'text/plain'),
     '/app.js': ('app.js', 'text/javascript'),
+    '/csv-import.js': ('csv-import.js', 'text/javascript'),
+    '/aggregate-template.csv': ('aggregate-template.csv', 'text/csv'),
+    '/aggregate-routine-example.csv': ('aggregate-routine-example.csv', 'text/csv'),
     '/verification.json': ('verification.json', 'application/json'),
     '/cases.json': ('cases.json', 'application/json'),
 }

@@ -66,6 +66,7 @@ function setEbookCase(active) {
     history.replaceState(history.state, '', url);
   }
   ebookCaseActive = active;
+  el('csv-entry').hidden = active;
   el('manual-entry').hidden = true;
   el('ebook-case').hidden = !active;
   el('design-entry').hidden = active;
@@ -538,6 +539,7 @@ try {const saved=localStorage.getItem(HISTORY_KEY+'.portfolio-scope');if(['all',
 const scopeParam=new URL(location.href).searchParams.get('scope');if(['all','mine','verified'].includes(scopeParam))portfolioScope=scopeParam;
 for(const id of ['portfolio-scope','history-scope']){
   el(id).value=portfolioScope;
+  el(id).disabled=false;
   el(id).addEventListener('change',event=>{
     portfolioScope=event.target.value;
     for(const key of ['portfolio-scope','history-scope'])el(key).value=portfolioScope;
@@ -608,7 +610,7 @@ function dashboardRecordRow(record,detail=false,target='result'){
   const verdict=homeNode('small',summary.comparison.decision+' / '+summary.rollout[0]);
   row.append(name,rates,verdict);
   if(detail){
-    row.append(homeNode('p',(record.demo||record.synthetic?'가상 예시 / ':'직접 입력 집계 / ')+(record.provenance?.period||'집계 기간 미입력')));
+    row.append(homeNode('p',(record.csvImport?(record.csvImport.synthetic?'가상 CSV 집계 / ':'사용자 CSV 집계 / '):record.demo||record.synthetic?'가상 예시 / ':'직접 입력 집계 / ')+(record.provenance?.period||'집계 기간 미입력')));
     if(record.origin==='library')row.append(homeNode('p','A안: '+record.inputs.a+' / B안: '+record.inputs.b));
     row.append(homeNode('p',['A','B'].map(l=>l+'안 달성 '+(summary.values['hits'+l]||'미입력')+'명 / 배정 '+(summary.values['total'+l]||'미입력')+'명').join(', ')));
     row.append(homeNode('p',summary.rollout[1]));
@@ -714,6 +716,7 @@ function renderDashboard() {
     explanation.className = 'record-rollout-reason';
     explanation.textContent = summary.rollout[1];
     button.append(title, verdict, rates, reason, rollout, explanation);
+    if(record.csvImport)button.append(homeNode('small',csvTrace(record),'csv-record-note'));
     button.addEventListener('click', () => dashboardOpen(record));
     const source = record.provenance || {};
     const metadata = document.createElement('dl');
@@ -930,6 +933,7 @@ function criteriaSummary(criteria = {}) {
     ' / 수신 철회율 증가 허용 상한: ' + value('maxOptOut', '%p');
 }
 function drawPlan(focus = false) {
+  el('csv-import-status').textContent='';
   showCriteria(activeRecord);
   if (activeRecord) history.replaceState(null, '', '#studio/' + encodeURIComponent(activeRecord.id));
   let source = activeRecord?.provenance;
@@ -981,7 +985,7 @@ function restoreCounts() {
   const saved = activeRecord?.counts;
   for (const name of allCountNames) countsForm.elements[name].value = saved?.values?.[name] ?? '';
   complete.checked = saved?.complete === true;
-  countSource = ['sample', 'sampleEdited','library'].includes(saved?.source) ? saved.source : 'manual';
+  countSource = ['sample', 'sampleEdited','library','csv','csvEdited'].includes(saved?.source) ? saved.source : 'manual';
   renderVerdict();
 }
 
@@ -1111,7 +1115,7 @@ function evaluateCounts(values, countSource, demo, ready, ebookCaseActive = fals
   } else if (hasInput) {
     reason = 'A안과 B안의 배정 인원과 목표 달성 인원을 모두 입력해 주세요.';
   }
-  const origin = countSource==='library' ? '가상 캠페인 사례 집계' : ebookCaseActive ? '가상 시승 집계' :
+  const origin = ['csv','csvEdited'].includes(countSource) ? 'CSV로 가져온 집계'+(countSource==='csvEdited'?' (화면에서 수정)':'') : countSource==='library' ? '가상 캠페인 사례 집계' : ebookCaseActive ? '가상 시승 집계' :
     ['sample','sampleEdited'].includes(countSource) ? '가상 정기점검 집계' : '직접 입력';
   const audit = origin + ' / 배정 인원, 목표 달성 인원 순서: ' +
     ['A','B'].map(lane => lane + '안 ' + (values['total'+lane] || '미입력') + '명, ' +
@@ -1177,11 +1181,13 @@ function renderVerdict(save = false) {
     activeRecord.counts = {values, complete: complete.checked, source: countSource};
     persistHistory();
   }
+  if(activeRecord?.csvImport&&['csv','csvEdited'].includes(countSource))el('count-source').textContent=csvTrace(activeRecord);
 }
 
 countsForm.addEventListener('submit', event => event.preventDefault());
 countsForm.addEventListener('input', event => {
   if (event.target !== complete && countSource === 'sample') countSource = 'sampleEdited';
+  if (event.target !== complete && countSource === 'csv') countSource = 'csvEdited';
   renderVerdict(true);
 });
 el('load-counts').addEventListener('click', () => {
@@ -1456,7 +1462,7 @@ function previewExperimentPlan(record) {
     ['실험 전', '성공 지표와 보호 지표', plan.metric],
     ['실험 전', '종료와 판정 기준', plan.stopping + '\n주지표의 비율 차이(B−A)의 95% 신뢰구간이 0을 포함하면 승자 판단을 보류합니다.\n' + rule],
     ['실험 전', '수집할 집계', plan.data.join('\n')],
-    ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).join('\n')],
+    ['집계 시', '자료 출처', provenanceFields.map(field => field.labels[0].textContent.trim() + ': ' + fieldValue(field)).concat(record?.csvImport?[csvTrace(record),'가져온 시각: '+record.csvImport.importedAt]:[]).join('\n')],
     ['실험 후', '결과와 다음 행동', [...results, ...(isEbook ? ['수신 철회: A안 ' + ebookCase.optOutsA + '명 / B안 ' + (ebookOptOuts.value || '미입력') + '명', text('ebook-expansion-reason'), text('ebook-guardrail-reason')] : []), next].filter(Boolean).join('\n')]
   ];
   const cell = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -1489,6 +1495,7 @@ function previewExperimentPlan(record) {
       pdfRows[3][1] = '성공 지표와\n보호 지표';
       pdfRows[5][2] = plan.data.map(value => wrapPlanPdf(value,350,1,10.5)).join('\n');
       pdfRows[6][2] = provenanceFields.map(field => wrapPlanPdf(field.labels[0].textContent.trim()+': '+fieldValue(field),350,1,10.5)).join('\n');
+      if(record?.csvImport)pdfRows[6][2]+='\n'+wrapPlanPdf(csvTrace(record),350,1,10.5);
       const pdfCriteria = record?.criteria || (isEbook ? {minLift:0.5,maxOptOut:0.2} : {});
       const criterionText = (key,unit) => pdfCriteria[key] == null ? '미설정' : pdfCriteria[key]+unit;
       pdfRows[4][2] = '목표 표본(각 안): '+criterionText('sampleSize','명')+'\n최소 개선폭: '+criterionText('minLift','%p')+'\n수신 철회율 증가 허용 상한: '+criterionText('maxOptOut','%p')+'\n'+wrapPlanPdf(plan.stopping,350,2,10.5);
@@ -1519,7 +1526,7 @@ function previewExperimentPlan(record) {
           text('ebook-expansion-reason'), text('ebook-guardrail-reason')
         ].join('\n');
       }
-      const budgets = [2,2,4,2,5,6,3,11];
+      const budgets = [2,2,4,2,5,6,record?.csvImport?4:3,11];
       const table = pdfRows.map(([phase, label, content], index) => [
         {text:phase, color:'#546579'}, {text:label, color:'#123d62'}, {text:content}
       ]);
@@ -1610,3 +1617,69 @@ function savePlanBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 el('download-plan').addEventListener('click', () => previewExperimentPlan(activeRecord));
+
+// CSV values and provenance are applied together only after explicit review.
+let csvPending=null,csvReadToken=0,csvTargetId=null;
+function csvTrace(record){
+  const meta=record?.csvImport;if(!meta)return '';
+  const changed=record.name!==meta.original.name||JSON.stringify(record.provenance)!==JSON.stringify(meta.original.provenance)||allCountNames.some(k=>String(record.counts?.values?.[k]??'')!==meta.original.values[k]);
+  return 'CSV: '+meta.fileName+' / '+(meta.synthetic?'가상 집계':'사용자 집계')+(changed?' / 가져온 뒤 화면에서 수정':'');
+}
+function csvError(messages){
+  const box=el('csv-errors');box.hidden=false;box.replaceChildren(homeNode('h3','파일을 적용하지 않았습니다.'),...messages.map(message=>homeNode('p',message)));
+  box.focus();el('csv-file').setAttribute('aria-invalid','true');
+}
+function csvReset(){
+  csvPending=null;csvReadToken++;el('csv-preview').hidden=true;el('csv-apply').disabled=true;el('csv-ready').checked=false;el('csv-errors').hidden=true;el('csv-loading').textContent='';el('csv-file').removeAttribute('aria-invalid');
+}
+el('csv-open').onclick=()=>{
+  csvReset();el('csv-file').value='';csvTargetId=activeRecord?.id;
+  el('csv-target').textContent='현재 실험: '+(activeRecord?experimentName(activeRecord):'선택되지 않음');
+  el('csv-dialog').showModal();
+  if(!activeRecord||ebookCaseActive)csvError(['내 실험을 먼저 열거나 새 실험에서 정기점검 예시로 시작해 주세요.']);
+};
+el('csv-close').onclick=()=>el('csv-dialog').close();
+el('csv-dialog').addEventListener('close',()=>{csvReset();csvTargetId=null;});
+function csvPreviewVerdict(){
+  if(!csvPending)return;
+  const parsed=csvPending.parsed;
+  const record={...activeRecord,name:parsed.name,counts:{values:parsed.values,source:'csv',complete:el('csv-ready').checked}};
+  const {comparison,rollout}=evaluateRecord(record);
+  el('csv-preview-result').replaceChildren(homeNode('strong','승자: '+comparison.decision+' / '+rollout[0]),homeNode('p',comparison.evidence),homeNode('p',rollout[1]));
+}
+el('csv-ready').addEventListener('change',csvPreviewVerdict);
+el('csv-file').addEventListener('change',async()=>{
+  csvReset();const token=csvReadToken,file=el('csv-file').files[0];if(!file)return;
+  if(!activeRecord||activeRecord.id!==csvTargetId){csvError(['선택한 실험이 바뀌었습니다. 창을 닫고 해당 실험에서 다시 가져와 주세요.']);return;}
+  if(!/\.csv$/i.test(file.name)){csvError(['.csv 파일만 가져올 수 있습니다. Excel 파일은 CSV UTF-8로 저장해 주세요.']);return;}
+  if(file.size>JourneyCSV.limit){csvError(['CSV는 64KB 이하로 올려 주세요. A/B 집계 두 행만 사용합니다.']);return;}
+  el('csv-loading').textContent='파일의 집계와 출처를 확인하고 있습니다.';
+  try{
+    const buffer=await file.arrayBuffer();
+    if(token!==csvReadToken||!el('csv-dialog').open)return;
+    if(!activeRecord||activeRecord.id!==csvTargetId)throw Error('선택한 실험이 바뀌었습니다. 창을 닫고 해당 실험에서 다시 가져와 주세요.');
+    let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{throw Error('CSV UTF-8(쉼표로 분리)로 다시 저장해 주세요. 현재 파일의 글자를 읽을 수 없습니다.');}
+    const parsed=JourneyCSV.parse(text);
+    if(!parsed.ok){csvError(parsed.errors);return;}
+    csvPending={parsed,fileName:file.name,targetId:activeRecord.id,revision:JSON.stringify(activeRecord)};
+    el('csv-preview-name').textContent=parsed.name;
+    el('csv-kind').textContent=parsed.synthetic?'교육용 가상 집계입니다. 실제 고객 캠페인 성과가 아닙니다.':'사용자가 준비한 집계입니다. 도구가 원자료의 진위를 확인한 것은 아닙니다.';
+    el('csv-preview-counts').replaceChildren(...['A','B'].map(lane=>{const tr=document.createElement('tr'),th=homeNode('th',lane+'안');th.scope='row';tr.append(th,...['total','hits','withdraw'].map(key=>homeNode('td',parsed.values[key+lane])));return tr;}));
+    el('csv-preview-source').replaceChildren(...[['원본 자료 위치',parsed.provenance.location],['집계 기간',parsed.provenance.period],['추출 담당자',parsed.provenance.owner]].flatMap(([k,v])=>[homeNode('dt',k),homeNode('dd',v)]));
+    el('csv-criteria').textContent='유지할 사전 기준: '+criteriaSummary(activeRecord.criteria);
+    el('csv-preview').hidden=false;el('csv-apply').disabled=false;csvPreviewVerdict();el('csv-loading').textContent='검사가 끝났습니다. 확인 후 현재 실험에 적용해 주세요.';
+  }catch(error){if(token===csvReadToken)csvError([error.message||'파일을 읽지 못했습니다. 다시 선택해 주세요.']);}
+  finally{if(token===csvReadToken&&el('csv-errors').hidden===false)el('csv-loading').textContent='';}
+});
+el('csv-apply').onclick=()=>{
+  if(!csvPending)return;
+  if(!activeRecord||activeRecord.id!==csvPending.targetId||JSON.stringify(activeRecord)!==csvPending.revision){csvPending=null;el('csv-apply').disabled=true;csvError(['미리보기 이후 실험이 바뀌었습니다. 최신 상태에서 파일을 다시 선택해 주세요.']);return;}
+  const parsed=csvPending.parsed;
+  const next={...activeRecord,name:parsed.name,synthetic:parsed.synthetic,provenance:{...parsed.provenance},counts:{values:{...parsed.values},source:'csv',complete:el('csv-ready').checked},csvImport:{fileName:csvPending.fileName,importedAt:new Date().toISOString(),synthetic:parsed.synthetic,original:{name:parsed.name,values:{...parsed.values},provenance:{...parsed.provenance}}}};
+  if(!parsed.synthetic)delete next.caseId;
+  const previous=records;records=records.map(record=>record.id===next.id?next:record);
+  if(!persistHistory()){records=previous;csvError(['브라우저에 저장하지 못해 기존 실험은 바꾸지 않았습니다. 저장 공간이나 브라우저 설정을 확인한 뒤 다시 시도해 주세요.']);return;}
+  activeRecord=next;el('csv-dialog').close();renderHistory();drawPlan(true);
+  el('csv-import-status').textContent='CSV 집계와 출처를 저장했습니다. 대시보드와 실험 PRD에 같은 값이 반영됩니다.';
+  focusRecordSection('result');
+};
