@@ -537,7 +537,13 @@ function showReadyExperiments(){
       const open=homeNode('button','실험 열기');open.type='button';open.onclick=()=>{el('dashboard-detail').close('experiment');dashboardOpen(record,'result');};
       card.append(detail,open);return card;
     }));
-    if(!shown.length)list.append(homeNode('p',reason==='both'?'개선폭 부족과 수신 철회 기준 초과가 동시에 해당하는 실험이 없습니다.':'이 상태에 해당하는 준비 완료 실험이 없습니다.'));
+    if(!shown.length){
+      list.append(homeNode('p',reason==='both'?'개선폭 부족과 수신 철회 기준 초과가 동시에 해당하는 실험이 없습니다.':'이 상태에 해당하는 준비 완료 실험이 없습니다.'));
+      if(reason==='both'){
+        list.append(homeNode('p','철회 기준을 통과하면 이 목록에서 빠집니다. 개선폭 기준을 아직 넘지 못했다면 개선폭 부족 목록에서 확인하세요.'));
+        const benefitLink=homeNode('button','개선폭 부족 실험 보기');benefitLink.type='button';benefitLink.onclick=()=>select('최종 확대 보류','benefit');list.append(benefitLink);
+      }
+    }
   }
   for(const [status,label] of options){
     const button=homeNode('button',label+' '+entries.filter(e=>!status||e.summary.rollout[0]===status).length+'개');button.type='button';button.dataset.status=status;button.setAttribute('aria-controls',list.id);button.onclick=()=>select(status);filters.append(button);
