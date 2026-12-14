@@ -24,5 +24,8 @@ test('one participant keeps an arm and a response counts once',async()=>{
   const results=await call(object,'results',{});
   assert.equal(results.data.scans,2);assert.equal(results.data.arms.A.assigned,1);
   assert.equal(results.data.arms.A.exposed,1);assert.equal(results.data.arms.A.responses.yes,1);
+  const hours=Object.values(results.data.hourly);
+  assert.equal(hours.length,1);assert.equal(hours[0].A.assigned,1);
+  assert.equal(hours[0].A.exposed,1);assert.equal(hours[0].A.responses,1);
 });
 

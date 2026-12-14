@@ -30,6 +30,8 @@ $('load-results').addEventListener('click',async()=>{
     const table=document.createElement('table'),head=document.createElement('tr');for(const label of ['안','배정 인원','실제 노출','첫 번째 응답','두 번째 응답'])head.append(text('th',label));table.append(head);
     for(const arm of ['A','B']){const row=document.createElement('tr'),item=data.arms[arm];for(const value of [arm,item.assigned,item.exposed,item.responses.yes,item.responses.no])row.append(text('td',value));table.append(row);}
     $('results').append(table);
+    const hours=Object.entries(data.hourly||{}).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,24);
+    if(hours.length){$('results').append(text('h3','최근 UTC 시간별 집계'));const hourly=document.createElement('table');for(const [hour,item] of hours){const row=document.createElement('tr');for(const value of [hour,'A '+item.A.assigned+'/'+item.A.exposed+'/'+item.A.responses,'B '+item.B.assigned+'/'+item.B.exposed+'/'+item.B.responses])row.append(text('td',value));hourly.append(row);}$('results').append(hourly);}
   }catch(error){$('result-error').textContent=error.message;}
 });
 

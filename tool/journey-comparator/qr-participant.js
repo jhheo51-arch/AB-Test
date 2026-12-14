@@ -8,8 +8,9 @@ async function send(path,method='GET',body){
 async function start(){
   if(!id)throw Error('실험 주소를 확인해 주세요.');
   const data=await send('');$('question').textContent=data.question;$('variant-label').textContent=data.variant.label;
-  if(data.variant.hasImage){$('variant-image').src=base+'/image';$('variant-image').hidden=false;}
+  if(data.variant.hasImage){$('variant-image').src=base+'/image';await $('variant-image').decode();$('variant-image').hidden=false;}
   if(data.responded){$('message').textContent='이미 응답했습니다. 참여해 주셔서 감사합니다.';return;}
+  await new Promise(requestAnimationFrame);
   await send('/exposure','POST');
   for(const choice of data.choices){
     const button=document.createElement('button');button.type='button';button.textContent=choice.label;
