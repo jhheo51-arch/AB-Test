@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지표 분석 | AB Journey Lab</title>
+<script src="metric-core.js" defer></script><script src="metric-lab.js" defer></script>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;margin:0;background:#f4f7fb;color:#17243b}main{max-width:920px;margin:auto;padding:24px}a{color:#0756a8}h1{margin-bottom:0}section{background:white;border:1px solid #d8e1ef;border-radius:14px;padding:20px;margin:18px 0}label{display:block;margin:10px 0;font-weight:600}input,select{font:inherit;padding:9px;border:1px solid #9cabbd;border-radius:7px;max-width:100%;box-sizing:border-box}input[type=number]{width:140px}input[type=text]{width:min(100%,480px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row label{margin:0}.hint{color:#47566b}.error{color:#a01e1e}button{font:inherit;background:#073b77;color:white;border:0;border-radius:8px;padding:11px 18px;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e68a00}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid #d8e1ef;text-align:left}td{font-variant-numeric:tabular-nums}.warning{background:#fff4d7;padding:12px;border-radius:8px}output{display:block}small{color:#47566b}
+</style></head><body><main>
+<p><a href="./">← 대시보드</a></p><h1>실험 지표 분석</h1>
+<p class="hint">이 브라우저의 저장 실험 집계를 불러오거나 A/B 수치를 직접 입력합니다. 입력값은 이 화면에서 저장하지 않습니다. QR 이벤트 수집과 시간대 추론은 아직 연결되지 않았습니다.</p>
+<section aria-labelledby="definition-title"><h2 id="definition-title">1. 지표 정의</h2>
+<label>저장된 실험 불러오기 <select id="saved"><option value="">직접 입력</option></select></label><p id="source" class="hint"></p>
+<div class="grid"><label>지표 이름 <input id="metric-name" type="text" value="목표 달성률" maxlength="80"></label>
+<label>역할 <select id="role"><option value="primary">주 지표</option><option value="secondary">보조 지표</option><option value="guardrail">보호 지표</option><option value="diagnostic">진단 지표</option></select></label>
+<label>계산 종류 <select id="kind"><option value="binary">고유 배정 단위의 0/1 결과</option><option value="ratio">반복 사건 비율(기술 통계)</option></select></label>
+<label>분석 단위 <input id="unit" type="text" value="고유 배정 참여자" maxlength="80"></label>
+<label>귀속 기간 <input id="window" type="text" placeholder="예: 배정 후 28일" maxlength="80"></label>
+<label>분모 설명 <input id="denominator" type="text" value="적격 배정 참여자" maxlength="100"></label></div>
+<p class="hint">주 지표와 분모·귀속 기간은 결과를 보기 전에 확정해야 합니다. 저장 실험에서 불러오는 것은 집계 수치이며 실제 참여자/이벤트 이력을 복원하지 않습니다.</p></section>
+<section aria-labelledby="counts-title"><h2 id="counts-title">2. A/B 집계</h2><div class="grid">
+<label>A 분자 <input id="a-num" type="number" min="0" step="1"></label><label>A 분모 <input id="a-den" type="number" min="1" step="1"></label>
+<label>B 분자 <input id="b-num" type="number" min="0" step="1"></label><label>B 분모 <input id="b-den" type="number" min="1" step="1"></label></div>
+<label><input id="confirmed" type="checkbox"> 무작위 배정·독립 단위·전체 관측 완료·고정 종료를 확인했고, 이 지표를 사전에 정했습니다.</label>
+<p class="hint">반복 사건 비율은 확인 여부와 관계없이 기술 통계만 표시합니다. CTR은 실제 노출 분모가 기록된 경우에만 사용하세요. QR 스캔 수만으로는 포스터 CTR을 계산할 수 없습니다.</p></section>
+<section aria-labelledby="srm-title"><h2 id="srm-title">3. 배정 균형 진단</h2><div class="grid"><label>계획된 A 배정 비율 (%) <input id="allocation" type="number" min="1" max="99" step="0.01" value="50"></label></div><p class="hint">A/B 분모가 실제 배정 인원일 때만 진단합니다. 임계값 후보는 p&lt;0.001이며, 경고 발생 시 배정·노출·수집 누락을 확인해야 합니다.</p></section>
+<button id="calculate" type="button">지표 계산</button><p id="error" class="error" role="alert"></p>
+<section aria-labelledby="result-title"><h2 id="result-title">결과</h2><output id="result" aria-live="polite">수치를 입력하고 계산해 주세요.</output></section>
+<p><small>p값은 귀무모형 아래에서 관측값 이상으로 극단적인 데이터의 확률이며, 변형이 이길 확률이 아닙니다. 95% 구간은 현재 엔진과 같은 명목 Newcombe 구간으로 Fisher 검정과 완전히 쌍대이지 않습니다. 실제 확대 판단은 TRI-V 기록에서 근거, 적용 범위, 보호 지표와 다음 행동을 함께 검토합니다.</small></p>
+</main></body></html>
+
