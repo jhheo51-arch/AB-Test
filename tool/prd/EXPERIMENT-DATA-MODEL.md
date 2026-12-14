@@ -75,7 +75,7 @@ erDiagram
 | Event | `event_id: string`, `experiment_id: string`, `type: qr_scan\|landing_view\|response\|click\|conversion\|consent_withdrawal`, `occurred_at: RFC3339 UTC`, `received_at: RFC3339 UTC`, `value: typed object` | `participant_ref_id`, `presentation_id`, `exposure_id`, `assignment_id`, `entry_point_id`, `idempotency_key` |
 | MetricDefinition | `metric_id: string`, `experiment_id: string`, `name: string`, `kind: binary\|ratio\|count\|continuous\|preference`, `role: primary\|secondary\|guardrail\|diagnostic`, `definition_version: integer` | `numerator_event`, `denominator_event`, `analysis_unit`, `attribution_window`, `direction`; exact definitions are Phase 3 |
 | DataSource | `data_source_id: string`, `experiment_id: string`, `kind: csv_aggregate\|table\|qr_events\|synthetic\|legacy_aggregate`, `imported_at: RFC3339 UTC` | `period_start`, `period_end`, `source_label`, `content_digest`, `parser_version` |
-| AnalysisSnapshot | `analysis_id: string`, `experiment_id: string`, `design_version: integer`, `metric_definition_versions: object`, `data_source_ids: string[]`, `method_version: string`, `status: complete\|limited\|invalid\|unsupported`, `created_at` | `result_digest`, `limitations: string[]` |
+| AnalysisSnapshot | `analysis_id: string`, `experiment_id: string`, `design_version: integer`, `metric_definition_versions: object`, `data_source_ids: string[]`, `method_version: string`, `status: ok\|descriptive\|limited\|invalid\|unsupported`, `created_at` | `result_digest`, `limitations: string[]` |
 | TRI-V Decision | `decision_id: string`, `analysis_id: string`, `v1: object`, `v2: object`, `v3: object`, `recorded_at: RFC3339 UTC` | `revisit_condition`, `reviewer_label`; free text is not automatically anonymized |
 
 ### 관계와 유효성 제약
