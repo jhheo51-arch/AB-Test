@@ -16,11 +16,13 @@ erDiagram
     EXPERIMENT ||--|{ VARIANT : defines
     EXPERIMENT ||--o{ ENTRY_POINT : receives_visitors
     EXPERIMENT ||--o{ PARTICIPANT_REF : scopes
+    PARTICIPANT_REF ||--o{ PRESENTATION : participates
+    PRESENTATION ||--o{ EXPOSURE : groups
     PARTICIPANT_REF ||--o{ ASSIGNMENT : receives
     VARIANT ||--o{ ASSIGNMENT : assigned_to
     ASSIGNMENT ||--o{ EXPOSURE : produces
-    PARTICIPANT_REF ||--o{ EXPOSURE : sees
     VARIANT ||--o{ EXPOSURE : shown_as
+    PRESENTATION ||--o{ EVENT : records
     EXPOSURE ||--o{ EVENT : followed_by
     ENTRY_POINT ||--o{ EVENT : attributes
     EXPERIMENT ||--o{ METRIC_DEFINITION : measures
@@ -40,6 +42,7 @@ erDiagram
 | **Variant** | 실험에서 제시하거나 비교하는 A/B/n 안 | `experiment_id`, 안정된 키(A/B/…), 라벨, 대조안 여부, 불변 콘텐츠 버전 참조. 이미지·문구·화면은 자산 참조/버전으로 연결 |
 | **EntryPoint** | QR 또는 링크로 실험에 들어오는 경로 | `experiment_id`, 진입점 ID, QR/링크 종류, 불투명한 경로 키, 배치·매체 정보(선택), 활성·종료 상태. URL 비밀 토큰과 개인정보를 보고서에 넣지 않음 |
 | **ParticipantRef** | 실험 내 반복 방문/이벤트 연결을 위한 가명 참조 | 실험 범위의 무작위 식별자와 식별자 생성 방식. 실제 이름·전화·메일·고객 ID는 기본 모델에 포함하지 않으며 실험 간 추적 키로 재사용하지 않음 |
+| **PresentationSession** | 참여자가 실험 페이지에 들어와 본 변형들을 한 번의 방문으로 묶음 | `presentation_id`, 참여자 참조, 진입점, 화면 모드, 실제 표시 순서, 시작 시각. 무작위 노출은 보통 한 변형, 선호도 비교는 여러 변형을 연결 |
 | **Assignment** | 무작위 노출 실험의 변형 배정 기록 | 참여자 참조, 변형, 배정 방식·버전, 배정 시각, 선택적 사전 층화 키. 배정 뒤 재방문해도 정책에 따라 같은 변형을 재사용 |
 | **Exposure** | 어떤 변형이 실제 화면에 렌더링됐는지 기록 | 참여자 참조, 변형, 노출 시각, 콘텐츠 버전, 진입점, 배정 참조(무작위 실험일 때). 배정됐지만 화면에 노출되지 않은 경우와 분리 |
 | **Event** | 응답·선택·클릭·전환 등의 관측 이벤트 | 실험, 이벤트 ID, 이벤트 종류, 발생·수신 시각, 참여자/노출/진입점 연결(가능한 범위), 타입이 정해진 값. 중복 전송 방지를 위한 이벤트 ID |
@@ -54,6 +57,37 @@ erDiagram
 - 콘텐츠·실험 계획·지표 정의·배정 정책·분석 방법은 변경 가능한 현재값만 덮어쓰지 않고, 결과에 영향을 주는 변경을 버전으로 추적한다.
 - 시각은 UTC로 저장하고, 실험의 표시·시간대 분석 기준은 별도 IANA 시간대(예: `Asia/Seoul`)로 기록한다. 원본 이벤트 시각과 서버 수신 시각은 구분한다.
 - 공통 envelope에는 `schema_version`, `record_id`, `created_at`, `updated_at` 및 출처 유형을 둔다. 알 수 없는 필드·버전은 조용히 버리지 말고 가져오기 단계에서 거절 또는 격리한다.
+
+## 필드 최소 계약
+
+아래 필드와 열거값은 저장 형식 설계를 검토하기 위한 최소 계약이다. 구현용 JSON Schema는 아니다. 필수는 객체가 생성되면 반드시 있어야 하는 값이며, 조건부 필드는 해당 상황에만 요구한다.
+
+| 객체 | 필수 필드와 타입 | 조건·선택 필드 |
+|---|---|---|
+| Project | `project_id: string`, `name: string`, `timezone: IANA timezone`, `created_at: RFC3339 UTC`, `status: active\|archived` | `description: string`, `updated_at` |
+| Experiment | `experiment_id: string`, `project_id: string`, `type: randomized_exposure\|preference\|crm_journey\|stimulus_comparison`, `status: draft\|ready\|running\|stopped\|closed\|archived`, `timezone`, `design_version: integer`, `created_at` | `hypothesis`, `population`, `unit: participant\|session\|customer\|other`, `planned_start_at`, `planned_end_at`, `assignment_policy_ref`, `metric_ids: string[]` |
+| Variant | `variant_id: string`, `experiment_id: string`, `key: string`, `content_version: string`, `is_control: boolean` | `label`, `stimulus: {title?, body?, image_asset_ref?, action_label?}` |
+| EntryPoint | `entry_point_id: string`, `experiment_id: string`, `kind: qr\|link`, `public_code: opaque string`, `status: active\|paused\|ended`, `created_at` | `placement`, `channel`, `campaign_tag`; do not store a participant identity in the URL |
+| ParticipantRef | `participant_ref_id: string`, `experiment_id: string`, `scope: participant\|session`, `key_origin: first_party_random\|session_only`, `created_at` | `expires_at`; no cross-experiment key |
+| PresentationSession | `presentation_id: string`, `experiment_id: string`, `participant_ref_id: string`, `entry_point_id: string`, `mode: single_variant\|multi_variant_preference`, `started_at: RFC3339 UTC` | `presentation_order: variant_id[]`, `completed_at` |
+| Assignment | `assignment_id: string`, `experiment_id: string`, `participant_ref_id: string`, `variant_id: string`, `method: randomized`, `method_version: string`, `assigned_at: RFC3339 UTC` | `stratum_key`, `allocation_version`; only for randomized assignment |
+| Exposure | `exposure_id: string`, `experiment_id: string`, `presentation_id: string`, `variant_id: string`, `content_version: string`, `exposed_at: RFC3339 UTC` | `assignment_id` (randomized mode), `entry_point_id` |
+| Event | `event_id: string`, `experiment_id: string`, `type: qr_scan\|landing_view\|response\|click\|conversion\|consent_withdrawal`, `occurred_at: RFC3339 UTC`, `received_at: RFC3339 UTC`, `value: typed object` | `participant_ref_id`, `presentation_id`, `exposure_id`, `assignment_id`, `entry_point_id`, `idempotency_key` |
+| MetricDefinition | `metric_id: string`, `experiment_id: string`, `name: string`, `kind: binary\|ratio\|count\|continuous\|preference`, `role: primary\|secondary\|guardrail\|diagnostic`, `definition_version: integer` | `numerator_event`, `denominator_event`, `analysis_unit`, `attribution_window`, `direction`; exact definitions are Phase 3 |
+| DataSource | `data_source_id: string`, `experiment_id: string`, `kind: csv_aggregate\|table\|qr_events\|synthetic\|legacy_aggregate`, `imported_at: RFC3339 UTC` | `period_start`, `period_end`, `source_label`, `content_digest`, `parser_version` |
+| AnalysisSnapshot | `analysis_id: string`, `experiment_id: string`, `design_version: integer`, `metric_definition_versions: object`, `data_source_ids: string[]`, `method_version: string`, `status: complete\|limited\|invalid\|unsupported`, `created_at` | `result_digest`, `limitations: string[]` |
+| TRI-V Decision | `decision_id: string`, `analysis_id: string`, `v1: object`, `v2: object`, `v3: object`, `recorded_at: RFC3339 UTC` | `revisit_condition`, `reviewer_label`; free text is not automatically anonymized |
+
+### 관계와 유효성 제약
+
+- 프로젝트 ID와 실험 ID는 전역에서 안정적으로 구분하며 모든 하위 객체의 `experiment_id`는 같은 실험을 가리켜야 한다. 다른 실험의 변형·참여자 참조를 연결한 자료는 거절한다.
+- 무작위 노출 실험은 활성 변형 두 개 이상을 가져야 한다. 한 `participant_ref_id`의 배정 정책이 고정이면 유효 기간에 서로 다른 변형으로 재배정하지 않는다. 재배정이 필요한 설계는 별도 배정 층/시점 규칙을 명시한다.
+- 무작위 노출에서 노출된 `variant_id`는 해당 배정의 `variant_id`와 일치해야 한다. 배정 기록만 있고 실제 렌더링이 확인되지 않으면 노출로 세지 않는다.
+- 선호도 비교는 하나의 `presentation_id` 아래 여러 변형 노출과 표시 순서를 연결한다. 이 모드에는 무작위 A/B arm 배정을 만들지 않는다. 표시 순서 무작위화는 별도 정책 기록이다.
+- `qr_scan` 이벤트에는 `entry_point_id`가 필요하다. `landing_view`는 presentation 또는 session 참조와 연결한다. `response`, `click`, `conversion`은 알려진 노출·배정·참여자 참조를 연결하되, 연결할 근거가 없으면 값을 추정하지 않고 제한 상태를 남긴다.
+- 동일 `event_id` 또는 idempotency key의 재전송은 중복 효과를 만들지 않는다. 원본 발생 시각과 서버 수신 시각을 덮어쓰지 않는다.
+- 자유 입력 응답은 기본 이벤트 값으로 수집하지 않는다. 실험 설계가 꼭 요구하고 별도 고지·보존·공유 정책을 정한 경우에만 선택형 필드로 허용한다. 대시보드·LLM·보고서에는 원문 응답을 기본 포함하지 않는다.
+- 과거 집계 입력은 `DataSource.kind=legacy_aggregate` 등 출처와 함께 보존한다. 해당 입력에서 없는 참여자·assignment·exposure·event 행을 생성하지 않는다.
 
 ## 실험 유형별 기록 규칙
 
@@ -84,6 +118,59 @@ erDiagram
 - 원본 CSV, 고객별 행 또는 외부 API 비밀값을 QR 이벤트에 복사하지 않는다. 저장·전송·보존 기간과 참여자 고지는 별도 보안·개인정보 명세에서 정한 뒤 구현한다.
 - 기존 CRM 작업실의 JSON 백업, CSV 집계 및 브라우저 로컬 저장은 별도 현재 형식이다. 전환 시 원래 값과 데이터 구분을 보존하고, 합성·사용자 입력·QR 수집 자료를 구별한다.
 - 과거의 집계 기록에는 출처 유형을 `legacy_aggregate`로 표시할 수 있지만, 알 수 없는 개인 배정·노출·시각·QR 스캔은 만들어내지 않는다. 기존 파일의 마이그레이션 정책은 별도 확정 전까지 비파괴 읽기/가져오기를 우선한다.
+
+
+### 예시: 실제 이벤트 연결
+
+다음은 같은 실험 진입점에서 한 참여자가 A안에 배정된 교육용 기록의 형태를 보여준다. 실제 ID·이벤트 정책·저장 경로의 확정값은 아니다.
+
+```json
+{
+  "participant_ref": {
+    "participant_ref_id": "prf_example",
+    "experiment_id": "exp_example",
+    "scope": "session",
+    "key_origin": "session_only"
+  },
+  "presentation": {
+    "presentation_id": "prs_example",
+    "experiment_id": "exp_example",
+    "participant_ref_id": "prf_example",
+    "entry_point_id": "qr_main",
+    "mode": "single_variant",
+    "started_at": "2026-12-14T01:00:00Z"
+  },
+  "assignment": {
+    "assignment_id": "asn_example",
+    "experiment_id": "exp_example",
+    "participant_ref_id": "prf_example",
+    "variant_id": "var_a",
+    "method": "randomized",
+    "method_version": "policy_v1",
+    "assigned_at": "2026-12-14T01:00:01Z"
+  },
+  "exposure": {
+    "exposure_id": "xps_example",
+    "experiment_id": "exp_example",
+    "presentation_id": "prs_example",
+    "variant_id": "var_a",
+    "assignment_id": "asn_example",
+    "content_version": "v1",
+    "exposed_at": "2026-12-14T01:00:02Z"
+  },
+  "event": {
+    "event_id": "evt_example",
+    "experiment_id": "exp_example",
+    "type": "response",
+    "presentation_id": "prs_example",
+    "exposure_id": "xps_example",
+    "assignment_id": "asn_example",
+    "occurred_at": "2026-12-14T01:00:10Z",
+    "received_at": "2026-12-14T01:00:10Z",
+    "value": { "kind": "choice", "choice_key": "interested" }
+  }
+}
+```
 
 ## 예시: QR 무작위 실험 envelope
 
