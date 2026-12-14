@@ -1,12 +1,16 @@
+import {handleQrRequest} from './qr-api.mjs';
+export {QrExperiment} from './qr-service.mjs';
+
 const MODEL = 'gemini-3.1-flash-lite';
 const FILES = new Set(['/', '/book.css', '/app.js', '/backup.js', '/csv-import.js', '/aggregate-template.csv', '/aggregate-routine-example.csv', '/verification.json', '/cases.json', '/pdfmake-0.2.23.min.js', '/JourneyPlanRegular.ttf', '/pdfmake-LICENSE.txt', '/style.css', '/fox.webp', '/favicon.png', '/favicon-ab.svg', '/case-runs.json', '/journey-demo.mp4', '/journey-demo.vtt', '/ab-journey-lab.png', '/PretendardVariable.woff2', '/Pretendard-LICENSE.txt']);
 FILES.add('/portfolio.js');
 FILES.add('/excel-export.js');
 FILES.add('/execution-template.json');
+for(const path of ['/metric-lab.html','/metric-lab.js','/metric-lab.css','/metric-core.js','/qr-admin.html','/qr-admin.js','/qr-participant.html','/qr-participant.js','/qr.css','/qrcode-vendor.mjs'])FILES.add(path);
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 };
 const TEXT = { type:'string' };
 const STEPS = { type:'array', items:TEXT, minItems:4, maxItems:4 };
@@ -110,6 +114,12 @@ function alignPlanWithInput(plan, inputs) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const qrResponse = await handleQrRequest(request, env);
+    if(qrResponse){
+      const headers=new Headers(qrResponse.headers);
+      for(const [name,value] of Object.entries(HEADERS))headers.set(name,value);
+      return new Response(qrResponse.body,{status:qrResponse.status,headers});
+    }
     const key = env.GEMINI_API_KEY?.trim();
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (url.pathname === '/api/status') return json(200, { configured:Boolean(key) });
@@ -179,3 +189,4 @@ export default {
     }
   }
 };
+

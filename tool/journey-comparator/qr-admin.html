@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR 실험 만들기 | AB Journey Lab</title><link rel="stylesheet" href="qr.css"><script type="module" src="qr-admin.js"></script></head><body><main>
+<p><a href="./">← 대시보드</a></p><h1>QR A/B 실험 만들기</h1><p class="muted">하나의 QR 링크로 진입한 참여자에게 서버가 A 또는 B 한 화면을 배정합니다. 게시한 실험의 내용은 변경할 수 없으므로 먼저 문구와 이미지를 확인하세요.</p>
+<section><h2>실험 계획</h2><form id="create-form">
+<label>관리자 비밀값 <input id="admin-token" type="password" autocomplete="off" required></label><p class="muted">현재 탭에서만 사용하며 저장하지 않습니다.</p>
+<div class="grid"><label>프로젝트명 <input id="project" maxlength="80" required></label><label>실험명 <input id="name" maxlength="80" required></label></div>
+<label>질문 <textarea id="question" maxlength="300" required></textarea></label>
+<div class="grid"><div><h3>A안</h3><label>문구 <input id="label-a" maxlength="180" required></label><label>이미지 (PNG·JPEG·WebP, 300KB 이하) <input id="image-a" type="file" accept="image/png,image/jpeg,image/webp"></label></div><div><h3>B안</h3><label>문구 <input id="label-b" maxlength="180" required></label><label>이미지 (PNG·JPEG·WebP, 300KB 이하) <input id="image-b" type="file" accept="image/png,image/jpeg,image/webp"></label></div></div>
+<div class="grid"><label>첫 번째 응답 <input id="choice-yes" maxlength="80" value="좋아요" required></label><label>두 번째 응답 <input id="choice-no" maxlength="80" value="별로예요" required></label></div>
+<button type="submit">실험 게시하고 QR 만들기</button><p id="create-error" class="error" role="alert"></p></form></section>
+<section id="created" hidden><h2>진입 링크와 QR</h2><p><a id="qr-entry"></a></p><div id="qr-svg" role="img" aria-label="실험 진입 QR 코드"></div><p class="muted">링크를 배포하기 전에 휴대전화에서 QR을 열어 질문·이미지·응답 화면을 확인하세요.</p></section>
+<section><h2>실험 집계 확인</h2><label>실험 ID <input id="result-id" pattern="[a-f0-9]{32}" maxlength="32"></label><button id="load-results" type="button">집계 보기</button><p id="result-error" class="error" role="alert"></p><div id="results"></div><p class="muted">스캔은 방문 횟수이며 포스터 노출 수나 고유 인원 수가 아닙니다. 응답률은 배정 인원을 분모로 확인하세요.</p></section>
+</main></body></html>
+
