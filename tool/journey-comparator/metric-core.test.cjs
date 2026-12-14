@@ -39,3 +39,27 @@ test('allocation diagnostic flags severe mismatch and respects planned ratio', (
   assert.equal(M.srm(0,0,0.5).status,'invalid');
 });
 
+test('Holm adjustment preserves hypothesis order and bounds p-values', () => {
+  assert.deepEqual(M.holm([0.01,0.04,0.03]),[0.03,0.06,0.06]);
+  assert.deepEqual(M.holm([0.8]),[0.8]);
+  assert.throws(()=>M.holm([NaN]),/p값/);
+});
+
+test('QR funnel keeps scan events separate from distinct assigned people', () => {
+  const f=M.funnel({scans:120,landings:100,assigned:90,exposed:88,responded:40,clicked:30,converted:8});
+  assert.equal(f.status,'ok');
+  assert.equal(f.landingRate,100/120);
+  assert.equal(f.conversionRate,8/90);
+  assert.equal(f.posterCtr,null);
+  assert.equal(M.funnel({scans:10,landings:11,assigned:8,exposed:8,responded:2,clicked:1,converted:0}).status,'invalid');
+});
+
+test('time buckets use same-hour A and B denominators without p-values', () => {
+  const t=M.timeBuckets([{hour:9,arm:'A',total:10,success:2},{hour:9,arm:'B',total:10,success:3},{hour:10,arm:'A',total:5,success:1}]);
+  assert.equal(t.status,'ok');
+  assert.equal(t.rows[0].diffPp,10);
+  assert.equal(t.rows[1].diffPp,null);
+  assert.equal(t.rows[0].p,null);
+  assert.equal(M.timeBuckets([{hour:24,arm:'A',total:1,success:0}]).status,'invalid');
+});
+
