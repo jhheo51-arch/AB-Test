@@ -53,6 +53,28 @@
     const p=Math.max(0,Math.min(1,erfc(Math.sqrt(chi/2))));
     return {status:'ok',p,chi,flag:p<threshold,expectedA:ea,expectedB:eb};
   }
-  return {binary,ratio,srm};
+  function holm(values){
+    if(!Array.isArray(values)||!values.length||values.some(p=>!Number.isFinite(p)||p<0||p>1))throw Error('p값 목록을 확인해 주세요.');
+    const sorted=values.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p);
+    const result=new Array(values.length);let previous=0;
+    sorted.forEach((entry,j)=>{previous=Math.max(previous,Math.min(1,entry.p*(values.length-j)));result[entry.i]=round(previous);});
+    return result;
+  }
+  function funnel({scans,landings,assigned,exposed,responded,clicked,converted}){
+    const values=[scans,landings,assigned,exposed,responded,clicked,converted];
+    if(!values.every(validInt)||landings>scans||assigned>landings||exposed>assigned||responded>exposed||clicked>exposed||converted>assigned)
+      return {status:'invalid',reason:'QR 퍼널 수치와 단계별 분모를 확인해 주세요.'};
+    return {status:'ok',landingRate:scans?landings/scans:null,exposureRate:assigned?exposed/assigned:null,responseRate:exposed?responded/exposed:null,clickRate:exposed?clicked/exposed:null,conversionRate:assigned?converted/assigned:null,posterCtr:null};
+  }
+  function timeBuckets(input){
+    if(!Array.isArray(input)||input.some(r=>!validInt(r.hour)||r.hour>23||!['A','B'].includes(r.arm)||!validInt(r.total)||!validInt(r.success)||r.success>r.total))return {status:'invalid'};
+    const byHour=new Map();
+    for(const r of input){
+      if(!byHour.has(r.hour))byHour.set(r.hour,{hour:r.hour,A:{total:0,success:0},B:{total:0,success:0}});
+      const cell=byHour.get(r.hour)[r.arm];cell.total+=r.total;cell.success+=r.success;
+    }
+    return {status:'ok',rows:[...byHour.values()].sort((a,b)=>a.hour-b.hour).map(r=>({hour:r.hour,A:r.A,B:r.B,diffPp:r.A.total&&r.B.total?round(100*(r.B.success/r.B.total-r.A.success/r.A.total)):null,p:null}))};
+  }
+  return {binary,ratio,srm,holm,funnel,timeBuckets};
 });
 
