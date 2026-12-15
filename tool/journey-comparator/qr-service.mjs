@@ -16,9 +16,13 @@ export class QrExperiment{
     const action=new URL(request.url).pathname.slice(1);
     if(action==='init'){
       let plan;try{plan=validatePlan(body.plan);}catch(error){return json(400,{message:error.message});}
-      if(await this.storage.get('plan'))return json(409,{message:'Published experiment is immutable'});
-      await this.storage.put('plan',plan);
-      await this.storage.put('counts',{scans:0,hourly:{},arms:{A:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))},B:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))}}});
+      const created=await this.storage.transaction(async tx=>{
+        if(await tx.get('plan'))return false;
+        await tx.put('plan',plan);
+        await tx.put('counts',{scans:0,hourly:{},arms:{A:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))},B:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))}}});
+        return true;
+      });
+      if(!created)return json(409,{message:'Published experiment is immutable'});
       return json(200,{ok:true});
     }
     const plan=await this.storage.get('plan');

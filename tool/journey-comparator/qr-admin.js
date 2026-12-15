@@ -26,7 +26,7 @@ $('load-results').addEventListener('click',async()=>{
   const id=value('result-id');if(!/^[a-f0-9]{32}$/.test(id)){$('result-error').textContent='실험 ID 32자리를 입력해 주세요.';return;}
   try{
     const data=await api('/api/qr/results/'+id);
-    $('results').append(text('p','QR 방문(스캔) '+data.scans+'건'));
+    $('results').append(text('p','QR/링크 진입 요청 '+data.scans+'건'));
     const table=document.createElement('table'),head=document.createElement('tr');for(const label of ['안','배정 인원','실제 노출','첫 번째 응답','두 번째 응답'])head.append(text('th',label));table.append(head);
     for(const arm of ['A','B']){const row=document.createElement('tr'),item=data.arms[arm];for(const value of [arm,item.assigned,item.exposed,item.responses.yes,item.responses.no])row.append(text('td',value));table.append(row);}
     $('results').append(table);
