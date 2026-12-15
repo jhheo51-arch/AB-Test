@@ -6,7 +6,7 @@ const FILES = new Set(['/', '/book.css', '/app.js', '/backup.js', '/csv-import.j
 FILES.add('/portfolio.js');
 FILES.add('/excel-export.js');
 FILES.add('/execution-template.json');
-for(const path of ['/metric-lab.html','/metric-lab.js','/metric-lab.css','/metric-core.js','/qr-admin.html','/qr-admin.js','/qr-participant.html','/qr-participant.js','/qr.css','/qrcode-vendor.mjs'])FILES.add(path);
+for(const path of ['/metric-lab.html','/metric-lab','/metric-lab.js','/metric-lab.css','/metric-core.js','/qr-admin.html','/qr-admin','/qr-admin.js','/qr-participant.html','/qr-participant','/qr-participant.js','/qr.css','/qrcode-vendor.mjs'])FILES.add(path);
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',

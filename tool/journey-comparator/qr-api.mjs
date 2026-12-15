@@ -24,7 +24,7 @@ export async function handleQrRequest(request,env){
   const url=new URL(request.url),path=url.pathname;
   if(/^\/e\/[a-f0-9]{32}$/.test(path)&&['GET','HEAD'].includes(request.method)){
     if(!env.ASSETS)return json(503,{message:'QR page unavailable'});
-    return env.ASSETS.fetch(new Request(new URL('/qr-participant.html',url),request));
+    return env.ASSETS.fetch(new Request(new URL('/qr-participant',url),request));
   }
   if(!path.startsWith('/api/qr/'))return null;
   if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
