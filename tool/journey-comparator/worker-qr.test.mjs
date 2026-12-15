@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
+import {readFile} from 'node:fs/promises';
 
 test('existing status route still works without QR storage',async()=>{
   const response=await worker.fetch(new Request('https://lab.example/api/status'),{});
@@ -24,5 +25,10 @@ test('canonical QR and metric URLs are served after HTML redirects',async()=>{
     assert.equal(response.status,200);
     assert.equal(response.headers.get('X-Test-Path'),path);
   }
+});
+
+test('Cloudflare Preview has its own QR Durable Object binding',async()=>{
+  const config=await readFile(new URL('./wrangler.toml',import.meta.url),'utf8');
+  assert.match(config,/\[previews\][\s\S]*\[\[previews\.durable_objects\.bindings\]\][\s\S]*name\s*=\s*"QR_EXPERIMENTS"[\s\S]*class_name\s*=\s*"QrExperiment"/);
 });
 

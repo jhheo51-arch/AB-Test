@@ -16,6 +16,12 @@ enabled = false
 name = "QR_EXPERIMENTS"
 class_name = "QrExperiment"
 
+[previews]
+
+[[previews.durable_objects.bindings]]
+name = "QR_EXPERIMENTS"
+class_name = "QrExperiment"
+
 [[migrations]]
 tag = "qr-experiments-v1"
 new_sqlite_classes = ["QrExperiment"]
