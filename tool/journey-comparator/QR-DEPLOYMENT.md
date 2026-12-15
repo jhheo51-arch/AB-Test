@@ -5,7 +5,7 @@
 - Git 저장소: `jhheo51-arch/AB-Test`
 - 프로덕션 브랜치: `main`
 - 루트 디렉터리: `tool/journey-comparator`
-- 빌드 명령: `python3 -m pip install --user -r requirements-qr-build.txt && node stage-preview.mjs`
+- 빌드 명령: `python3 -m venv .qr-build-venv && .qr-build-venv/bin/pip install -r requirements-qr-build.txt && PYTHON=.qr-build-venv/bin/python node stage-preview.mjs`
 - 배포 명령: `npx wrangler deploy`
 - 런타임 비밀값: `QR_ADMIN_TOKEN` (기존 `GEMINI_API_KEY`와 별개, Git에 넣지 않음)
 
