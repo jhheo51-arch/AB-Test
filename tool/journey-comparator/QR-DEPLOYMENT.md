@@ -1,0 +1,14 @@
+# QR 실험 Worker 배포 설정
+
+기존 `ab-journey-preview` Worker와 이 디렉터리의 `wrangler.toml`을 사용한다. 새 Worker를 만들지 않는다.
+
+- Git 저장소: `jhheo51-arch/AB-Test`
+- 프로덕션 브랜치: `main`
+- 루트 디렉터리: `tool/journey-comparator`
+- 빌드 명령: `python3 -m pip install --user -r requirements-qr-build.txt && node stage-preview.mjs`
+- 배포 명령: `npx wrangler deploy`
+- 런타임 비밀값: `QR_ADMIN_TOKEN` (기존 `GEMINI_API_KEY`와 별개, Git에 넣지 않음)
+
+배포 후 `/`, `/metric-lab.html`, `/qr-admin.html`, `/book/35`, `/excel-export.js`를 확인한다. QR 실험은 생성→단일 링크 진입→A/B 배정→노출→응답 1회→관리자 집계를 실제 서버에서 검증한다. 시간별 집계는 UTC 기준이다. QR 진입 요청을 실제 스캔 수나 CTR로 해석하지 않는다.
+
+Cloudflare 정적 자산의 기본 HTML 처리에서 `*.html`은 확장자 없는 URL로 307 이동한다. Worker가 `/metric-lab`과 `/qr-admin`을 허용하고 QR 참여 HTML을 내부에서 `/qr-participant`로 요청하는 이유다. 기존 전자책의 `/book/35` 경로도 유지한다.
