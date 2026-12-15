@@ -12,6 +12,20 @@ run_worker_first = true
 [observability]
 enabled = false
 
+[[durable_objects.bindings]]
+name = "QR_EXPERIMENTS"
+class_name = "QrExperiment"
+
+[previews]
+
+[[previews.durable_objects.bindings]]
+name = "QR_EXPERIMENTS"
+class_name = "QrExperiment"
+
+[[migrations]]
+tag = "qr-experiments-v1"
+new_sqlite_classes = ["QrExperiment"]
+
 [[ratelimits]]
 name = "DESIGN_PER_ADDRESS"
 namespace_id = "61653101"
@@ -21,3 +35,4 @@ simple = { limit = 5, period = 60 }
 name = "DESIGN_PER_LOCATION"
 namespace_id = "61653102"
 simple = { limit = 25, period = 60 }
+

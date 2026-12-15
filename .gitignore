@@ -29,6 +29,7 @@ e-book/review/cover_positioning_v19/BENCHMARK.html
 e-book/review/cover_positioning_v19/POSITIONING_REVIEW.html
 
 # Only the canonical latest reader is tracked; old editions remain on disk.
+/tool/journey-comparator/.qr-build-venv/
 /e-book/*
 !/e-book/README.md
 !/e-book/ebook.pdf
