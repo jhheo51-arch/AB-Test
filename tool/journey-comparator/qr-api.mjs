@@ -26,6 +26,10 @@ export async function handleQrRequest(request,env){
     if(!env.ASSETS)return json(503,{message:'QR page unavailable'});
     return env.ASSETS.fetch(new Request(new URL('/qr-participant',url),request));
   }
+  if(/^\/e\/[a-f0-9]{32}\/complete$/.test(path)&&['GET','HEAD'].includes(request.method)){
+    if(!env.ASSETS)return json(503,{message:'Completion page unavailable'});
+    return env.ASSETS.fetch(new Request(new URL('/qr-complete',url),request));
+  }
   if(!path.startsWith('/api/qr/'))return null;
   if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
   if(path==='/api/qr/experiments'&&request.method==='POST'){
@@ -40,12 +44,12 @@ export async function handleQrRequest(request,env){
     if(!secureToken(request,env))return json(403,{message:'Admin authorization required'});
     return internal(stubFor(env,resultMatch[1]),'results',{});
   }
-  const match=new RegExp('^/api/qr/experiments/('+idPattern+')(?:/(exposure|response|image))?$').exec(path);
+  const match=new RegExp('^/api/qr/experiments/('+idPattern+')(?:/(landing|exposure|response|click|conversion|image))?$').exec(path);
   if(!match)return json(404,{message:'Unknown QR endpoint'});
   const [,id,action]=match,stub=stubFor(env,id);
   if(!action&&request.method==='GET'){
     const existing=participant(request,id),ref=existing||randomHex();
-    const response=await internal(stub,'visit',{participant:ref,randomByte:crypto.getRandomValues(new Uint8Array(1))[0]});
+    const response=await internal(stub,'visit',{participant:ref,randomByte:crypto.getRandomValues(new Uint8Array(1))[0],source:url.searchParams.get('src')??'default'});
     if(!response.ok)return response;
     const headers=new Headers(response.headers);
     if(!existing)headers.set('Set-Cookie',cookieName(id)+'='+ref+'; Path=/api/qr/experiments/'+id+'; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000');
@@ -59,7 +63,7 @@ export async function handleQrRequest(request,env){
     const binary=atob(match[2]),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
     return new Response(bytes,{headers:{...BASE_HEADERS,'Content-Type':match[1]}});
   }
-  if(['exposure','response'].includes(action)&&request.method==='POST'){
+  if(['landing','exposure','response','click','conversion'].includes(action)&&request.method==='POST'){
     if(!sameOrigin(request))return json(403,{message:'Same-origin request required'});
     const ref=participant(request,id);if(!ref)return json(403,{message:'Open experiment first'});
     let body={};if(action==='response')try{body=await readJson(request,1000);}catch{return json(400,{message:'Invalid response input'});}
@@ -67,4 +71,5 @@ export async function handleQrRequest(request,env){
   }
   return json(405,{message:'Method not allowed'});
 }
+
 
