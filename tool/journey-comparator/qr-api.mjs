@@ -1,8 +1,8 @@
+import {readAccessIdentity} from './qr-access.mjs';
 const BASE_HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(status,value,extra={})=>Response.json(value,{status,headers:{...BASE_HEADERS,...extra}});
 const idPattern='[a-f0-9]{32}';
 const randomHex=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-const secureToken=(request,env)=>Boolean(env.QR_ADMIN_TOKEN&&request.headers.get('Authorization')==='Bearer '+env.QR_ADMIN_TOKEN);
 const sameOrigin=request=>request.headers.get('Origin')===new URL(request.url).origin;
 async function readJson(request,limit){
   if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json')throw Error('Content type');
@@ -20,8 +20,44 @@ function participant(request,id){
   const match=new RegExp('(?:^|;\\s*)'+cookieName(id)+'=([a-f0-9]{32})(?:;|$)').exec(cookie);
   return match?.[1]||null;
 }
-export async function handleQrRequest(request,env){
+export async function handleQrRequest(request,env,{readIdentity=readAccessIdentity}={}){
   const url=new URL(request.url),path=url.pathname;
+  if(['/qr-admin','/qr-admin.html'].includes(path)&&['GET','HEAD'].includes(request.method))return Response.redirect(new URL('/admin/qr/',url),302);
+  if(path==='/admin/qr/'&&['GET','HEAD'].includes(request.method)){
+    if(!await readIdentity(request,env))return json(403,{message:'Creator login required'});
+    if(!env.ASSETS)return json(503,{message:'Admin page unavailable'});
+    return env.ASSETS.fetch(new Request(new URL('/qr-admin.html',url),request));
+  }
+  if(path==='/admin/qr/api/experiments'&&request.method==='GET'){
+    const identity=await readIdentity(request,env);
+    if(!identity)return json(403,{message:'Creator login required'});
+    if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
+    return internal(stubFor(env,'owner:'+identity.subject),'list',{});
+  }
+  if(path==='/admin/qr/api/experiments'&&request.method==='POST'){
+    const identity=await readIdentity(request,env);
+    if(!identity||!sameOrigin(request))return json(403,{message:'Creator login required'});
+    if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
+    let body;try{body=await readJson(request,900000);}catch{return json(400,{message:'Invalid plan input'});}
+    const id=randomHex(),owner=stubFor(env,'owner:'+identity.subject);
+    const reserved=await internal(owner,'reserve',{experimentId:id});
+    if(!reserved.ok)return json(reserved.status,await reserved.json());
+    let response;
+    try{response=await internal(stubFor(env,id),'init',{plan:body.plan,owner:identity.subject});}
+    catch{await internal(owner,'release',{experimentId:id});return json(503,{message:'Experiment storage unavailable'});}
+    if(!response.ok){await internal(owner,'release',{experimentId:id});return json(response.status,await response.json());}
+    const committed=await internal(owner,'commit',{experimentId:id,name:body.plan.name,project:body.plan.project});
+    if(!committed.ok)return json(503,{message:'Experiment index unavailable'});
+    return json(201,{experimentId:id,entryUrl:url.origin+'/e/'+id});
+  }
+  const resultMatch=new RegExp('^/admin/qr/api/results/('+idPattern+')$').exec(path);
+  if(resultMatch&&request.method==='GET'){
+    const identity=await readIdentity(request,env);
+    if(!identity)return json(403,{message:'Creator login required'});
+    if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
+    return internal(stubFor(env,resultMatch[1]),'results',{owner:identity.subject});
+  }
+  if(path.startsWith('/admin/qr/'))return json(404,{message:'Unknown admin endpoint'});
   if(/^\/e\/[a-f0-9]{32}$/.test(path)&&['GET','HEAD'].includes(request.method)){
     if(!env.ASSETS)return json(503,{message:'QR page unavailable'});
     return env.ASSETS.fetch(new Request(new URL('/qr-participant',url),request));
@@ -32,18 +68,6 @@ export async function handleQrRequest(request,env){
   }
   if(!path.startsWith('/api/qr/'))return null;
   if(!env.QR_EXPERIMENTS)return json(503,{message:'QR storage unavailable'});
-  if(path==='/api/qr/experiments'&&request.method==='POST'){
-    if(!secureToken(request,env)||!sameOrigin(request))return json(403,{message:'Admin authorization required'});
-    let body;try{body=await readJson(request,900000);}catch{return json(400,{message:'Invalid plan input'});}
-    const id=randomHex(),response=await internal(stubFor(env,id),'init',body);
-    if(!response.ok)return json(response.status,await response.json());
-    return json(201,{experimentId:id,entryUrl:url.origin+'/e/'+id});
-  }
-  const resultMatch=new RegExp('^/api/qr/results/('+idPattern+')$').exec(path);
-  if(resultMatch&&request.method==='GET'){
-    if(!secureToken(request,env))return json(403,{message:'Admin authorization required'});
-    return internal(stubFor(env,resultMatch[1]),'results',{});
-  }
   const match=new RegExp('^/api/qr/experiments/('+idPattern+')(?:/(landing|exposure|response|click|conversion|image))?$').exec(path);
   if(!match)return json(404,{message:'Unknown QR endpoint'});
   const [,id,action]=match,stub=stubFor(env,id);
@@ -71,5 +95,4 @@ export async function handleQrRequest(request,env){
   }
   return json(405,{message:'Method not allowed'});
 }
-
 
