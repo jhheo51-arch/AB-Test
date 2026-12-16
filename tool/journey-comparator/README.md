@@ -7,7 +7,7 @@
 
 ## 4단계 QR 실험 — 운영 배포 및 기본 흐름 확인
 
-[QR 실험 만들기](https://ab-journey-preview.jhheo5163.workers.dev/admin/qr/)는 이메일 일회용 코드 로그인으로 생성자를 식별하고 자기 실험만 목록·집계에서 보여줍니다. Cloudflare Access Free의 50명 한도 안에서 운영하며 QR 참여자는 로그인하지 않습니다. [4단계 실행 계약](../prd/PHASE-4-QR-EXPERIMENT.md)과 [5단계 수집 계약](../prd/PHASE-5-QR-COLLECTION.md)에 따라 QR 하나로 A/B 화면을 배정하고 출처별 랜딩·노출·응답·클릭·완료를 중복 없이 기록합니다. 기존 실험의 owner 없는 집계는 새 로그인 계정에 자동 양도하지 않습니다. 실제 휴대전화 카메라 스캔과 신규 로그인 실사용 인수는 별도 확인 대상입니다.
+[QR 실험 만들기](https://ab-journey-preview.jhheo5163.workers.dev/admin/qr/)는 이메일 일회용 코드 로그인으로 생성자를 식별하고 자기 실험만 목록·집계에서 보여줍니다. Cloudflare Access Free의 50명 한도 안에서 운영하며 QR 참여자는 로그인하지 않습니다. [4단계 실행 계약](../prd/PHASE-4-QR-EXPERIMENT.md)과 [5단계 수집 계약](../prd/PHASE-5-QR-COLLECTION.md)에 따라 QR 하나로 A/B 화면을 배정하고 출처별 랜딩·노출·응답·클릭·완료를 중복 없이 기록합니다. 기존 실험의 owner 없는 집계는 새 로그인 계정에 자동 양도하지 않습니다. 2026-12-16 운영에서 OTP 로그인·실험 게시·내 목록·집계, 공개 참여자의 배정·랜딩·노출·첫 응답·CTA 클릭·완료와 중복 방지를 확인했습니다. 실제 휴대전화 카메라 스캔은 수행하지 않았습니다.
 
 ## 지표 분석 화면 — 3단계 구현 범위
 
