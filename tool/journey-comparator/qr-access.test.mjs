@@ -17,6 +17,7 @@ test('Access JWT validates signature, issuer, audience and time',async()=>{
   const f=await fixture(),jwt=await f.sign(f.claims);
   const request=token=>new Request('https://lab.example/admin/qr/api/results/'+'a'.repeat(32),{headers:{'Cf-Access-Jwt-Assertion':token}});
   assert.equal(await verifyAccessJwt(request(jwt),f.env,{fetchImpl:f.fetchCerts}),true);
+  assert.equal(await verifyAccessJwt(request(await f.sign({...f.claims,aud:f.env.ACCESS_AUD})),f.env,{fetchImpl:f.fetchCerts}),true);
   assert.equal(await verifyAccessJwt(request(jwt.slice(0,-2)+'xx'),f.env,{fetchImpl:f.fetchCerts}),false);
   assert.equal(await verifyAccessJwt(request(await f.sign({...f.claims,aud:['other']})),f.env,{fetchImpl:f.fetchCerts}),false);
   assert.equal(await verifyAccessJwt(request(await f.sign({...f.claims,iss:'https://evil.example'})),f.env,{fetchImpl:f.fetchCerts}),false);
