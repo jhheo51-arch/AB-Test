@@ -23,7 +23,8 @@ export async function verifyAccessJwt(request,env,{fetchImpl=fetch,now=Math.floo
     const parts=token.split('.');if(parts.length!==3||parts.some(part=>!part||!/^[A-Za-z0-9_-]+$/.test(part)))return false;
     const header=decodedJson(parts[0]),claims=decodedJson(parts[1]);
     if(header.alg!=='RS256'||typeof header.kid!=='string'||header.kid.length>128)return false;
-    if(claims.iss!==domain||!Array.isArray(claims.aud)||!claims.aud.includes(aud)||typeof claims.exp!=='number'||claims.exp<=now||claims.exp>now+86400||claims.nbf!==undefined&&(typeof claims.nbf!=='number'||claims.nbf>now)||typeof claims.sub!=='string'||!claims.sub)return false;
+    const audienceMatches=claims.aud===aud||Array.isArray(claims.aud)&&claims.aud.includes(aud);
+    if(claims.iss!==domain||!audienceMatches||typeof claims.exp!=='number'||claims.exp<=now||claims.exp>now+86400||claims.nbf!==undefined&&(typeof claims.nbf!=='number'||claims.nbf>now)||typeof claims.sub!=='string'||!claims.sub)return false;
     let keys=await signingKeys(domain,fetchImpl);
     let jwk=keys.find(item=>item.kid===header.kid&&item.kty==='RSA'&&item.alg==='RS256'&&item.use==='sig');
     if(!jwk&&fetchImpl===fetch){jwksCache.delete(domain);keys=await signingKeys(domain,fetchImpl);jwk=keys.find(item=>item.kid===header.kid&&item.kty==='RSA'&&item.alg==='RS256'&&item.use==='sig');}
