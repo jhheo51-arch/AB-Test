@@ -28,11 +28,37 @@ export class QrExperiment{
     if(request.method!=='POST')return json(405,{message:'Method not allowed'});
     let body;try{body=await request.json();}catch{return json(400,{message:'Invalid JSON'});}
     const action=new URL(request.url).pathname.slice(1);
+    if(['reserve','commit','release','list'].includes(action)){
+      const key='owned-experiments';
+      if(action==='list'){
+        const entries=await this.storage.get(key)||{};
+        return json(200,{experiments:Object.entries(entries).filter(([,item])=>item.status==='published').map(([experimentId,item])=>({experimentId,name:item.name,project:item.project,createdAt:item.createdAt})).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))});
+      }
+      if(typeof body.experimentId!=='string'||!/^[a-f0-9]{32}$/.test(body.experimentId))return json(400,{message:'Invalid experiment ID'});
+      const result=await this.storage.transaction(async tx=>{
+        const entries=await tx.get(key)||{};
+        if(action==='reserve'){
+          if(entries[body.experimentId])return {status:409,message:'Experiment already reserved'};
+          if(Object.keys(entries).length>=25)return {status:429,message:'Creator experiment limit reached'};
+          entries[body.experimentId]={status:'reserved',createdAt:new Date().toISOString()};
+        }else if(action==='commit'){
+          if(entries[body.experimentId]?.status!=='reserved')return {status:404,message:'Reservation not found'};
+          if(typeof body.name!=='string'||typeof body.project!=='string')return {status:400,message:'Invalid experiment summary'};
+          entries[body.experimentId]={...entries[body.experimentId],status:'published',name:body.name.slice(0,80),project:body.project.slice(0,80)};
+        }else{
+          if(entries[body.experimentId]?.status==='reserved')delete entries[body.experimentId];
+        }
+        await tx.put(key,entries);return {status:200,ok:true};
+      });
+      return json(result.status,result);
+    }
     if(action==='init'){
       let plan;try{plan=validatePlan(body.plan);}catch(error){return json(400,{message:error.message});}
+      if(body.owner!==undefined&&(typeof body.owner!=='string'||body.owner.length<1||body.owner.length>256))return json(400,{message:'Invalid owner'});
       const created=await this.storage.transaction(async tx=>{
         if(await tx.get('plan'))return false;
         await tx.put('plan',plan);
+        if(body.owner)await tx.put('owner',body.owner);
         await tx.put('counts',upgrade({scans:0,hourly:{},arms:{A:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))},B:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))}}},plan));
         return true;
       });
@@ -42,6 +68,8 @@ export class QrExperiment{
     const plan=await this.storage.get('plan');
     if(!plan)return json(404,{message:'Experiment not found'});
     if(action==='results'){
+      const owner=await this.storage.get('owner');
+      if(!owner||owner!==body.owner)return json(403,{message:'Experiment owner required'});
       const counts=upgrade(await this.storage.get('counts'),plan);
       const safePlan={schemaVersion:plan.schemaVersion??1,project:plan.project,name:plan.name,question:plan.question,variants:{A:{label:plan.variants.A.label},B:{label:plan.variants.B.label}},choices:plan.choices,design:plan.design??null,collection:plan.collection??null};
       return json(200,{...counts,plan:safePlan});
@@ -97,5 +125,4 @@ export class QrExperiment{
     return json(404,{message:'Unknown action'});
   }
 }
-
 

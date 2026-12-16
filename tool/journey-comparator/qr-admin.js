@@ -2,7 +2,7 @@ import qrcode from './qrcode-vendor.mjs';
 const $=id=>document.getElementById(id);
 const value=id=>$(id).value.trim();
 const api=async(path,options={})=>{
-  const response=await fetch(path,{...options,headers:{Authorization:'Bearer '+value('admin-token'),...(options.body?{'Content-Type':'application/json'}:{})}});
+  const response=await fetch(path,{...options,credentials:'same-origin',headers:{...(options.body?{'Content-Type':'application/json'}:{})}});
   const data=await response.json();if(!response.ok)throw Error(data.message||'요청을 완료하지 못했습니다.');return data;
 };
 const image=async id=>{
@@ -12,6 +12,19 @@ const image=async id=>{
 };
 const text=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el;};
 const drawQr=(target,url)=>{const qr=qrcode(0,'M');qr.addData(url);qr.make();target.innerHTML=qr.createSvgTag(5,4);};
+async function loadMine(){
+  try{
+    const {experiments}=await api('/admin/qr/api/experiments');
+    $('mine-list').replaceChildren();
+    if(!experiments.length){$('mine-list').append(text('p','아직 게시한 실험이 없습니다.'));return;}
+    for(const item of experiments){
+      const row=document.createElement('p'),button=text('button','집계 보기');
+      button.type='button';button.addEventListener('click',()=>{$('result-id').value=item.experimentId;$('load-results').click();});
+      row.append(text('span',item.project+' / '+item.name+' · '),button);$('mine-list').append(row);
+    }
+  }catch(error){$('mine-error').textContent=error.message;}
+}
+loadMine();
 $('create-form').addEventListener('submit',async event=>{
   event.preventDefault();$('create-error').textContent='';const button=event.submitter??$('create-form').querySelector('button[type="submit"]');button.disabled=true;
   try{
@@ -23,19 +36,20 @@ $('create-form').addEventListener('submit',async event=>{
     if(ctaFields.some(Boolean)&&!ctaFields.every(Boolean))throw Error('CTA를 사용하려면 A/B 문구와 HTTPS 주소를 모두 입력해 주세요.');
     const cta=ctaFields.every(Boolean)?{A:{label:ctaFields[0],url:ctaFields[1]},B:{label:ctaFields[2],url:ctaFields[3]}}:null;
     const plan={schemaVersion:2,project:value('project'),name:value('name'),question:value('question'),variants:{A:{label:value('label-a'),image:await image('image-a')},B:{label:value('label-b'),image:await image('image-b')}},choices:[{key:'yes',label:value('choice-yes')},{key:'no',label:value('choice-no')}],design:{hypothesis:value('hypothesis'),audience:value('audience'),primary:{choice:primaryChoice,denominator:value('primary-denominator')},guardrail,observationDays:Number(value('observation-days')),targetPerArm:Number(value('target-per-arm')),minimumEffectPp:Number(value('minimum-effect-pp')),stoppingRule:value('stopping-rule')},collection:{timezone:value('collection-timezone'),sources,cta}};
-    const created=await api('/api/qr/experiments',{method:'POST',body:JSON.stringify({plan}),headers:{Origin:location.origin}});
+    const created=await api('/admin/qr/api/experiments',{method:'POST',body:JSON.stringify({plan})});
     $('result-id').value=created.experimentId;$('qr-entry').href=created.entryUrl;$('qr-entry').textContent=created.entryUrl;
     drawQr($('qr-svg'),created.entryUrl);
     $('source-links').replaceChildren();for(const source of sources){const url=created.entryUrl+'?src='+encodeURIComponent(source),block=document.createElement('div'),link=text('a',source+' 출처 링크');link.href=url;block.append(text('h3',source),link);const qr=document.createElement('div');qr.setAttribute('role','img');qr.setAttribute('aria-label',source+' 출처 QR 코드');drawQr(qr,url);block.append(qr);$('source-links').append(block);}
     const complete=created.entryUrl+'/complete';$('complete-url').href=complete;$('complete-url').textContent=complete;
     $('created').hidden=false;$('created').scrollIntoView({block:'start'});
+    await loadMine();
   }catch(error){$('create-error').textContent=error.message;}finally{button.disabled=false;}
 });
 $('load-results').addEventListener('click',async()=>{
   $('result-error').textContent='';$('results').replaceChildren();
   const id=value('result-id');if(!/^[a-f0-9]{32}$/.test(id)){$('result-error').textContent='실험 ID 32자리를 입력해 주세요.';return;}
   try{
-    const data=await api('/api/qr/results/'+id);
+    const data=await api('/admin/qr/api/results/'+id);
     if(data.plan?.design){const plan=data.plan,d=plan.design;const guardrail=d.guardrail.choice===null?'미사용: '+d.guardrail.reason:d.guardrail.choice+' 응답 / 허용 증가폭 '+d.guardrail.maxIncreasePp+'%p';$('results').append(text('h3','게시된 실험 계획'));for(const line of [plan.project+' / '+plan.name,'가설: '+d.hypothesis,'대상: '+d.audience,'주요 지표: '+d.primary.choice+' 응답 / 분모 '+(d.primary.denominator==='assigned'?'배정':'노출'),'보호 지표: '+guardrail,'관측 '+d.observationDays+'일 / 안별 목표 '+d.targetPerArm+' / 최소 관심 효과 '+d.minimumEffectPp+'%p','종료 기준: '+d.stoppingRule])$('results').append(text('p',line));}
     else $('results').append(text('p','이 실험은 이전 형식으로 게시되어 사전 설계 기준이 저장되지 않았습니다.'));
     $('results').append(text('p','QR/링크 진입 요청 '+(data.entryRequests??data.scans)+'건'));
@@ -47,5 +61,4 @@ $('load-results').addEventListener('click',async()=>{
     if(hours.length){$('results').append(text('h3','최근 UTC 시간별 집계'));const hourly=document.createElement('table');for(const [hour,item] of hours){const row=document.createElement('tr');for(const value of [hour,'A '+item.A.assigned+'/'+item.A.exposed+'/'+item.A.responses,'B '+item.B.assigned+'/'+item.B.exposed+'/'+item.B.responses])row.append(text('td',value));hourly.append(row);}$('results').append(hourly);}
   }catch(error){$('result-error').textContent=error.message;}
 });
-
 

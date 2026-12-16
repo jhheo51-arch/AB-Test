@@ -47,8 +47,8 @@ const call=(object,path,body)=>object.fetch(new Request('https://example.test/'+
 
 test('admin result reads frozen design without participant images',async()=>{
   const object=new QrExperiment({storage:new Storage()});
-  assert.equal((await call(object,'init',{plan:newPlan})).status,200);
-  const result=await call(object,'results',{});
+  assert.equal((await call(object,'init',{plan:newPlan,owner:'user-a'})).status,200);
+  const result=await call(object,'results',{owner:'user-a'});
   assert.equal(result.status,200);
   const data=await result.json();
   assert.equal(data.plan.design.hypothesis,'B안이 질문 이해를 돕는다');
@@ -56,4 +56,3 @@ test('admin result reads frozen design without participant images',async()=>{
   assert.equal(data.plan.variants.A.label,'A');
   assert.equal(data.plan.variants.A.image,undefined);
 });
-
