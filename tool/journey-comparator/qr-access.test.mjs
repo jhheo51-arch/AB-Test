@@ -36,7 +36,7 @@ test('admin routes require verified Access and public participant route stays pu
   const deny=async()=>null,allow=async()=>({subject:'account-user'});
   assert.equal((await handleQrRequest(new Request(origin+'/admin/qr/'),env,{readIdentity:deny})).status,403);
   assert.equal((await handleQrRequest(new Request(origin+'/admin/qr/'),env,{readIdentity:allow})).status,200);
-  assert.deepEqual(assetPaths,['/qr-admin.html']);
+  assert.deepEqual(assetPaths,['/qr-admin']);
   const post=new Request(origin+'/admin/qr/api/experiments',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'});
   assert.equal((await handleQrRequest(post,env,{readIdentity:deny})).status,403);
   assert.equal((await handleQrRequest(new Request(origin+'/admin/qr/api/results/'+'a'.repeat(32),{headers:{Authorization:'Bearer old-token'}}),env,{readIdentity:deny})).status,403);
