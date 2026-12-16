@@ -18,13 +18,14 @@ test('QR entry serves participant asset with security headers',async()=>{
   assert.equal(await response.text(),'participant page');
 });
 
-test('canonical QR and metric URLs are served after HTML redirects',async()=>{
+test('legacy QR admin redirects to login path while metric URL remains public',async()=>{
   const env={ASSETS:{fetch:async request=>new Response('dashboard',{headers:{'X-Test-Path':new URL(request.url).pathname}})}};
-  for(const path of ['/qr-admin','/metric-lab']){
-    const response=await worker.fetch(new Request('https://lab.example'+path),env);
-    assert.equal(response.status,200);
-    assert.equal(response.headers.get('X-Test-Path'),path);
-  }
+  const old=await worker.fetch(new Request('https://lab.example/qr-admin'),env);
+  assert.equal(old.status,302);assert.equal(old.headers.get('Location'),'https://lab.example/admin/qr/');
+  const admin=await worker.fetch(new Request('https://lab.example/admin/qr/'),env);
+  assert.equal(admin.status,403);
+  const metric=await worker.fetch(new Request('https://lab.example/metric-lab'),env);
+  assert.equal(metric.status,200);assert.equal(metric.headers.get('X-Test-Path'),'/metric-lab');
 });
 
 test('Cloudflare Preview has its own QR Durable Object binding',async()=>{
