@@ -26,7 +26,7 @@ export async function handleQrRequest(request,env,{readIdentity=readAccessIdenti
   if(path==='/admin/qr/'&&['GET','HEAD'].includes(request.method)){
     if(!await readIdentity(request,env))return json(403,{message:'Creator login required'});
     if(!env.ASSETS)return json(503,{message:'Admin page unavailable'});
-    return env.ASSETS.fetch(new Request(new URL('/qr-admin.html',url),request));
+    return env.ASSETS.fetch(new Request(new URL('/qr-admin',url),request));
   }
   if(path==='/admin/qr/api/experiments'&&request.method==='GET'){
     const identity=await readIdentity(request,env);
