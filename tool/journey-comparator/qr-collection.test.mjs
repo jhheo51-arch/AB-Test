@@ -17,7 +17,7 @@ test('collection plan validates source, timezone and HTTPS CTA',()=>{
 });
 
 test('source is fixed on first assignment; landing, exposure, click and completion are distinct and deduplicated',async()=>{
-  const o=new QrExperiment({storage:new Storage()});assert.equal((await call(o,'init',{plan})).status,200);
+  const o=new QrExperiment({storage:new Storage()});assert.equal((await call(o,'init',{plan,owner:'user-a'})).status,200);
   const p='a'.repeat(32);
   assert.equal((await call(o,'visit',{participant:p,randomByte:0,source:'poster'})).data.source,'poster');
   assert.equal((await call(o,'visit',{participant:p,randomByte:255,source:'email'})).data.source,'poster');
@@ -30,7 +30,7 @@ test('source is fixed on first assignment; landing, exposure, click and completi
   assert.equal((await call(o,'click',{participant:p})).status,200);
   assert.equal((await call(o,'conversion',{participant:p})).status,200);
   assert.equal((await call(o,'conversion',{participant:p})).status,200);
-  const {data}=await call(o,'results',{});
+  const {data}=await call(o,'results',{owner:'user-a'});
   assert.equal(data.entryRequests,2);assert.equal(data.arms.A.landed,1);assert.equal(data.arms.A.exposed,1);assert.equal(data.arms.A.clicks,1);assert.equal(data.arms.A.conversions,1);
   assert.equal(data.sources.poster.A.clicks,1);assert.equal(data.sources.email.A.assigned,0);
   assert.equal(Object.values(data.hourly)[0].A.clicks,1);
@@ -45,7 +45,7 @@ test('unknown source and conversion before click are rejected',async()=>{
 });
 
 test('public API passes source query and protects collection actions with cookie and same origin',async()=>{
-  const object=new QrExperiment({storage:new Storage()});await call(object,'init',{plan});
+  const object=new QrExperiment({storage:new Storage()});await call(object,'init',{plan,owner:'user-a'});
   const id='c'.repeat(32),origin='https://local',base=origin+'/api/qr/experiments/'+id;
   const env={QR_EXPERIMENTS:{idFromName:name=>name,get:()=>object}};
   const bad=await handleQrRequest(new Request(base+'?src=unknown'),env);assert.equal(bad.status,400);
@@ -58,6 +58,5 @@ test('public API passes source query and protects collection actions with cookie
   assert.equal((await post('exposure')).status,200);
   assert.equal((await post('click')).status,200);
   assert.equal((await post('conversion')).status,200);
-  const {data}=await call(object,'results',{});assert.equal(data.sources.poster[data.arms.A.assigned?'A':'B'].conversions,1);
+  const {data}=await call(object,'results',{owner:'user-a'});assert.equal(data.sources.poster[data.arms.A.assigned?'A':'B'].conversions,1);
 });
-
