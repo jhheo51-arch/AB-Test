@@ -13,7 +13,7 @@ const image=async id=>{
 const text=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el;};
 const drawQr=(target,url)=>{const qr=qrcode(0,'M');qr.addData(url);qr.make();target.innerHTML=qr.createSvgTag(5,4);};
 $('create-form').addEventListener('submit',async event=>{
-  event.preventDefault();$('create-error').textContent='';const button=event.submitter;button.disabled=true;
+  event.preventDefault();$('create-error').textContent='';const button=event.submitter??$('create-form').querySelector('button[type="submit"]');button.disabled=true;
   try{
     const primaryChoice=value('primary-choice'),guardrailChoice=value('guardrail-choice');
     if(guardrailChoice===primaryChoice)throw Error('보호 지표는 주요 지표와 다른 응답을 선택해 주세요.');
