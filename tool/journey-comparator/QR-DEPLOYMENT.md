@@ -18,3 +18,12 @@
 배포 후 `/`, `/metric-lab.html`, `/qr-admin.html`, `/book/35`, `/excel-export.js`를 확인한다. QR 실험은 생성→단일 링크 진입→A/B 배정→노출→응답 1회→관리자 집계를 실제 서버에서 검증한다. 시간별 집계는 UTC 기준이다. QR 진입 요청을 실제 스캔 수나 CTR로 해석하지 않는다.
 
 Cloudflare 정적 자산의 기본 HTML 처리에서 `*.html`은 확장자 없는 URL로 307 이동한다. Worker가 `/metric-lab`과 `/qr-admin`을 허용하고 QR 참여 HTML을 내부에서 `/qr-participant`로 요청하는 이유다. 기존 전자책의 `/book/35` 경로도 유지한다.
+
+## 2026-12-16 운영 검증
+
+- PR #7을 `main`에 병합한 뒤 기존 Worker의 `/`, `/metric-lab.html`, `/qr-admin.html`, `/book/35`, `/excel-export.js`와 QR 정적 자산이 HTTP 200임을 확인했다.
+- `QR_ADMIN_TOKEN`이 Cloudflare secret 목록에 있음을 이름만 재조회했다. 값은 Git과 이 문서에 기록하지 않았다.
+- 운영 서버에서 실험 생성→진입→B 배정→노출 1건→첫 응답 1건→중복 응답 409→관리자 결과 1건을 확인했다.
+- QR SVG를 번들된 생성기로 만들고 별도 디코더로 읽어 진입 URL과 일치함을 확인했다. 실제 휴대폰 카메라 스캔은 수행하지 않았다.
+- Node 자동 테스트 20개가 통과했고 운영 지표·QR JavaScript 및 CSS의 해시가 검사한 소스와 일치했다. 운영 대시보드와 지표 화면은 Chrome에서 렌더링됐다.
+- 이미지 없는 실험의 Chrome 화면에서 숨겨야 할 이미지 칸이 깨진 아이콘으로 보이는 결함을 재현했다. CSS 수정은 PR #8에서 검토한다. 이미지가 있는 운영 실험의 화면 확인은 별도 진행 중이다.
