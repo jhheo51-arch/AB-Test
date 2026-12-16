@@ -7,12 +7,14 @@ async function send(path,method='GET',body){
 }
 async function start(){
   if(!id)throw Error('실험 주소를 확인해 주세요.');
-  const data=await send('');$('question').textContent=data.question;$('variant-label').textContent=data.variant.label;
+  const source=new URLSearchParams(location.search).get('src');
+  const data=await send(source?'?src='+encodeURIComponent(source):'');$('question').textContent=data.question;$('variant-label').textContent=data.variant.label;
+  await send('/landing','POST');
   if(data.variant.hasImage){$('variant-image').src=base+'/image';await $('variant-image').decode();$('variant-image').hidden=false;}
-  if(data.responded){$('message').textContent='이미 응답했습니다. 참여해 주셔서 감사합니다.';return;}
+  if(data.responded)$('message').textContent='이미 응답했습니다. 참여해 주셔서 감사합니다.';
   await new Promise(requestAnimationFrame);
   await send('/exposure','POST');
-  for(const choice of data.choices){
+  if(!data.responded)for(const choice of data.choices){
     const button=document.createElement('button');button.type='button';button.textContent=choice.label;
     button.addEventListener('click',async()=>{
       for(const item of $('choices').querySelectorAll('button'))item.disabled=true;
@@ -20,6 +22,8 @@ async function start(){
       catch(error){$('message').textContent=error.message;for(const item of $('choices').querySelectorAll('button'))item.disabled=false;}
     });$('choices').append(button);
   }
+  if(data.variant.cta){const button=document.createElement('button');button.type='button';button.textContent=data.variant.cta.label;button.addEventListener('click',async()=>{button.disabled=true;try{const result=await send('/click','POST');location.assign(result.url);}catch(error){$('message').textContent=error.message;button.disabled=false;}});$('cta').append(button);}
 }
 start().catch(error=>{$('question').textContent='실험을 열지 못했습니다.';$('message').textContent=error.message;});
+
 

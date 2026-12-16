@@ -37,6 +37,26 @@ function validateDesign(value,choices){
   return {hypothesis,audience,primary:{choice:primary.choice,denominator:primary.denominator},guardrail:normalizedGuardrail,observationDays:value.observationDays,targetPerArm:value.targetPerArm,minimumEffectPp:value.minimumEffectPp,stoppingRule};
 }
 
+function validateCollection(value){
+  if(value==null)return null;
+  if(typeof value!=='object'||Array.isArray(value))throw Error('수집 설정을 확인해 주세요.');
+  let timezone;try{timezone=new Intl.DateTimeFormat('en',{timeZone:value.timezone}).resolvedOptions().timeZone;}catch{throw Error('IANA 시간대를 확인해 주세요.');}
+  if(!Array.isArray(value.sources)||value.sources.length>12)throw Error('출처 키는 12개 이하로 입력해 주세요.');
+  const sources=value.sources.map(source=>typeof source==='string'&&/^[a-z][a-z0-9_-]{0,30}$/.test(source)?source:null);
+  if(sources.includes(null)||new Set(sources).size!==sources.length||sources.includes('default'))throw Error('출처 키는 중복 없는 영문 슬러그여야 합니다.');
+  const cta=value.cta;
+  if(cta==null)return {timezone,sources,cta:null};
+  if(typeof cta!=='object'||Object.keys(cta).sort().join(',')!=='A,B')throw Error('A/B CTA 설정을 확인해 주세요.');
+  const normalizedCta={};
+  for(const arm of ['A','B']){
+    const item=cta[arm],label=clean(item?.label,80);
+    let url;try{url=new URL(item?.url);}catch{throw Error('CTA 목적지는 HTTPS URL이어야 합니다.');}
+    if(!label||url.protocol!=='https:'||url.username||url.password||url.hash||url.href.length>2000)throw Error('CTA 문구와 HTTPS 목적지를 확인해 주세요.');
+    normalizedCta[arm]={label,url:url.href};
+  }
+  return {timezone,sources,cta:normalizedCta};
+}
+
 export function validatePlan(value){
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('실험 계획 형식이 올바르지 않습니다.');
   const project=clean(value.project,80),name=clean(value.name,80),question=clean(value.question,300);
@@ -44,7 +64,7 @@ export function validatePlan(value){
   if(!project||!name||!question||!variants||Object.keys(variants).sort().join(',')!=='A,B'||!Array.isArray(choices)||choices.length!==2)throw Error('프로젝트, 실험명, 질문, A/B안과 응답 두 개가 필요합니다.');
   const schemaVersion=value.schemaVersion??(value.design?2:1);
   if(![1,2].includes(schemaVersion))throw Error('지원하지 않는 실험 계획 버전입니다.');
-  const normalized={schemaVersion,project,name,question,variants:{},choices:[],design:null};
+  const normalized={schemaVersion,project,name,question,variants:{},choices:[],design:null,collection:null};
   for(const arm of ['A','B']){
     const candidate=variants[arm];
     if(!candidate||!clean(candidate.label,180)||!validImage(candidate.image))throw Error('변형 문구 또는 이미지 형식을 확인해 주세요.');
@@ -58,6 +78,7 @@ export function validatePlan(value){
     keys.add(key);normalized.choices.push({key,label});
   }
   if(schemaVersion===2)normalized.design=validateDesign(value.design,normalized.choices);
+  if(value.collection!==undefined)normalized.collection=validateCollection(value.collection);
   return normalized;
 }
 

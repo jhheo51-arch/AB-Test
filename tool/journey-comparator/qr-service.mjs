@@ -2,10 +2,24 @@ import {validatePlan,chooseVariant} from './qr-core.mjs';
 
 const json=(status,value)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const validParticipant=value=>typeof value==='string'&&/^[a-f0-9]{32}$/.test(value);
+const metrics=()=>({assigned:0,landed:0,exposed:0,responses:0,clicks:0,conversions:0});
+function upgrade(counts,plan){
+  counts.entryRequests??=counts.scans??0;counts.scans??=counts.entryRequests;
+  counts.sources??={};
+  for(const source of ['default',...(plan.collection?.sources||[])])counts.sources[source]??={A:metrics(),B:metrics()};
+  for(const arm of ['A','B'])for(const field of ['landed','clicks','conversions'])counts.arms[arm][field]??=0;
+  for(const hour of Object.values(counts.hourly||{}))for(const arm of ['A','B'])for(const field of ['landed','clicks','conversions'])hour[arm][field]??=0;
+  return counts;
+}
 function markHour(counts,arm,field){
   const hour=new Date().toISOString().slice(0,13)+':00Z';
-  counts.hourly[hour]??={A:{assigned:0,exposed:0,responses:0},B:{assigned:0,exposed:0,responses:0}};
+  counts.hourly[hour]??={A:metrics(),B:metrics()};
   counts.hourly[hour][arm][field]++;
+}
+function mark(counts,person,field){
+  counts.arms[person.arm][field]++;
+  counts.sources[person.source||'default'][person.arm][field]++;
+  markHour(counts,person.arm,field);
 }
 
 export class QrExperiment{
@@ -19,7 +33,7 @@ export class QrExperiment{
       const created=await this.storage.transaction(async tx=>{
         if(await tx.get('plan'))return false;
         await tx.put('plan',plan);
-        await tx.put('counts',{scans:0,hourly:{},arms:{A:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))},B:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))}}});
+        await tx.put('counts',upgrade({scans:0,hourly:{},arms:{A:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))},B:{assigned:0,exposed:0,responses:Object.fromEntries(plan.choices.map(c=>[c.key,0]))}}},plan));
         return true;
       });
       if(!created)return json(409,{message:'Published experiment is immutable'});
@@ -28,37 +42,54 @@ export class QrExperiment{
     const plan=await this.storage.get('plan');
     if(!plan)return json(404,{message:'Experiment not found'});
     if(action==='results'){
-      const counts=await this.storage.get('counts');
-      const safePlan={schemaVersion:plan.schemaVersion??1,project:plan.project,name:plan.name,question:plan.question,variants:{A:{label:plan.variants.A.label},B:{label:plan.variants.B.label}},choices:plan.choices,design:plan.design??null};
+      const counts=upgrade(await this.storage.get('counts'),plan);
+      const safePlan={schemaVersion:plan.schemaVersion??1,project:plan.project,name:plan.name,question:plan.question,variants:{A:{label:plan.variants.A.label},B:{label:plan.variants.B.label}},choices:plan.choices,design:plan.design??null,collection:plan.collection??null};
       return json(200,{...counts,plan:safePlan});
     }
     if(!validParticipant(body.participant))return json(400,{message:'Invalid participant reference'});
     const key='participant:'+body.participant;
     if(action==='visit'){
       if(!Number.isInteger(body.randomByte)||body.randomByte<0||body.randomByte>255)return json(400,{message:'Invalid assignment random value'});
+      const source=body.source??'default';if(!['default',...(plan.collection?.sources||[])].includes(source))return json(400,{message:'Unknown source'});
       const value=await this.storage.transaction(async tx=>{
-        let person=await tx.get(key),counts=await tx.get('counts');
-        if(!person){person={arm:chooseVariant(body.randomByte),exposed:false,response:null,assignedAt:new Date().toISOString()};await tx.put(key,person);counts.arms[person.arm].assigned++;markHour(counts,person.arm,'assigned');}
-        counts.scans++;await tx.put('counts',counts);return person;
+        let person=await tx.get(key),counts=upgrade(await tx.get('counts'),plan);
+        if(!person){person={arm:chooseVariant(body.randomByte),source,landed:false,exposed:false,response:null,clicked:false,converted:false,assignedAt:new Date().toISOString()};await tx.put(key,person);mark(counts,person,'assigned');}
+        counts.scans++;counts.entryRequests++;await tx.put('counts',counts);return person;
       });
-      return json(200,{arm:value.arm,question:plan.question,variant:{label:plan.variants[value.arm].label,hasImage:Boolean(plan.variants[value.arm].image)},choices:plan.choices,responded:Boolean(value.response)});
+      return json(200,{arm:value.arm,source:value.source||'default',question:plan.question,variant:{label:plan.variants[value.arm].label,hasImage:Boolean(plan.variants[value.arm].image),cta:plan.collection?.cta?.[value.arm]??null},choices:plan.choices,responded:Boolean(value.response),clicked:Boolean(value.clicked),converted:Boolean(value.converted)});
     }
     if(action==='image'){
       const person=await this.storage.get(key),image=person&&plan.variants[person.arm].image;
       return image?json(200,{image}):json(404,{message:'Image not found'});
     }
-    if(action==='exposure'||action==='response'){
+    if(['landing','exposure','response','click','conversion'].includes(action)){
       const result=await this.storage.transaction(async tx=>{
         const person=await tx.get(key);if(!person)return {status:404,message:'Visit first'};
-        const counts=await tx.get('counts');
+        const counts=upgrade(await tx.get('counts'),plan);
+        if(action==='landing'){
+          if(!person.landed){person.landed=true;person.landedAt=new Date().toISOString();mark(counts,person,'landed');await tx.put(key,person);await tx.put('counts',counts);}
+          return {status:200,arm:person.arm};
+        }
         if(action==='exposure'){
-          if(!person.exposed){person.exposed=true;person.exposedAt=new Date().toISOString();counts.arms[person.arm].exposed++;markHour(counts,person.arm,'exposed');await tx.put(key,person);await tx.put('counts',counts);}
+          if(plan.collection&&!person.landed) return {status:409,message:'Landing not recorded'};
+          if(!person.exposed){person.exposed=true;person.exposedAt=new Date().toISOString();mark(counts,person,'exposed');await tx.put(key,person);await tx.put('counts',counts);}
+          return {status:200,arm:person.arm};
+        }
+        if(action==='click'){
+          if(!plan.collection?.cta)return {status:409,message:'CTA not configured'};
+          if(!person.exposed)return {status:409,message:'Exposure not recorded'};
+          if(!person.clicked){person.clicked=true;person.clickedAt=new Date().toISOString();mark(counts,person,'clicks');await tx.put(key,person);await tx.put('counts',counts);}
+          return {status:200,arm:person.arm,url:plan.collection.cta[person.arm].url};
+        }
+        if(action==='conversion'){
+          if(!person.clicked)return {status:409,message:'Click not recorded'};
+          if(!person.converted){person.converted=true;person.convertedAt=new Date().toISOString();mark(counts,person,'conversions');await tx.put(key,person);await tx.put('counts',counts);}
           return {status:200,arm:person.arm};
         }
         if(!person.exposed)return {status:409,message:'Exposure not recorded'};
         if(!plan.choices.some(c=>c.key===body.choice))return {status:400,message:'Invalid choice'};
         if(person.response)return {status:409,message:'Response already recorded'};
-        person.response=body.choice;person.respondedAt=new Date().toISOString();counts.arms[person.arm].responses[body.choice]++;markHour(counts,person.arm,'responses');
+        person.response=body.choice;person.respondedAt=new Date().toISOString();counts.arms[person.arm].responses[body.choice]++;counts.sources[person.source||'default'][person.arm].responses++;markHour(counts,person.arm,'responses');
         await tx.put(key,person);await tx.put('counts',counts);return {status:200,arm:person.arm,choice:body.choice};
       });
       return json(result.status,result);
