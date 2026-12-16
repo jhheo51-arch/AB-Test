@@ -10,13 +10,41 @@ const validImage=value=>{
   if(match[1]==='image/jpeg')return bytes.charCodeAt(0)===255&&bytes.charCodeAt(1)===216&&bytes.charCodeAt(2)===255;
   return bytes.startsWith('RIFF')&&bytes.slice(8,12)==='WEBP';
 };
+const positiveNumber=(value,max)=>typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=max;
+const positiveInteger=(value,max)=>Number.isInteger(value)&&value>0&&value<=max;
+
+function validateDesign(value,choices){
+  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('실험 설계 계획이 필요합니다.');
+  const hypothesis=clean(value.hypothesis,1000),audience=clean(value.audience,500),stoppingRule=clean(value.stoppingRule,500);
+  if(!hypothesis||!audience||!stoppingRule)throw Error('가설, 대상과 종료 기준을 입력해 주세요.');
+  const keys=new Set(choices.map(item=>item.key));
+  const primary=value.primary;
+  if(!primary||!keys.has(primary.choice)||!['assigned','exposed'].includes(primary.denominator))throw Error('주요 지표의 응답과 분모를 확인해 주세요.');
+  const guardrail=value.guardrail;
+  let normalizedGuardrail;
+  if(!guardrail||typeof guardrail!=='object')throw Error('보호 지표 또는 미사용 사유가 필요합니다.');
+  if(guardrail.choice===null){
+    const reason=clean(guardrail.reason,300);
+    if(!reason)throw Error('보호 지표를 사용하지 않는 사유가 필요합니다.');
+    normalizedGuardrail={choice:null,reason};
+  }else{
+    if(!keys.has(guardrail.choice)||guardrail.choice===primary.choice||typeof guardrail.maxIncreasePp!=='number'||!Number.isFinite(guardrail.maxIncreasePp)||guardrail.maxIncreasePp<0||guardrail.maxIncreasePp>100)throw Error('보호 지표의 응답과 허용 증가폭을 확인해 주세요.');
+    normalizedGuardrail={choice:guardrail.choice,maxIncreasePp:guardrail.maxIncreasePp};
+  }
+  if(!positiveInteger(value.observationDays,365))throw Error('관측 기간은 1~365일이어야 합니다.');
+  if(!positiveInteger(value.targetPerArm,10000000))throw Error('안별 목표 배정 수를 확인해 주세요.');
+  if(!positiveNumber(value.minimumEffectPp,100))throw Error('최소 관심 효과는 0보다 큰 %p 값이어야 합니다.');
+  return {hypothesis,audience,primary:{choice:primary.choice,denominator:primary.denominator},guardrail:normalizedGuardrail,observationDays:value.observationDays,targetPerArm:value.targetPerArm,minimumEffectPp:value.minimumEffectPp,stoppingRule};
+}
 
 export function validatePlan(value){
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('실험 계획 형식이 올바르지 않습니다.');
   const project=clean(value.project,80),name=clean(value.name,80),question=clean(value.question,300);
   const variants=value.variants,choices=value.choices;
   if(!project||!name||!question||!variants||Object.keys(variants).sort().join(',')!=='A,B'||!Array.isArray(choices)||choices.length!==2)throw Error('프로젝트, 실험명, 질문, A/B안과 응답 두 개가 필요합니다.');
-  const normalized={project,name,question,variants:{},choices:[]};
+  const schemaVersion=value.schemaVersion??(value.design?2:1);
+  if(![1,2].includes(schemaVersion))throw Error('지원하지 않는 실험 계획 버전입니다.');
+  const normalized={schemaVersion,project,name,question,variants:{},choices:[],design:null};
   for(const arm of ['A','B']){
     const candidate=variants[arm];
     if(!candidate||!clean(candidate.label,180)||!validImage(candidate.image))throw Error('변형 문구 또는 이미지 형식을 확인해 주세요.');
@@ -29,6 +57,7 @@ export function validatePlan(value){
     if(!key||!label||keys.has(key))throw Error('응답 키와 문구를 확인해 주세요.');
     keys.add(key);normalized.choices.push({key,label});
   }
+  if(schemaVersion===2)normalized.design=validateDesign(value.design,normalized.choices);
   return normalized;
 }
 
@@ -50,4 +79,5 @@ export function summarize(events,plan){
   }
   return result;
 }
+
 

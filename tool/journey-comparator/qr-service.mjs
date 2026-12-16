@@ -27,7 +27,11 @@ export class QrExperiment{
     }
     const plan=await this.storage.get('plan');
     if(!plan)return json(404,{message:'Experiment not found'});
-    if(action==='results')return json(200,await this.storage.get('counts'));
+    if(action==='results'){
+      const counts=await this.storage.get('counts');
+      const safePlan={schemaVersion:plan.schemaVersion??1,project:plan.project,name:plan.name,question:plan.question,variants:{A:{label:plan.variants.A.label},B:{label:plan.variants.B.label}},choices:plan.choices,design:plan.design??null};
+      return json(200,{...counts,plan:safePlan});
+    }
     if(!validParticipant(body.participant))return json(400,{message:'Invalid participant reference'});
     const key='participant:'+body.participant;
     if(action==='visit'){
@@ -62,4 +66,5 @@ export class QrExperiment{
     return json(404,{message:'Unknown action'});
   }
 }
+
 
