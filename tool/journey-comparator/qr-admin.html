@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR 실험 만들기 | AB Journey Lab</title><link rel="stylesheet" href="/qr.css"><script type="module" src="/qr-admin.js"></script></head><body><main>
 <p><a href="/">← 대시보드</a></p><h1>내 QR A/B 실험</h1><p class="muted">로그인 후 내 실험을 만들고 결과를 확인합니다. 하나의 QR 링크로 진입한 참여자에게 서버가 A 또는 B 한 화면을 배정합니다. 게시한 실험의 내용은 변경할 수 없습니다.</p>
 <section><h2>내 실험 목록</h2><p class="muted">무료 운영 기준 계정당 실험 25개까지 만들 수 있습니다.</p><p id="mine-error" class="error" role="alert"></p><div id="mine-list"></div></section>
+<section><h2>이전 QR 실험 가져오기</h2><p class="muted">기존 QR 주소의 마지막 32자리 실험 ID를 입력하면 현재 소유자 계정에 연결합니다. 이 기능은 계정 소유자 확인 후에만 열립니다.</p><form id="claim-form"><label>기존 실험 ID <input id="claim-id" inputmode="text" autocomplete="off" pattern="[a-f0-9]{32}" maxlength="32" required></label><button type="submit">기존 실험 가져오기</button><p id="claim-error" class="error" role="alert"></p></form></section>
 <section><h2>실험 계획</h2><form id="create-form">
 <p class="muted">이메일 일회용 코드로 로그인해 내 실험을 관리합니다. QR 참여자는 로그인하지 않습니다.</p>
 <div class="grid"><label>프로젝트명 <input id="project" maxlength="80" required></label><label>실험명 <input id="name" maxlength="80" required></label></div>
