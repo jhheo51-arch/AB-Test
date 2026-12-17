@@ -52,6 +52,16 @@ export class QrExperiment{
       });
       return json(result.status,result);
     }
+    if(action==='claim-owner'){
+      if(typeof body.owner!=='string'||body.owner.length<1||body.owner.length>256)return json(400,{message:'Invalid owner'});
+      const result=await this.storage.transaction(async tx=>{
+        if(!await tx.get('plan'))return {status:404,message:'Experiment not found'};
+        const owner=await tx.get('owner');
+        if(owner)return owner===body.owner?{status:200,alreadyOwned:true}:{status:403,message:'Experiment already owned'};
+        await tx.put('owner',body.owner);return {status:200,claimed:true};
+      });
+      return json(result.status,result);
+    }
     if(action==='init'){
       let plan;try{plan=validatePlan(body.plan);}catch(error){return json(400,{message:error.message});}
       if(body.owner!==undefined&&(typeof body.owner!=='string'||body.owner.length<1||body.owner.length>256))return json(400,{message:'Invalid owner'});

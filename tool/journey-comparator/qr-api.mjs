@@ -50,6 +50,29 @@ export async function handleQrRequest(request,env,{readIdentity=readAccessIdenti
     if(!committed.ok)return json(503,{message:'Experiment index unavailable'});
     return json(201,{experimentId:id,entryUrl:url.origin+'/e/'+id});
   }
+  const claimMatch=new RegExp('^/admin/qr/api/experiments/('+idPattern+')/claim$').exec(path);
+  if(claimMatch&&request.method==='POST'){
+    const identity=await readIdentity(request,env);
+    if(!identity||!sameOrigin(request))return json(403,{message:'Creator login required'});
+    if(!env.QR_EXPERIMENTS||!env.QR_LEGACY_OWNER_SUB||identity.subject!==env.QR_LEGACY_OWNER_SUB)return json(403,{message:'Legacy experiment transfer is not enabled for this account'});
+    const experimentId=claimMatch[1],owner=stubFor(env,'owner:'+identity.subject);
+    const reservation=await internal(owner,'reserve',{experimentId});
+    if(!reservation.ok){
+      if(reservation.status===409){
+        const existing=await internal(owner,'list',{}),data=await existing.json();
+        if(data.experiments?.some(item=>item.experimentId===experimentId))return json(200,{experimentId,claimed:true,alreadyListed:true});
+      }
+      return reservation;
+    }
+    const claimed=await internal(stubFor(env,experimentId),'claim-owner',{owner:identity.subject});
+    if(!claimed.ok){await internal(owner,'release',{experimentId});return claimed;}
+    const summary=await internal(stubFor(env,experimentId),'results',{owner:identity.subject});
+    if(!summary.ok){await internal(owner,'release',{experimentId});return summary;}
+    const data=await summary.json();
+    const committed=await internal(owner,'commit',{experimentId,name:data.plan.name,project:data.plan.project});
+    if(!committed.ok)return json(503,{message:'Experiment ownership claimed but list update failed; retry the import'});
+    return json(200,{experimentId,claimed:true,name:data.plan.name,project:data.plan.project});
+  }
   const resultMatch=new RegExp('^/admin/qr/api/results/('+idPattern+')$').exec(path);
   if(resultMatch&&request.method==='GET'){
     const identity=await readIdentity(request,env);

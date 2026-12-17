@@ -42,3 +42,16 @@ test('create, visit, expose, respond and read results through public API',async(
   const counts=await result.json();assert.equal(counts.arms[arm].responses.yes,1);
 });
 
+
+test('legacy ownership transfer is restricted to designated verified owner and lists claimed experiment',async()=>{
+  const objects=new Map();const env={QR_LEGACY_OWNER_SUB:'user-a',QR_EXPERIMENTS:{idFromName:id=>id,get(id){if(!objects.has(id)){const map=new Map();objects.set(id,new QrExperiment({storage:{get:async key=>map.get(key),put:async(key,value)=>map.set(key,value),transaction:async fn=>fn({get:async key=>map.get(key),put:async(key,value)=>map.set(key,value)})}}));}return objects.get(id);}}};
+  const id='a'.repeat(32),origin='https://lab.example',plan={project:'P',name:'Legacy',question:'Q?',variants:{A:{label:'A',image:null},B:{label:'B',image:null}},choices:[{key:'yes',label:'Yes'},{key:'no',label:'No'}]};
+  const obj=objects.get(id)||env.QR_EXPERIMENTS.get(id);await obj.fetch(new Request('https://internal/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan})}));
+  const claim=subject=>handleQrRequest(new Request(origin+'/admin/qr/api/experiments/'+id+'/claim',{method:'POST',headers:{Origin:origin}}),env,{readIdentity:async()=>({subject})});
+  assert.equal((await claim('user-b')).status,403);
+  const accepted=await claim('user-a');assert.equal(accepted.status,200);
+  const result=await handleQrRequest(new Request(origin+'/admin/qr/api/results/'+id),env,{readIdentity:async()=>({subject:'user-a'})});
+  assert.equal(result.status,200);
+  const list=await handleQrRequest(new Request(origin+'/admin/qr/api/experiments'),env,{readIdentity:async()=>({subject:'user-a'})});
+  assert.equal((await list.json()).experiments[0].experimentId,id);
+});
