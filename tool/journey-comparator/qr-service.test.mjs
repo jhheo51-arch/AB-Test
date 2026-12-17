@@ -49,3 +49,13 @@ test('creator index lists only owned experiments and limits reservations',async(
   assert.equal((await call(owner,'reserve',{experimentId:'f'.repeat(32)})).status,429);
 });
 
+
+test('legacy claim is one-time and cannot replace an existing owner',async()=>{
+  const object=new QrExperiment({storage:new Storage()});
+  assert.equal((await call(object,'init',{plan})).status,200);
+  assert.equal((await call(object,'claim-owner',{owner:'user-a'})).status,200);
+  assert.equal((await call(object,'claim-owner',{owner:'user-a'})).status,200);
+  assert.equal((await call(object,'claim-owner',{owner:'user-b'})).status,403);
+  assert.equal((await call(object,'results',{owner:'user-a'})).status,200);
+  assert.equal((await call(object,'results',{owner:'user-b'})).status,403);
+});
