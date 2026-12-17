@@ -25,6 +25,18 @@ async function loadMine(){
   }catch(error){$('mine-error').textContent=error.message;}
 }
 loadMine();
+$('claim-form').addEventListener('submit',async event=>{
+  event.preventDefault();$('claim-error').textContent='';
+  const button=event.submitter??$('claim-form').querySelector('button[type="submit"]');
+  const experimentId=value('claim-id');
+  if(!/^[a-f0-9]{32}$/.test(experimentId)){$('claim-error').textContent='실험 ID 32자리를 입력해 주세요.';return;}
+  button.disabled=true;
+  try{
+    const data=await api('/admin/qr/api/experiments/'+experimentId+'/claim',{method:'POST',headers:{Origin:location.origin}});
+    await loadMine();$('result-id').value=experimentId;$('load-results').click();
+    $('claim-error').textContent=data.alreadyListed?'이미 내 목록에 연결된 실험입니다.':'기존 실험을 가져왔습니다.';
+  }catch(error){$('claim-error').textContent=error.message;}finally{button.disabled=false;}
+});
 $('create-form').addEventListener('submit',async event=>{
   event.preventDefault();$('create-error').textContent='';const button=event.submitter??$('create-form').querySelector('button[type="submit"]');button.disabled=true;
   try{
